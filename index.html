@@ -634,13 +634,14 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .lookCard b{font-size:14px}.lookCard small{overflow-wrap:anywhere}
 @media(max-width:374px){.roomTiers button.choice{font-size:13px}.roomInfo .lookCard b{font-size:12px}.tierStatus{font-size:12px}}
 @media(max-height:470px){.roomTiers{margin:5px 0 0}.roomTiers button.choice{min-height:32px}}
+#actorArea{position:absolute;left:0;width:100%;pointer-events:none;contain:paint}
 .tillClip{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
 #cabinPlane,#tillPlane{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
 #cabinPlane canvas,#tillPlane canvas{display:block}
 </style></head>
 <body>
 <span hidden id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div><div id="cabinPlane" aria-hidden="true" hidden></div></div>
-<canvas id="view" aria-label="可拖动和缩放的飞艇，点舱位进行管理"></canvas><div class="tillClip" aria-hidden="true"><div id="tillPlane" hidden></div></div>
+<canvas id="view" aria-label="可拖动和缩放的飞艇，点舱位进行管理"></canvas><canvas id="actorArea" hidden aria-hidden="true"></canvas><div class="tillClip" aria-hidden="true"><div id="tillPlane" hidden></div></div>
 <header><button class="panel" id="captain" data-a="dock"><span class="avatar" data-icon="pilot"></span><div><div class="shipname"></div><div class="lv"><span id="level"></span><progress id="xp"></progress></div></div></button>
 <div class="resources"><button class="money panel" data-a="ledger"><span><i data-icon="coin"></i><b id="money"></b></span><span><i data-icon="bolt"></i><b id="energy"></b></span></button><button class="panel" id="journal" data-a="book" aria-label="航行手册与存档"><i data-icon="book"></i></button></div></header>
 <button id="destination" data-a="map"><i data-icon="pin"></i><span></span><i class="sailMeter"></i></button>
@@ -3605,7 +3606,7 @@ function driftBand(b,x,y,t,enabled){
   return false
  }
  if(elapsed<.162)return true
- if(!b.slide){b.c.style.transition='transform 183ms linear';b.slide=true}
+ if(!b.slide){b.c.style.transition=b.fade?'transform 183ms linear, opacity 183ms linear':'transform 183ms linear';b.slide=true}
  const ahead=Math.min(1.14,.177/elapsed)
  const tr='translate3d('+(x+dx*ahead).toFixed(3)+'px,'+(y+dy*ahead).toFixed(3)+'px,0)'
  if(tr!==b.tr){b.c.style.transform=tr;b.tr=tr}
@@ -3709,11 +3710,13 @@ function sky(w,h,t,s){
   const el=b.c
   if(el.parentNode!==dom)dom.appendChild(el)
   if(b.z!==layer){b.z=layer;el.style.zIndex=String(layer)}
-  const drifting=layer<=12||layer>=40
+  const drifting=layer<=12||layer>=40||active&&layer>=15&&layer<20&&!px&&!py&&!angle
+  b.fade=layer<=12||layer>=40
   if(!drifting||!driftBand(b,x*unit,y*unit,t,active&&!(isFilm&&reelPause))){
   const tr='translate3d('+(x*unit).toFixed(3)+'px,'+(y*unit).toFixed(3)+'px,0)'+(angle?' rotate('+angle.toFixed(5)+'rad)':'')+(px||py?' translate('+(-px*unit)+'px,'+(-py*unit)+'px)':'')
   if(b.tr!==tr){el.style.transform=tr;b.tr=tr}
   }
+  if(b.fade&&b.slide&&b.track?.t!==t)return
   const opacity=alpha.toFixed(3)
   if(opacity!==b.alpha){b.alpha=opacity;el.style.opacity=opacity}
  }
@@ -4967,6 +4970,7 @@ function mendCabins(record,s,l,r,z,night){
  }
  record.rooms=s.rooms
  if(!patch.length)return true
+ record.rev=(record.rev||0)+1
  if(tillPlate?.hull===record)tillPlate.hull=null
  record.building=old.some(it=>s.rooms[it.k].due)
  const original=g,tiles=[],shafts=new Map(),q=ambientPlate?.hull===record?ambientPlate:null
@@ -5029,6 +5033,68 @@ function tintHull(record,s,gradual){
 // Keep the high-resolution hull source for zoom and postcards. The displayed texture is
 // rendered once for the current magnification, so that a wide view does not resample
 // the full-size vessel every time it moves by a fraction of a pixel.
+// Keep the high resolution backing for redecoration and postcards. Only a padded
+// window of it needs to be uploaded when the ship spans several phone screens.
+let hullWindow=null
+function displayCabins(image,tx,ty,scaleImage){
+ const {c,layer,hull,z}=image
+ const w=c.width,h=c.height
+ const fx=hull.c.width*z/hull.z/w,fy=hull.c.height*z/hull.z/h
+ const mx=scaleImage*fx,my=scaleImage*fy
+ const left=Math.min(w,Math.max(0,-tx/mx)),top=Math.min(h,Math.max(0,-ty/my))
+ const right=Math.max(0,Math.min(w,(W-tx)/mx)),bottom=Math.max(0,Math.min(h,(H-ty)/my))
+ const sw=Math.min(w,Math.ceil((W/mx+2*Math.min(300,Math.max(108,W/mx*.32)))/64)*64)
+ const sh=Math.min(h,Math.ceil((H/my+2*Math.min(240,Math.max(90,H/my*.17)))/64)*64)
+ if(!separateLayers||w*h<760000||sw*sh>w*h*.68||left>=right||top>=bottom){
+  if(image.onScreen!==c){layer.replaceChildren(c);image.onScreen=c}
+  if(hullWindow?.image&&hullWindow.image!==image){hullWindow.image=null;hullWindow.c.width=hullWindow.c.height=1}
+  return
+ }
+ const part=hullWindow??={c:document.createElement('canvas')},slice=part.c
+ if(part.image!==image||part.revision!==hull.rev||left<part.x||top<part.y||right>part.x+slice.width||bottom>part.y+slice.height||slice.width*slice.height>1.8*sw*sh){
+  const x=Math.max(0,Math.min(w-sw,Math.floor((left+right-sw)/2))),y=Math.max(0,Math.min(h-sh,Math.floor((top+bottom-sh)/2)))
+  if(slice.width!==sw)slice.width=sw
+  if(slice.height!==sh)slice.height=sh
+  const brush=slice.getContext('2d')
+  brush.clearRect(0,0,sw,sh);brush.drawImage(c,x,y,sw,sh,0,0,sw,sh)
+  slice.style.position='absolute'
+  slice.style.left=x*fx+'px';slice.style.top=y*fy+'px'
+  slice.style.width=sw*fx+'px';slice.style.height=sh*fy+'px'
+  Object.assign(part,{image,revision:hull.rev,x,y})
+ }
+ if(image.onScreen!==slice){layer.replaceChildren(slice);image.onScreen=slice}
+}
+// A panoramic view can occupy less than one quarter of a tall phone. Shrinking
+// the actual moving surface avoids uploading otherwise fully transparent rows.
+// The original viewport stays in place for touch, mouse and pinch events.
+let actorsCanvas=null,actorTop=0
+function clipActors(tight,top,bottom){
+ const wants=tight&&bottom>top&&bottom-top<view.height*.70&&separateLayers
+ if(!wants){
+  if(ctx!==fullPen){
+   ctx=fullPen;actorTop=0;actorsCanvas.hidden=true;view.style.opacity=''
+   lastPaintTop=0;lastPaintBottom=Infinity
+  }
+  return
+ }
+ const c=actorsCanvas??=document.getElementById('actorArea')
+ if(!c)return
+ const pad=16+Math.ceil(18*d)
+ if(ctx===fullPen||c.width!==view.width||top<actorTop||bottom>actorTop+c.height||c.height>bottom-top+5*pad){
+  actorTop=Math.max(0,top-pad)
+  const h=Math.min(view.height-actorTop,Math.ceil((bottom-top+pad*2)/16)*16)
+  if(c.width!==view.width)c.width=view.width
+  if(c.height!==h)c.height=h
+  c.style.top=actorTop*H/view.height+'px';c.style.height=h*H/view.height+'px'
+  ctx=c.getContext('2d',{alpha:true})
+  view.style.opacity='0';c.hidden=false
+ }
+ lastPaintTop=0;lastPaintBottom=Infinity
+}
+function composeActors(pen){
+ if(ctx===fullPen)pen.drawImage(view,0,0)
+ else pen.drawImage(actorsCanvas,0,actorTop)
+}
 let hullImage=null
 function hullPhoto(record){
  if(hullImage&&hullImage.hull===record)return hullImage
@@ -5054,11 +5120,11 @@ function showHull(record){
   const layer=$('#bodyLayer')
   c.style.width=(record.c.width*factor/record.z)+'px'
   c.style.height=(record.c.height*factor/record.z)+'px'
-  layer.replaceChildren(c)
   if(prev&&prev.c!==prev.hull.c&&prev.c!==c)prev.c.width=prev.c.height=1
   hullImage={hull:record,c,z:factor,layer}
  }
  const l=record.l,tr='translate3d('+(ox+(l-118)*scale).toFixed(3)+'px,'+(oy-hullTop(s)*scale).toFixed(3)+'px,0) scale('+(scale/hullImage.z).toFixed(7)+')'
+ displayCabins(hullImage,ox+(l-118)*scale,oy-hullTop(s)*scale,scale/hullImage.z)
  if(hullImage.tr!==tr){hullImage.tr=tr;hullImage.layer.style.transform=tr}
 }
 function hull(l,r,t,s){
@@ -6924,7 +6990,7 @@ function cabinMotionPlane(t,live){
   hidePlane(ambientPlate,ambientPlate?.hull!==bodyCache)
   return false
  }
- const z=scale*d<1.1?1:scale*d<1.6?1.5:2
+ const z=scale*d<1.1?1:scale*d<1.6||glideLod===2||screenSetting===1?1.5:2
  const q=ambientPlate=surfaceFor(ambientPlate,'cabinPlane',z,true)
  if(q.preview){q.preview=false;q.pen.clearRect(0,0,q.c.width,q.c.height);q.phase=[]}
  const old=g,brush=q.pen,items=bodyCache.items
@@ -6963,7 +7029,7 @@ function venuePlate(t,live){
  const brush=q.pen,old=g,items=bodyCache.items
  g=brush
  const u=bodyCache.l
- let budget=low?4:6
+ let budget=low?(glideLod===2&&scale<.35?3:4):6
  for(let n=0;n<items.length;n++){
   const index=q.cursor++,it=items[index]
   if(q.cursor===items.length)q.cursor=0
@@ -7207,7 +7273,7 @@ function takePicture(){
   gc.setTransform(d*scale,0,0,d*scale,ox*d,oy*d)
   gc.drawImage(bodyCache.c,bodyCache.x,-hullTop(s),bodyCache.w,bodyCache.h);placeSurface(gc,ambientPlate);gc.resetTransform()
  }
- gc.drawImage(view,0,0)
+ composeActors(gc)
  if(tillPlate?.on){gc.setTransform(d*scale,0,0,d*scale,ox*d,oy*d);placeSurface(gc,tillPlate);gc.resetTransform()}
  gc.scale(d,d)
  const traveller=tripOf(s,follow)
@@ -7447,7 +7513,8 @@ function restoreGame(){
 }
 window.addEventListener('storage',e=>{if(e.key===saveKey||e.key===null)checkOwner()})
 
-const $=q=>document.querySelector(q),view=$('#view'),ctx=view.getContext('2d',{alpha:true})
+const $=q=>document.querySelector(q),view=$('#view'),fullPen=view.getContext('2d',{alpha:true})
+let ctx=fullPen
 const bg=$('#skyView')||document.createElement('canvas')
 const saveKey='cloud-inn.v1',now=()=>isFilm?Math.round((sightseeing?1000000:10000)+reelTime*1000):Date.now(),secs=end=>Math.max(0,Math.ceil((end-now())/1000))
 let messageTimer,storageOK=true,recovered=false,loaded=false,prev=null,blocked=false,keepOld=false
@@ -7771,11 +7838,11 @@ function displayOptions(){
  const controls=modeNames.map((m,i)=>tabBtn('screen',m,i,i===screenSetting)).join('')
  const label=showCounter?'关闭帧率显示':'在主画面显示帧率'
  const note=['根据绘制负载调节移动画面的分辨率，保留船舱细节。','降低动态画面分辨率，减少飞行时的绘制开销。','提高人物和物件的分辨率。大船上可能更耗电。'][screenSetting]
- sheet('飞行画面','<p>动态画质</p><div class="splitRow">'+controls+'</div><p>'+note+'</p>'+button('showRate',label,'','wide blue')+button('airTour','试飞 312 格大艇 · 不改存档','','wide flat')+'<small>开启后显示实时帧率。连续飞行约 17 秒后，下行每 15 秒更新均值。慢帧指间隔超过 25 毫秒的帧。飞行或观景时目标为每秒 60 帧。靠港、打开面板或进入后台会自动节电。屏幕刷新率、设备发热和低电量模式也会影响流畅度。</small>'+button('book','航行手册','','wide flat'),'book')
+ sheet('飞行画面','<p>动态画质</p><div class="splitRow">'+controls+'</div><p>'+note+'</p>'+button('showRate',label,'','wide blue')+button('airTour','试飞 312 格大艇 · 不改存档','','wide flat')+'<small>开启后显示实时帧率。连续飞行约 17 秒后，下行每 15 秒更新均值。慢帧指间隔超过 25 毫秒的帧。脚本时间只计算每帧的逻辑和绘制指令耗时。飞行或观景时目标为每秒 60 帧。靠港、打开面板或进入后台会自动节电。屏幕刷新率、设备发热和低电量模式也会影响流畅度。</small>'+button('book','航行手册','','wide flat'),'book')
 }
 // Measure actual rendered frames in complete windows. Keep a slow frame, even
 // one longer than 250 ms. Only pauses and leaving the foreground reset a window.
-let cadence=null
+let cadence=null,submitStart=0
 function endCadence(){
  cadence=null
  if(showCounter&&separateLayers){
@@ -7787,7 +7854,7 @@ function noteCadence(ms,rate){
  if(!showCounter||rate!==60||isFilm&&reelPause){if(cadence)endCadence();return}
  const context=(isFilm?reelWide?'deck':'scene':touring?'guest':'game')+s.decks+':'+s.left+':'+s.right+':'+s.flight?.start+':'+screenSetting
  if(!cadence||cadence.context!==context){
-  cadence={context,warm:ms+1800,start:0,last:0,frames:0,late:0,n:0,text:''}
+  cadence={context,warm:ms+1800,start:0,last:0,frames:0,late:0,n:0,text:'',cost:0,perFrame:''}
  }
  const q=cadence
  if(ms<q.warm)return
@@ -7799,7 +7866,8 @@ function noteCadence(ms,rate){
  if(span<15000)return
  const fps=q.frames*1000/span
  q.text='\n15 秒均值 '+fps.toFixed(1)+' · 慢帧 '+q.late+'/'+q.frames
- q.n++;q.start=ms;q.frames=0;q.late=0
+ q.perFrame=' · 脚本 '+(q.cost/q.frames).toFixed(1)+' ms'
+ q.n++;q.start=ms;q.frames=0;q.late=0;q.cost=0
 }
 function allowDraw(ms){
  const rate=separateLayers&&!$('#overlay').hidden?16:s.flight||touring?60:32,step=1000/rate
@@ -7833,7 +7901,7 @@ function allowDraw(ms){
   const label=$('#rateMeter')
   if(label){
    const fps=(bucket.length-1)*1000/(ms-bucket[0])
-   const text=fps.toFixed(1)+' FPS'+(cadence?.text||'')
+   const text=fps.toFixed(1)+' FPS'+(cadence?.perFrame||'')+(cadence?.text||'')
    label.hidden=rate===16||!!(isFilm&&reelPause)
    if(label.textContent!==text)label.textContent=text
   }
@@ -7888,6 +7956,7 @@ let lastPaintTop=0,lastPaintBottom=Infinity
 function frame(ms){
  requestAnimationFrame(frame)
  if(document.hidden||blocked||!allowDraw(ms))return
+ if(showCounter)submitStart=performance.now()
  const dt=Math.min(.24,(ms-lastFrame)/1000)
  if(isFilm)simFilm(dt);else
  if(!blocked){let rem=dt;while(rem>.05){sim(s,.05);rem-=.05}sim(s,rem)}
@@ -7909,15 +7978,16 @@ function frame(ms){
   g=bg.getContext('2d',{alpha:false});g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
   sky(W/unit,H/unit,t,s);g.restore();lastSky=ms
  }
+ const tight=scale<.73&&s.flight&&follow<0&&Math.abs(.5-sceneTime(s.flight,now()))<.296
+ const movingTop=tight?Math.max(0,Math.min(view.height,Math.floor((oy-(hullTop(s)+30)*scale)*d)-8)):0
+ const movingBase=tight?Math.max(movingTop,Math.min(view.height,Math.ceil((oy+(60*s.decks+86)*scale)*d)+8)):Infinity
+ clipActors(tight,movingTop,movingBase)
  if(separateLayers){
   ctx.clearRect(0,lastPaintTop,view.width,Math.min(view.height,lastPaintBottom)-lastPaintTop)
-  if(scale<.73&&s.flight&&follow<0&&Math.abs(.5-sceneTime(s.flight,now()))<.296){
-   lastPaintTop=Math.max(0,Math.min(view.height,Math.floor((oy-(hullTop(s)+30)*scale)*d)-8))
-   lastPaintBottom=Math.max(lastPaintTop,Math.min(view.height,Math.ceil((oy+(60*s.decks+86)*scale)*d)+8))
-  }else{lastPaintTop=0;lastPaintBottom=Infinity}
+  lastPaintTop=movingTop;lastPaintBottom=movingBase
  }else ctx.drawImage(bg,0,0,view.width,view.height)
 
- g=ctx;g.save();g.setTransform(d*scale,0,0,d*scale,ox*d,oy*d);g.lineCap='round';g.lineJoin='round'
+ g=ctx;g.save();g.setTransform(d*scale,0,0,d*scale,ox*d,oy*d-actorTop);g.lineCap='round';g.lineJoin='round'
  targets=[]
  hull(l,r,t,s)
  let bubbles=[]
@@ -8011,6 +8081,7 @@ isOverview=overviewMode()
  }
  crossingTower(t)
  g.restore()
+ if(cadence?.start)cadence.cost+=Math.max(0,performance.now()-submitStart)
 }
 function track(){
  let [a,b]=pointer.values()
