@@ -1341,10 +1341,16 @@ const sin=Math.sin,cos=Math.cos,pi=Math.PI
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function line(x,y,X,Y,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
 function poly(c,...a){g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fillStyle=c;g.fill()}
-function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,pi*2);g.fill()}
+function oval(x,y,w,h,c){if(!(w>0&&h>0))return;g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,pi*2);g.fill()}
 function disk(x,y,r,c){oval(x,y,r,r,c)}
 function block(x,y,w,h,c,b=ink){rect(x,y,w,h,b);rect(x+1,y+1,w-2,h-2,c)}
-function ring(x,y,r,c,b=ink){disk(x,y,r,b);disk(x,y,r-1,c)}
+// A watch, a button and distant portholes can be smaller than their trim.
+function ring(x,y,r,c,b=ink,trim=1){
+ if(!(r>0))return
+ disk(x,y,r,b)
+ const inset=r<=1?Math.min(trim,r*.56):1
+ if(r>inset)disk(x,y,r-inset,c)
+}
 function grad(y,end,...cols){let a=g.createLinearGradient(0,y,0,end);cols.forEach((c,i)=>a.addColorStop(i/(cols.length-1),c));return a}
 function stamp(x,y,n,c){
  if(n===1){disk(x,y,7,c);disk(x+3,y-3,5,ink)}
