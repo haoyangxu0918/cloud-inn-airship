@@ -1,6 +1,6 @@
 'use strict'
-const EDITION='eb3c93e42bc77aeb'
-const FILES={"":{"sha":"65e91661650eb686cd0b4a22b4b312b63cef4697625f8b8f2fc6dd7c3f6008a7","mime":"text/html; charset=utf-8"},"inn.webmanifest":{"sha":"c96cd82b78494535d67c1364c89448731ede74782e04a38ecebe951e547a8177","mime":"application/manifest+json; charset=utf-8"},"inn-192.png":{"sha":"ea5deb8070be41dabab1095b4548b63e02f2d20819bc3e539e26f240e536bd19","mime":"image/png"},"inn-512.png":{"sha":"d2bcb9c597379317caccca09df89473fc00e4652c17ebf173d57e9d9429a2cf7","mime":"image/png"}}
+const EDITION='d1e7b77bdb1035ca'
+const FILES={"":{"sha":"2489ecae99e9cb17eedf72feeefde68b2d883ce0a4f7a14239103abff01075fc","mime":"text/html; charset=utf-8"},"inn.webmanifest":{"sha":"c96cd82b78494535d67c1364c89448731ede74782e04a38ecebe951e547a8177","mime":"application/manifest+json; charset=utf-8"},"inn-192.png":{"sha":"ea5deb8070be41dabab1095b4548b63e02f2d20819bc3e539e26f240e536bd19","mime":"image/png"},"inn-512.png":{"sha":"d2bcb9c597379317caccca09df89473fc00e4652c17ebf173d57e9d9429a2cf7","mime":"image/png"}}
 const ROOT=self.registration.scope
 const PREFIX='cloud-inn-airship-shell-',KEY=PREFIX+EDITION
 const base=new URL(ROOT)

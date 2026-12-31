@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#659cb0"><meta name="inn-edition" content="eb3c93e42bc77aeb">
+<meta name="theme-color" content="#659cb0"><meta name="inn-edition" content="d1e7b77bdb1035ca">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="云上旅馆">
 <meta name="mobile-web-app-capable" content="yes">
@@ -800,6 +800,38 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 @media(max-width:365px){.choiceBed15{font-size:12px}.bedSelect15{padding-inline:5px}.bedSelect15 section{gap:4px}}
 @media(max-height:520px){.choiceBed15 canvas.bedSample15{height:44px}.bedSelect15{margin-top:7px}}
 .loftGuide16{display:grid;grid-template-columns:1fr;gap:5px;margin:10px 0;padding:10px 11px;background:#f3e8cf;border:1px solid #deccac;border-radius:12px;color:#473832;text-align:left}.loftGuide16 small{font-size:13px;line-height:1.58;color:#6c5642}.loftGuide16 button{margin:4px 0 0;min-height:43px}.loftGuide16 b{font-size:15px;color:#28575b} @media (max-height:500px) and (min-width:610px){.loftGuide16{grid-template-columns:minmax(0,1fr) 150px;align-items:center}.loftGuide16 button{grid-area:1/2/3/3}.loftGuide16 small{grid-area:2/1/3/2}}
+#sheet.folio17{width:min(872px,100%);background:#fff4d9}
+#sheet.folio17 #inner{padding:15px}
+.spread17{display:grid;gap:17px;grid-template-columns:1.95fr 1fr;align-items:center}
+.print17{min-width:0;text-align:center}
+.print17 a,.print17 img{display:block;width:100%;touch-action:pan-y;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.print17 img{height:auto;aspect-ratio:1100 / 650;box-shadow:1px 3px 8px #69442142;border-radius:7px}
+.print17 small{display:block;margin:8px 0 0}
+.read17{min-width:0;display:flex;flex-direction:column}
+.read17>b{color:#884733;font-size:19px;line-height:1.4}
+.read17 small{margin:4px 0 10px;line-height:1.55}
+.read17 .wide{margin:4px 0}
+.turn17{display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 0 13px}
+.turn17 .btn{font-size:14px;min-height:39px;flex:1;padding:6px 0;line-height:1.22}
+.turn17 span{font-size:14px;text-align:center;padding:0 3px;min-width:51px;font-variant-numeric:tabular-nums}
+@media(max-width:652px){
+ .spread17{grid-template-columns:1fr;gap:10px}
+ #sheet.folio17 #inner{padding:10px}
+ .turn17{margin-bottom:9px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:653px){
+ #sheet.folio17{max-height:calc(100% - 4px);width:min(827px,100%)}
+ #sheet.folio17 #inner{padding:8px 12px 9px}
+ .spread17{grid-template-columns:1.69fr 1fr;gap:12px}
+ .read17 .wide{margin:2px 0;min-height:37px;padding:6px 0}
+ .read17 small{margin-bottom:6px;line-height:1.4}
+ .print17 img{max-height:calc(100dvh - 126px);object-fit:contain;box-shadow:none}
+ .print17 small{font-size:12px;margin:2px}
+ .turn17{margin-bottom:7px}
+}
+
+.airShow #filmMenu .filmGallery17{grid-column:1/-1;background:#efd59e;color:#23464a;font-weight:700}
+.airShow #overlay{z-index:15}
 
 #pocketBadge14{display:flex;align-items:center;gap:.72em;padding:12px 14px;background:#e6dac3;color:#554435;border-radius:14px;margin-bottom:11px;text-align:left;font-size:14px}
 #pocketBadge14.ok{background:#d5ecd5;color:#155648}
@@ -1233,7 +1265,784 @@ function bandOffers16(a){
  }
  return group.join('')
 }
+// A sketch records the place where the painter opened the sketchbook.
+// A glaze belongs to the person who threw the pot. Neither is a room decal.
+const craftPath17={post:[20,25],clay:[19,15,22]}
+const validPort17=n=>Number.isInteger(n)&&n>=0&&n<places.length
+const resident17=n=>Number.isInteger(n)&&n>=0&&n<guestLimit
+const realGuest17=(q,p)=>!!(p&&resident17(p.i)&&q?.guests?.[p.i]===p)
+const potColors17=['#29998a','#476d9a','#d08052','#8f759d','#7c9b62']
+const potNames17=['青梅釉','雨过天青','蜜柿釉','紫藤釉','松叶釉']
+const gardens17=['金盏菊','小雏菊','铃兰','风铃草','木槿']
+const localName17=n=>people[n]||'旅客'
+const portHere17=q=>q.flight&&q.flight.to!=null?q.flight.to:q.port
+const potIndex17=(q,p)=>(p.i+(p.wheel17??portHere17(q))*3)%potColors17.length
+function newTrip17(key){
+ return key==='post'||key==='clay'?craftPath17[key]:null
+}
+function canStart17(q,id){
+ for(const [k,r] of Object.entries(q.rooms))if(r.id===id&&!r.due&&!r.part)return true
+ return false
+}
+function nearestWorkshop17(q,p,id,preferred){
+ let best=Infinity,door='',a=partyFor(p)
+ for(const r of choiceBoard(q)){
+  if(r.id!==id||elsewhere(q,r.k,a))continue
+  if(preferred&&r.k===preferred)return r.k
+  let crowd=0
+  for(const o of manifest(q))if(o!==p&&o.key===r.k&&o.mode!=='exit')crowd++
+  const dx=Math.abs(r.x-p.x),dy=Math.abs(r.y-p.y)
+  const v=dx+dy+(dy?82:0)+Math.max(0,crowd-r.seats+1)*610
+  if(v<best){best=v;door=r.k}
+ }
+ return door
+}
+function flowerAt17(r,seat){
+ const v=r?.flowers17
+ if(v)for(let i=0;i<v.length;i++)if(v[i][0]===seat)return v[i]
+ return null
+}
+function leaveFlower17(room,row){
+ const flowers=room.flowers17??=[]
+ const prior=flowers.findIndex(v=>v[0]===row[0])
+ if(prior>=0)flowers.splice(prior,1)
+ flowers.unshift(row)
+}
+function tidyKeepsakes17(q){
+ if(!Array.isArray(q.keepsakes17))delete q.keepsakes17
+ else{
+  q.keepsakes17=q.keepsakes17.filter(row=>Array.isArray(row)&&row.length===5&&
+   [0,1,2].includes(row[0])&&resident17(row[1])&&validPort17(row[2])&&
+   (row[0]===1?resident17(row[3]):Number.isInteger(row[3])&&row[3]>=0&&row[3]<5)&&
+   (row[0]===2?Number.isInteger(row[4])&&row[4]>=0&&row[4]<5:validPort17(row[4]))).slice(0,12)
+  if(!q.keepsakes17.length)delete q.keepsakes17
+ }
+ for(const r of Object.values(q.rooms||{}))if(r?.flowers17!==undefined||r?.vase17!==undefined){
+  const old=r.vase17?[r.vase17]:r.flowers17
+  delete r.vase17;delete r.flowers17
+  if(r.id!==22||!Array.isArray(old))continue
+  for(const v of old.slice(0,3).reverse()){
+   if(!Array.isArray(v)||v.length!==4||!Number.isInteger(v[0])||v[0]<0||v[0]>=3||!resident17(v[1])||!v.slice(2).every(n=>Number.isInteger(n)&&n>=0&&n<5))continue
+   leaveFlower17(r,v)
+  }
+ }
+ if(!Array.isArray(q.guests))return
+ for(const p of q.guests){
+  if(!p||typeof p!=='object')continue
+  for(const key of ['paper17','studio17','wheel17'])if(!validPort17(p[key]))delete p[key]
+  for(const key of ['glaze17','stems17','bud17'])if(!Number.isInteger(p[key])||p[key]<0||p[key]>=5)delete p[key]
+  if(p.glaze17==null)delete p.stems17
+  if(p.glaze17==null||p.mode!=='use'||p.id!==15)delete p.bud17
+  if(!resident17(p.model17)||p.id!==20||p.mode!=='use')delete p.model17
+  const art=p.picture17
+  if(!Array.isArray(art)||art.length!==2||!validPort17(art[0])||!resident17(art[1]))delete p.picture17
+  const route=p.errand17
+  if(!route||!newTrip17(route.kind)||!Number.isInteger(route.step)||route.step<0||route.step>=newTrip17(route.kind).length||partyFor(p)?.type!==0)delete p.errand17
+  else p.errand17={kind:route.kind,step:route.step,first:typeof route.first==='string'&&posByBay[route.first]?route.first:''}
+ }
+}
+function addPiece17(q,row){
+ const log=q.keepsakes17??=[]
+ // Keep both artists' gifts as one pair in the display case.
+ if(row[0]===1&&row[1]>row[3]){const n=row[1];row[1]=row[3];row[3]=n}
+ const i=log.findIndex(a=>a[0]===row[0]&&a[1]===row[1]&&a[2]===row[2])
+ if(i>=0)log.splice(i,1)
+ log.unshift(row)
+ if(log.length>12)log.pop()
+}
+function beginCraft17(q,p){
+ if(!realGuest17(q,p))return
+ if(p.id===20){
+  p.studio17=portHere17(q)
+  const a=partyFor(p)
+  delete p.model17
+  if(a?.type!==2)return
+  const peer=q.guests[a.first*2+1-p.i]
+  if(peer?.mode==='use'&&peer.key===p.key&&peer.id===20&&peer.slot!==p.slot&&peer.timer>duration[20]-.35){
+   p.model17=peer.i;peer.model17=p.i;p.studio17=peer.studio17??p.studio17
+   // Wait at the palette, then dip both brushes on the same beat.
+   peer.timer=p.timer
+  }
+ }else if(p.id===19)p.wheel17=portHere17(q)
+ else if(p.id===15&&p.glaze17!=null)p.bud17=(portHere17(q)+p.i*3)%gardens17.length
+}
+function artPause17(q,p,dt){
+ if(p.id!==20||p.timer<14.98||p.model17!=null||p.pause16>=6.5)return false
+ const a=partyFor(p)
+ if(a?.type!==2)return false
+ const peer=q.guests[a.first*2+1-p.i]
+ if(!peer||peer.key!==p.key||!['walk','enter','queue'].includes(peer.mode))return false
+ p.pause16=(p.pause16||0)+dt
+ return true
+}
+function completeCraft17(q,p){
+ if(!realGuest17(q,p))return
+ const a=partyFor(p)
+ const alone=a?.type===0,port=portHere17(q)
+ if(p.id===20){
+  if(p.model17!=null&&q.guests[p.model17]&&partyFor(q.guests[p.model17])===a){
+   const recipient=q.guests[p.model17]
+   recipient.picture17=[p.studio17??port,p.i]
+   addPiece17(q,[1,p.i,p.studio17??port,p.model17,port])
+  }else p.paper17=p.studio17??port
+  delete p.studio17;delete p.model17
+ }else if(p.id===25&&p.paper17!=null){
+  addPiece17(q,[0,p.i,p.paper17,0,port])
+  delete p.paper17
+ }else if(p.id===19){
+  p.glaze17=(p.i+(p.wheel17??port)*3)%potColors17.length
+  delete p.stems17
+ }else if(p.id===15&&p.glaze17!=null){
+  p.stems17=p.bud17??(port+p.i*3)%gardens17.length
+  delete p.bud17
+  addPiece17(q,[2,p.i,p.wheel17??port,p.glaze17,p.stems17])
+ }else if(p.id===22&&p.stems17!=null&&p.glaze17!=null){
+  // A present stays at its original table when the guest walks out. The
+  // café, not the artist's next cup, remembers the colour and the maker.
+  leaveFlower17(q.rooms[p.key],[p.slot,p.i,p.glaze17,p.stems17])
+  delete p.wheel17;delete p.glaze17;delete p.stems17
+ }
+ const job=p.errand17
+ if(!alone||!job)return
+ const stops=newTrip17(job.kind)
+ if(stops[job.step]===p.id&&++job.step>=stops.length)delete p.errand17
+}
+function walkCraft17(q,p){
+ const trip=p.errand17
+ if(!trip||!realGuest17(q,p)||partyFor(p)?.type!==0)return false
+ const id=newTrip17(trip.kind)?.[trip.step]
+ const k=nearestWorkshop17(q,p,id,!trip.step&&trip.first)
+ if(!k){delete p.errand17;return false}
+ // Use ordinary line-up, doorway and elevator code, exactly like a normal visit.
+ go(p,k,id,q)
+ if(sightseeing&&liveOuting?.craft17&&liveOuting.a.first===p.i)liveOuting.k=k
+ return true
+}
+function outingCraft17(stop){
+ const path=newTrip17(stop),p=s.guests[3]
+ if(!sightseeing||!path||!p||path.some(id=>!canStart17(s,id)))return
+ changeLens()
+ const a=parties[p.i],k=nearestWorkshop17(s,p,path[0])
+ if(!k)return
+ staggerBoarding(a,k);offStairs(p)
+ const x=leftOf(k),w=span(s.rooms[k])[0]*84
+ const right=x<84*(4+s.right)-w-81
+ p.x=right?x+w+31:x-31;p.y=p.floor=floorOf(k);p.dir=right?-1:1;p.timer=0;p.key=null;p.mode='choose';p.needs=[43,35,87]
+ delete p.prev;delete p.slot;delete p.threshold;delete p.door
+ p.errand17={kind:stop,step:0,first:k}
+ liveOuting={a,k,id:'solo',craft17:stop}
+ follow=p.i;reelWide=false;airLens.manual=false;snapTo=true;scenicZoom=0
+ refreshScenic(true)
+}
+function inviteCraft17(tag,k){
+ const r=s.rooms[k],path=newTrip17(tag)
+ if(!r||r.due||!path||path[0]!==r.id)return toast('这里暂时还没开门')
+ const solo=s.guests.filter(p=>partyFor(p)?.type===0)
+ const route=solo.find(p=>p.errand17?.kind===tag&&p.errand17.first===k)
+ if(route){watch(route.i);return}
+ const missing=path.find(id=>!canStart17(s,id))
+ if(missing!=null)return toast('还需要'+plans[missing][0])
+ let best=Infinity,person=null
+ for(const p of solo){
+  if(p.errand17)continue
+  const w=p.key===k&&p.mode==='use'?-10000:Math.abs(p.x-roomCenter(s,k))+Math.abs(p.y-floorOf(k))+(p.mode==='use'?p.timer*26:p.riding?130:0)
+  if(w<best){person=p;best=w}
+ }
+ if(!person)return toast('独行旅客都在忙，等他们回来再约吧')
+ person.errand17={kind:tag,step:0,first:k}
+ if(awayFromRoom(person)&&atFloor(person)&&!person.riding&&person.board==null&&!person.stairWait&&!person.alight){
+  offStairs(person);walkCraft17(s,person)
+ }
+ save();watch(person.i)
+ toast(aliasFor(person)+(tag==='post'?'要画一张寄回家的明信片':'要把自己的陶瓶插满花'))
+}
+// Private artwork goes back to a room with their name on the key, or
+// a free room. Never send them into a stranger's bedroom or bump an invite.
+function nearBunk17(q,a,k){
+ const own=groupRoom(q,a)
+ if(own&&fitsParty(q,a,own,36)&&!elsewhere(q,own,a))return own
+ const distance=room=>Math.abs(leftOf(room)-leftOf(k))+2*Math.abs(floorOf(room)-floorOf(k))
+ const free=partyVenues(q,a)[1].filter(row=>row.id===36&&!row.crowd)
+ return free.sort((l,r)=>distance(l.k)-distance(r.k))[0]?.k||''
+}
+function invitePortrait17(first,k){
+ const a=parties[first]
+ if(!a||a.first!==first||a.type!==2||meeting(s,first)||!fitsParty(s,a,k,20)||elsewhere(s,k,a))return toast('画室有预约了，稍等一会儿')
+ inviteGuests(first,k,20)
+ if(meeting(s,first)?.k!==k)return
+ const home=nearBunk17(s,a,k)
+ if(home)meeting(s,first).home17=home
+ save()
+}
+function studioGuide17(k,r){
+ const id=r.id
+ if(id!==19&&id!==20&&id!==25&&id!==15&&id!==22)return ''
+ const tag=id===20?'post':'clay',path=newTrip17(tag)
+ const [title,text]=({
+  19:['一只亲手做的瓶子','上釉后，客人会带着花瓶去花房挑花，最后去咖啡馆整理花枝。'],
+  20:['窗外的风景，眼前的人','独行旅客可以画完水彩再到空邮驿站寄出。情侣坐在一起时会给对方画肖像，交换后带回客房。'],
+  25:['把画寄回家','带着画来的人会给自己的水彩贴邮票、盖章。寄出的画可以在旅途相册里找回。'],
+  15:['带一束花回去','带着陶瓶的客人会在喷泉边选花，剪一束带走。有人则会停下来看蝴蝶。'],
+  22:['一张靠窗的桌子','客人会在这里翻早报。带着花来的旅客会留下一只自己的花瓶，给下一位客人。']
+ })[id]
+ let body=''
+ if(id===22&&r.flowers17?.length){
+  for(const [seat,who,glaze,flower] of r.flowers17)
+   body+='<small>第 '+(seat+1)+' 桌是'+localName17(who)+'送的'+potNames17[glaze]+'花瓶，里面插着'+gardens17[flower]+'。</small>'
+  const who=r.flowers17[0][1]
+  if(s.guests[who])body+=button('follow','去看看'+localName17(who),who,'wide blue')
+ }
+ if(id===20){
+  const a=partyBook.find(a=>a.type===2&&a.first+a.n<=s.guests.length&&fitsParty(s,a,k,id)&&!elsewhere(s,k,a)&&!meeting(s,a.first))
+  if(a){
+   const home=nearBunk17(s,a,k)
+   body+=button(home?'artReturn17':'crewMeet','约'+a.name+'互画肖像'+(home?'，再回双人房':''),a.first+'|'+k+'|20','wide blue')
+  }
+ }
+ if(id===19||id===20){
+  const missing=path.slice(1).filter(id=>!canStart17(s,id))
+  if(missing.length)body+='<small>完整行程还差'+missing.map(i=>plans[i][0]).join('、')+'。</small>'
+  else{
+   const booked=s.guests.find(p=>p.errand17?.kind===tag&&p.errand17.first===k)
+   body+=button('craftInvite',booked?'继续跟随'+aliasFor(booked):id===20?'约一位旅客画画、寄信':'约一位旅客制陶、插花、喝咖啡',tag+'|'+k,'wide '+(id===20?'flat':'blue'))
+  }
+ }
+ if(s.keepsakes17?.length)body+=button('pieces17','看看旅客留下的作品','','wide flat')
+ return '<div class="loftGuide16"><b>'+title+'</b><small>'+text+'</small>'+body+'</div>'
+}
+function pieceLink17(){
+ const n=s.keepsakes17?.length||0
+ return button('pieces17',n?'旅客留下的作品　'+n+' 件':'旅客作品 · 去画画或做陶器','','wide flat')
+}
+const titles17=['一封家书','我眼里的你','窗边的花']
+const titleFor17=([kind,i,port,other,leaf])=>kind===2?potNames17[other]+'与'+gardens17[leaf]:titles17[kind]
+function namesFor17([kind,i,port,other]){
+ return localName17(i)+(kind===1?'和'+localName17(other):'')
+}
+function imprint17(x,y,text,sz,col='#3e3631',align='left',weight=600,limit=840){
+ g.font=(weight<550?'500':'bold')+' '+sz+'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
+ g.fillStyle=col;g.textAlign=align;g.textBaseline='middle'
+ g.fillText(text,x,y,limit)
+}
+function ticket17(x,y,port){
+ // Postmark follows the departure port rather than the port in the painting.
+ g.save();g.translate(x,y);g.rotate(.089)
+ box(-42,-50,84,100,'#4d7b81',2)
+ for(let n=0;n<2;n++){
+  for(let j=0;j<7;j++)disk(-36+12*j,n?50:-50,3.2,'#fff0ce')
+  for(let j=0;j<8;j++)disk(n?42:-42,-43+12*j,3.2,'#fff0ce')
+ }
+ g.drawImage(ink17(port),-34,-41,68,64)
+ imprint17(0,33,'航 空 邮 件',13,'#fff6d9','center',650,61)
+ g.translate(-41,18);g.rotate(-.32)
+ const color='#8d463ddc'
+ for(const radius of [50,44]){
+  g.beginPath();g.arc(0,0,radius,0,pi*2);g.strokeStyle=color;g.lineWidth=2.4;g.stroke()
+ }
+ rect(-40,-13,80,26,'#ffefcbd1')
+ for(const j of [-1,1])line(-41,j*14,41,j*14,color,2)
+ imprint17(0,1,place(port),18,'#793532','center',800,74)
+ imprint17(0,-26,'空 邮',13,color,'center',650)
+ stamp(0,26,0,color);g.restore()
+}
+function hinges17(x,y,size,ang){
+ g.save();g.translate(x,y);g.rotate(ang)
+ for(const i of [-1,1]){
+  g.save();g.translate(i*size*.46,-size*.435);g.rotate(.71*i)
+  rect(-33,-12,66,24,'#d7af688e');rect(-31,-10,62,18,'#f6dda568')
+  g.restore()
+ }
+ g.restore()
+}
+function pieceCanvas17(item){
+ const [kind,i,port,other,mark]=item
+ const c=document.createElement('canvas')
+ c.width=1100;c.height=650
+ const old=g;g=c.getContext('2d')
+ try{
+  g.lineCap=g.lineJoin='round'
+  const sea='#275861',warm='#ae553b',paper='#fff0ce',brown='#80523b'
+  const primary=[sea,'#774356','#2e665d'][kind],second=['#ba5d45','#b86853','#bd7445'][kind]
+  rect(0,0,1100,650,paper)
+  box(14,14,1072,622,paper,15,primary,3)
+  for(let j=0;j<2;j++)for(let x=36;x<1064;x+=50){
+   const y=j?619:23
+   poly(((x-36)/50)%2?primary:second,x,y+8,x+9,y,x+33,y,x+24,y+8)
+  }
+  if(kind===0){
+   g.save();g.translate(274,319);g.rotate(-.042)
+   box(-209,-213,424,459,'#cfab76',5)
+   box(-213,-221,426,461,'#fff9ec',5,brown,2)
+   g.drawImage(ink17(port),-194,-202,388,376)
+   imprint17(0,204,place(port)+'  ·  '+places[port][3],23,sea,'center',650,373)
+   g.restore()
+   hinges17(274,312,448,-.042)
+   line(526,79,526,570,'#d7ad79',2.5)
+   imprint17(578,111,'一封家书',46,sea)
+   imprint17(580,166,'云上旅馆   /   空邮驿站',20,warm)
+   ticket17(995,115,mark)
+   const lines=[
+    '家里一切都好吧？',
+    places[port][4].replace(/[。！？]$/,'')+'。',
+    ['我把这里的天色装进信里。','画歪的那朵云，有点像你。','趁颜料刚干，寄给你看看。','下次，想和你一起看。'][i%4],
+    '落地再见。'
+   ]
+   for(let row=0;row<4;row++){
+    const y=255+row*61
+    line(577,y+25,1020,y+25,'#d2b083',1.75)
+    imprint17(580,y,lines[row],27,sea,'left',520,432)
+   }
+   imprint17(1016,535,localName17(i)+'　寄自'+place(mark),26,brown,'right',670,437)
+  }else if(kind===1){
+   imprint17(63,93,'我眼里的你',43,primary)
+   imprint17(1032,91,place(port)+'    /    海风画室',24,primary,'right',600,441)
+   const captions=['别动，再让我看你一眼。','你一笑，我就忘了画哪一笔。','你的眼睛比海亮。','这一张归你，那一张归我。']
+   for(let j=0;j<2;j++){
+    const x=j?770:326,y=j?333:329,a=j?.053:-.063
+    const model=j?i:other,by=j?other:i
+    g.save();g.translate(x,y);g.rotate(a)
+    box(-173,-165,359,375,'#d2ab76',4)
+    box(-180,-170,360,375,'#fffaf0',3,'#a47053',2)
+    g.drawImage(ink17(port,model),-163,-153,326,296)
+    imprint17(0,174,localName17(by)+'  画的  '+localName17(model),24,primary,'center',600,312)
+    g.restore();hinges17(x,y,366,a)
+   }
+   imprint17(550,582,captions[(port+i)%4],25,warm,'center',600,952)
+   for(const x of [220,880])gleam(x,582,11,second)
+  }else{
+   const glow=['#cde1d4','#bfd6e4','#f0c495','#e3c5cd','#ccbda3'][other]
+   box(60,75,444,488,glow,22,primary,3)
+   g.save();g.beginPath();g.rect(65,92,434,448);g.clip()
+   disk(280,293,181,'#fff8e2b3');disk(369,210,41,'#fff2c7')
+   rect(65,474,430,74,'#b57750')
+   rect(65,476,430,5,'#e8c183')
+   for(let j=0;j<4;j++)line(91+j*107,504,168+j*96,500,'#8e6049',2)
+   oval(285,502,129,16,'#80513d97')
+   vessel17(286,499,other,mark,15.2,1.48)
+   for(let j=0;j<3;j++)oval(138+j*111,514-11*(j%2),8,5,petals17[mark])
+   g.restore()
+   imprint17(566,118,'窗边的花',46,primary)
+   imprint17(568,173,localName17(i)+'    /    手作于'+place(port),25,brown,'left',620,444)
+   line(569,211,1018,211,'#c69369',2)
+   const notes=[['瓶身',potNames17[other]],['花材',gardens17[mark]],['花圃',plans[15][0]]]
+   notes.forEach(([tag,str],j)=>{
+    const y=257+68*j
+    imprint17(569,y,tag,23,brown)
+    imprint17(1018,y,str,29,primary,'right')
+   })
+   line(569,441,1018,441,'#c69369',2)
+   imprint17(568,495,['今天的太阳，留一小束。','白花和早晨的第一杯咖啡。','飞起来，铃兰会响吗？','窗边的风把花吹向我。','杯子里还飘着一片花瓣。'][mark],27,primary,'left',520,455)
+   imprint17(568,548,'云上旅馆   /   陶艺与花艺',19,brown)
+  }
+ }finally{g=old}
+ return c
+}
+// A page is a snapshot. New deliveries still reach the album while the
+// reader looks through it without changing the current page or its number.
+let reading17=[]
+function pieceSheet17(n){
+ if(n==null||!reading17.length)reading17=(s.keepsakes17||[]).map(a=>a.slice())
+ const count=reading17.length,index=Number.isInteger(n)&&n>=0&&n<count?n:0
+ const row=reading17[index]
+ active='pieces17';arg=''
+ if(!row){
+  let body='<small>旅客会带走自己的作品，给你留一张纪念照。这里会保存最近 12 件，点开可以下载。</small>'
+  for(const [id,line] of [[20,'邀两位恋人互画肖像，或让一位旅客画一张明信片，到空邮驿站寄出。'],[19,'邀独行旅客捏一只陶瓶，去云屿花房插花，再到咖啡馆喝一杯。']]){
+   const k=openTo(s,id)[0]
+   body+=rowLink17(k,id,line)
+  }
+  sheet('旅客留下的作品',body+button('album','返回旅途相册','','wide flat'),'camera')
+  return
+ }
+ const [kind,i,port,other,mark]=row
+ const title=titleFor17(row),name=namesFor17(row),story=kind===1?name+'互换了画，回到双人房会把它们挂在床头。':kind===2?name+'为自己做的陶瓶挑了一束'+gardens17[mark]+'。':name+'把'+place(port)+'的风景画在明信片上，从'+place(mark)+'寄出。'
+ const source=pieceCanvas17(row).toDataURL('image/png'),src='云上旅馆-'+name+'-'+place(port)+'-'+title+'.png'
+ const pager=count>1?'<div class="turn17">'+button('piece17','上一件',(index+count-1)%count,'flat')+'<span>'+(index+1)+' / '+count+'</span>'+button('piece17','下一件',(index+1)%count,'flat')+'</div>':''
+ const artwork='<div class="print17"><a download="'+src+'" href="'+source+'" aria-label="保存'+title+'"><img draggable="false" src="'+source+'" alt="'+story+'"></a><small>点图保存 · iPhone 和 iPad 也可以长按</small></div>'
+ const controls=sightseeing?'<small>试飞作品只保留到离开观景时，不会改动经营存档。</small>'+button('close','回到试飞','','wide blue'):(s.guests[i]?button('follow','去看'+localName17(i),i,'wide blue'):'')+button('album','旅途相册','','wide flat')
+ const rows='<div class="read17">'+pager+'<b>'+title+'</b><small>'+story+'</small>'+controls+'</div>'
+ sheet('旅客留下的作品','<section class="spread17">'+artwork+rows+'</section>','camera')
+ $('#sheet').classList.add('folio17')
+}
+function rowLink17(k,id,line){
+ return '<div class="loftGuide16"><b>'+plans[id][0]+'</b><small>'+line+'</small>'+button(k?'room':'visitScene',(k?'去':'寻找')+plans[id][0],k||id,'wide blue')+'</div>'
+}
+function craftCaption17(p){
+ if(p.mode!=='use')return ''
+ const d=p.id
+ if(d!==19&&d!==20&&d!==22&&d!==25&&d!==15)return ''
+ const u=1-p.timer/duration[d]
+ if(d===20){
+  if(p.model17!=null){
+   const name=localName17(p.model17)
+   return u<.14?'悄悄看一眼'+name:u<.41?'画下'+name+'的发梢':u<.66?'添上笑起来的眼睛':u<.76?'把画从画架上取下来':u<.84?'拿给'+name+'看':u<.9?'互换两幅画像':'捧着自己的画像笑了'
+  }
+  const city=place(p.studio17??portHere17(s))
+  return u<.17?'调出'+city+'的天空':u<.66?'画下'+city+'的风景':u<.84?'添上窗外的云':'在画角签名'
+ }
+ if(d===25&&p.paper17!=null)return u<.32?'在水彩背面写家书':u<.47?'贴上小邮票':u<.56?'压上邮戳':u<.7?'把画送进气动邮筒':'目送'+place(p.paper17)+'的风景升空'
+ if(d===19)return u<.18?'拍实陶泥，找准中心':u<.49?'双手托起瓶身':u<.65?'慢慢收窄瓶口':u<.84?'蘸取'+potNames17[potIndex17(s,p)]:'把陶瓶捧到眼前'
+ if(d===15&&p.glaze17!=null)return u<.26?'给花圃浇水':u<.53?'剪下斜伸的花枝':u<.73?'比一比花茎的长短':'把'+gardens17[p.bud17??(portHere17(s)+p.i*3)%5]+'插进陶瓶'
+ if(d===22&&p.stems17!=null)return u<.25?'在窗边放好花瓶':u<.5?'把歪掉的花枝扶正':u<.82?'闻着花香喝咖啡':'写张小卡，把花留给下一位客人'
+ if(d===22&&u<.24&&flowerAt17(s.rooms[p.key],p.slot)){
+  const other=flowerAt17(s.rooms[p.key],p.slot)[1]
+  return other===p.i?'自己的花瓶还在这里':'读一读'+localName17(other)+'留下的小卡'
+ }
+ return ''
+}
+// Compact reusable pictures. The same image goes on the easel, on the
+// letter, and inside the album. Never put canvas content into localStorage.
+const editionPictures17=new Map()
+const guestLook17=i=>i>=48?i+8:i
+function ink17(port,model=-1){
+ if(!validPort17(port))port=0
+ const uid=port*128+(resident17(model)?model+1:0)
+ let c=editionPictures17.get(uid)
+ if(c)return c
+ c=document.createElement('canvas');c.width=c.height=288
+ const save=g;g=c.getContext('2d')
+ try{
+  g.scale(2.88,2.88);g.lineCap='round';g.lineJoin='round'
+  const kind=climate(port),portraitView=resident17(model)
+  const top=['#5294ac','#ac7893','#389687','#df965e','#7887ac','#4e88a9'][kind]
+  const light=kind===1?'#ffccb9':'#fbe4b6'
+  rect(0,0,100,100,grad(0,75,top,light))
+  const sun=port%2?72:24
+  disk(sun,23,13,'#fff6c5')
+  for(const i of [0,1,2]){
+   const x=(i*23+port*33)%98,y=14+(i*73+port*13)%27
+   oval(x,y,14,1.8,'#fff9e8b2');oval(x-4,y-2,6,3.21,'#fff9e8b2');oval(x+3,y-1,6,2.8,'#fff9e8b2')
+  }
+  const land=kind===3?'#dfa36d':'#679a98'
+  poly(land,-5,66,17,51,33,64,61,48,100,60,105,84,-5,84)
+  if(portraitView)g.globalAlpha=.68
+  g.save();g.translate(port===0?43:49,79);g.scale(.59,.59);landmark(port,0,0);g.restore()
+  g.globalAlpha=1
+  rect(0,79,100,21,kind===3?'#d58353':'#428690')
+  for(let i=0;i<11;i++){
+   const x=(i*29+port*7)%85,y=81+(i*7)%16
+   line(x,y,x+6+4*sin(i),y,'#fff6c7bb',1.23)
+  }
+  if(portraitView){
+   const i=guestLook17(model)
+   g.save()
+   oval(51,76,33,44,'#fce2bd76')
+   portrait(50,111,i,0,3.36,model%2?-1:1,false,{held:true,tilt:.071*(model%2?1:-1)})
+   for(const [x,y,z] of [[14,45,.89],[82,57,.53],[78,27,.54],[25,76,.45]]){
+    gleam(x,y,z*5.1,'#fff7c5')
+   }
+   g.restore()
+  }else{
+   const x=port%2?17:74
+   if(kind!==3){
+    poly('#fff6dc',x,90,x+1,72,x+8,90)
+    poly('#c05a45',x-4,90,x-1,81,x-1,90)
+    stroke('#533f39',1.76,x-6,91,x+8,91,x+10,89)
+   }
+   for(const [a,b] of [[51,20],[42,17]]){
+    stroke('#4e6674',1.25,a-3,b-1.31,a,b,a+3,b-1.31)
+   }
+  }
+  // The diagonal cut, blush and hairline scratches are part of the paint.
+  line(81,94,83,89,'#fff0bc',.78);stroke('#fff0bc',.81,79,93,88,91,86,94,93,92)
+ }finally{g=save}
+ if(editionPictures17.size>=18){
+  const k=editionPictures17.keys().next().value
+  editionPictures17.delete(k)
+ }
+ editionPictures17.set(uid,c)
+ return c
+}
+function card17(x,y,port,model,w,spin=0){
+ const art=ink17(port,model)
+ g.save();g.translate(x,y);g.rotate(spin)
+ box(-w*.55,-w*.53,w*1.1,w*1.12,vanilla,.042*w,'#774934',.045*w)
+ g.drawImage(art,-w*.465,-w*.455,w*.93,w*.93)
+ g.restore()
+}
+function portraitLink17(p){
+ return p.mode==='use'&&p.id===20&&resident17(p.model17)
+}
+function atEasel17(p){
+ return p.id===20&&typeof s!=='undefined'&&realGuest17(s,p)
+}
+function stageSketch17(p,q){
+ const x=leftOf(p.key)+(p.slot?91.75:70.25)
+ const stroll=ease((q-.721)/.088)*(1-ease((q-.913)/.081))
+ return [p.x+(x-p.x)*stroll,p.y-4.7+4.7*stroll]
+}
+function onPaper17(X,p){
+ if(!p)return
+ const u=clamp01(1-p.timer/duration[20])
+ if(u>=.669&&portraitLink17(p)||u>=.896)return
+ const i=styleOfSubject17(p)
+ const port=p.studio17??portHere17(s)
+ const progress=clamp01((u-.067)/(i===-1?.762:.581))
+ if(progress<.007)return
+ const art=ink17(port,i)
+ g.save()
+ g.beginPath()
+ const y=18.86*progress
+ g.moveTo(X+10,18.42);g.lineTo(X+29.85,18.42)
+ for(let n=6;n>=0;n--)g.lineTo(X+10.01+3.29*n,18.42+y+sin(n*7+u*6)*.55*(1-progress))
+ g.closePath();g.clip()
+ g.drawImage(art,X+10,18.42,19.85,18.86)
+ g.restore()
+}
+function styleOfSubject17(p){return resident17(p.model17)?p.model17:-1}
+function sketchActors17(x,y,p,pose,t){
+ const i=p.look??p.i,u=pose.progress,part=p.slot,side=part?-1:1
+ const model=styleOfSubject17(p),together=model>=0,port=p.studio17??portHere17(s)
+ const b=sin(t*3+i),c=cos(t*5+i),glance=together&&((u>.016&&u<.117)||(u>.296&&u<.369)||(u>.534&&u<.608))
+ const blink=sin(3*t+i)>.975
+ if(u<.669||!together&&u<.896){
+  const n=clamp01((u-.067)/(together?.581:.762)),tip=19.8+8.9*sin(t*4.48+part),Y=-30.3+18*n+sin(t*8)*.47
+  const dip=u<.07||n>.96||cos(t*2.11)>.93
+  const shade=n<.26?'#4d97ac':n<.75?(together?hairOf(guestLook17(model)):'#d07546'):'#fff0c1'
+  g.save();g.translate(x,y)
+  portrait(0,0,i,0,1,glance?side:1,false,{held:true,sit:true,tilt:glance?-.125+.022*b:.143+.045*c,shut:blink})
+  oval(-4,-5.92,5.52,2.7,'#edb566')
+  for(let j=0;j<4;j++)disk(-7.5+j*2.28,-6.05+(j%2)*.69,.88,[jade,copper,vanilla,'#a55465'][j])
+  limb(-3,-8,-5.2,-5.12,i)
+  const Xh=glance?side*5:dip?1.2:7.36+1.12*sin(t*4.24),Yh=glance?-12:dip?-6.1:-15+6*n
+  const xx=glance?side*8:dip?-2.35:tip,yy=glance?-21:dip?-6.84:Y
+  line(Xh,Yh,xx,yy,timber,1.08);line(xx,yy,xx+.5,yy-.82,shade,1.63);limb(3,-8,Xh,Yh,i)
+  if(glance){
+   const j=cos(t*5)*.16
+   oval(side*4.03,-12.61,.91+j,.5,'#e4896f')
+  }
+  g.restore()
+  return
+ }
+ if(!together){
+  const u0=ease((u-.896)/.098)
+  portrait(x,y,i,0,1,1,false,{held:true,sit:true,tilt:-.11})
+  const X=x+18.6-12*u0,Y=y-19.9+11.84*u0
+  card17(X,Y,port,-1,13.6-4.93*u0,.09-.37*u0)
+  limb(x-3,y-8,X-4,Y+3,i);limb(x+3,y-8,X+4,Y+3,i);return
+ }
+ const lift=ease((u-.67)/.058),offer=ease((u-.805)/.059),returning=ease((u-.858)/.052)
+ const approach=ease((u-.72)/.087),parting=ease((u-.913)/.08)
+ const stride=(approach>.06&&approach<.98||parting>.02&&parting<.95)
+ const dir=u<.719?1:u>.927?-side:side
+ const cheek=offer>.11&&parting<.07,offset=sin(t*4.1+i)
+ portrait(x,y,i,stride?t:0,1,dir,false,{held:true,sit:lift<.45,tilt:cheek?-.146:.04*offset,shut:cheek&&returning>.17})
+ const trade=ease((u-.8)/.098),arc=sin(pi*trade),sent=trade>=.5
+ const cross=ease((lift-.23)/.77),lower=ease(lift/.68)
+ const X=x+19.55*(1-cross)+cross*side*(5.52+5.23*(1-Math.abs(2*trade-1))),Y=y-21*(1-lower)+lower*(-8.09-1.34*arc+(sent?side:-side)*4.91*arc+.25*offset)
+ card17(X,Y,port,sent?p.i:model,18.85-10.33*lower,side*(.12+offset*.086))
+ // Keep the cold shoulder tucked in. Support the card at the near edge,
+ // then reach across to the other person's hands.
+ const end=side>0?-1:1,near=X+3.3*end-4.1*(1-lower)
+ const busy=ease((u-.71)/.035)
+ limb(x+3*side,y-8,near,Y+2.21,i)
+ limb(x-3*side,y-8,x-4.14*side+(near-x+4.14*side)*.77*busy,y-4.84+(Y-y+7.53)*.92*busy,i)
+ if(cheek&&returning>.07)gleam(x-side*6,y-22+offset,1.64,cream)
+}
+function postHand17(x,y,p,t,pose){
+ const i=p.look??p.i,q=pose.progress,stage=ease((q-.524)/.161),returning=ease((q-.81)/.165)
+ const moving=stage>0&&stage<1||returning>0&&returning<1
+ const a=sin(t*4+i),rise=ease((q-.465)/.122)*(1-ease((q-.931)/.067))
+ const port=p.paper17
+ g.save();g.translate(x,y)
+ portrait(0,0,i,moving?t:0,1,returning>.045?-1:1,false,{sit:rise<.2,held:true,tilt:q<.54?.15+.051*a:-.24+.076*a})
+ if(q<.69){
+  const seal=ease((q-.444)/.02)*(1-ease((q-.51)/.018))
+  const flip=ease((q-.06)/.082)-ease((q-.536)/.07)
+  const X=10.5+1.35*stage,Y=-7.29-10.16*stage
+  g.save();g.translate(X,Y);g.rotate(.055*a+.14*stage)
+  g.scale(1,Math.max(.06,Math.abs(1-2*flip))*(1-ease((q-.652)/.032)*.87))
+  if(flip<.5)card17(0,0,port,-1,9.77,0)
+  else{
+   box(-6.15,-4.3,12.3,8.6,vanilla,.58,timber,.48)
+   for(let row=0;row<3;row++)line(-4.7,-1+1.51*row,-4.7+5.16*ease((q-.138-row*.057)/.071),-1+1.51*row,deep,.43)
+   if(q>.338){const ny=-3.75-7.55*(1-ease((q-.338)/.078));rect(2.2,ny,3.2,3.37,copper);disk(3.81,ny+1.5,.94,cream)}
+   if(q>.482){ring(2.5,-.85,2.2,'#f4e1ae85','#ab503d',.49);line(3,-.5,5,-.5,'#ab503d',.52)}
+  }
+  g.restore()
+  if(q<.318){
+   const A=7.45+1.49*sin(t*9),B=-8+cos(t*5)
+   line(A-2.16,B-5,A+1,B+1,timber,1.09);limb(3,-8,A,B,i)
+  }else if(q<.431){limb(3,-8,12.54,-17+7.3*ease((q-.34)/.08),i)}
+  else if(q<.537){
+   const B=-16+6.6*seal
+   box(8.4,B,5.49,2.45,copper,.72);disk(11.12,B-.67,1.89,timber);limb(3,-8,10.2,B-1,i)
+  }else limb(3,-8,X-.13,Y+2.82,i)
+  limb(-3,-8,X-5,Y+1,i)
+ }else{
+  const wave=Math.abs(sin(t*5.2))*ease((q-.682)/.035)*(1-ease((q-.8)/.041))
+  limb(3,-8,6.25,-5-11*wave,i);limb(-3,-8,-4,-5,i)
+ }
+ g.restore()
+}
+function paperTube17(p,t,q){
+ if(!p||q<.676)return
+ const v=ease((q-.676)/.291),y=95.5-v*81.8
+ g.save();g.translate(66.44,y)
+ g.globalAlpha*=1-ease((q-.951)/.036)
+ card17(0,0,p.paper17,-1,7.92,.21*sin(t*6))
+ box(-5.43,-6.17,10.86,12.34,'#abede732',2.5,deep,.75)
+ for(const s of [-1,1])box(-5.39,s*5.29-1.31,10.78,2.32,copper,.57)
+ g.restore()
+ for(let j=0;j<3;j++)disk(65.7+sin(t*4.1+j*3.4)*2.35,y+8+j*3.17,.71-j*.14,'#fff8e2e0')
+}
+const petals17=['#ffbc4e','#fff5de','#f6e2c0','#ba9ee4','#f5786a']
+function stem17(x,y,type,size=1,bend=0){
+ g.save();g.translate(x,y);g.scale(size,size);g.rotate(bend)
+ const c=petals17[type]
+ stroke('#42705a',.95,0,0,.65,-4,0,-10)
+ oval(1.62,-4.66,1.83,.91,'#689452');oval(-1.21,-6.3,1.81,.88,'#497655')
+ if(type===2||type===3){
+  for(const a of [-1,1]){
+   const y=a<0?-10.89:-8.38,x=a*1.91
+   line(.16,y+.42,x,y-.4,'#52896b',.83)
+   oval(x,y+.77,1.31,1.66,c);poly(c,x,y-.51,x-1.64,y+2,x+1.64,y+2)
+  }
+ }else{
+  for(let j=0;j<5;j++)disk(1.68*cos(j*1.256),-10+1.68*sin(j*1.256),type===4?1.62:1.3,c)
+  disk(0,-10,1.29,type===0?'#8d472e':'#eaa249')
+ }
+ g.restore()
+}
+function vessel17(x,y,glaze,flowers,z=1,t=0,opening=1){
+ g.save();g.translate(x,y);g.scale(z,z)
+ const v=potColors17[glaze]||potColors17[0]
+ ceramicVase(0,0,v,1.03,.97)
+ stroke('#e7e2bc',.73,-4,-4.66,-2.33,-5.31,.2,-4.06,2.59,-5.13,4,-4.67)
+ if(flowers!=null&&opening>0)for(let j=-1;j<=1;j++){
+  const a=j*.462+sin(t*2.4+j)*.049,sz=j?.763:1.1
+  stem17(j*.56,-10,flowers,opening*sz,a)
+ }
+ g.restore()
+}
+function arrangeFlowers17(x,y,i,p,pose,t){
+ const n=pose.progress,a=sin(t*3.2+i),z=ease((n-.37)/.12),cut=ease((n-.47)/.031)
+ const kind=p.bud17??(portHere17(s)+p.i*3)%5,trim=ease((n-.563)/.133),show=ease((n-.71)/.11)
+ const X=x-9.32+show*7.3,Y=y-1.4-show*3.26
+ if(n<.266)gardener(x,y,i,pose,t)
+ else{
+  portrait(x,y,i,0,1,1,false,{held:true,tilt:.27*z-.46*trim+.027*a,shut:n>.815&&n<.945})
+  if(n<.64){
+   const B=y-7.5-2.5*z,A=x+9.12+1.47*z
+   box(x+9.6,y-4.1,8.92,5.6,'#cc734c',1,wood,.72)
+   stem17(x+14.4,y-3,kind,.99,.3)
+   const R=2.75-2.39*cut
+   for(const d of [-1,1]){
+    disk(A-2.6,B+d*1.22,1.29,red)
+    line(A-2.6,B+d*1.22,A+4.1,B-d*R,deep,1)
+   }
+   disk(A,B,.74,cream);limb(x+3,y-8,A-2.7,B+1,i)
+  }
+  if(n>.27&&n<.728){
+   const xx=x+11.76-20*trim,yy=y-5.6-7*cut-5.27*sin(trim*pi)+2*trim
+   stem17(xx,yy,kind,1,cos(trim*pi)*.19)
+   if(n>=.55)limb(x+3,y-8,xx,yy+1,i)
+  }else limb(x+3,y-8,X+3,Y-5,i)
+  limb(x-3,y-8,X-3.53,Y-5,i)
+ }
+ vessel17(X,Y,p.glaze17,kind,.866,t,ease((n-.674)/.076))
+}
+function flowerCoffee17(x,y,p,pose,t){
+ const n=pose.progress,i=p.look??p.i,a=sin(t*4+i)
+ const place=ease((n-.03)/.2),pour=ease((n-.485)/.146)*(1-ease((n-.727)/.089)),gift=ease((n-.806)/.108),write=ease((n-.819)/.04)*(1-ease((n-.911)/.044))
+ const X=x+6.87+4.21*place+6.22*gift,Y=y-3.29-6.35*place-.62*gift-3.68*sin(pi*gift)-4.7*gift*(1-pose.settled)
+ portrait(x,y,i,0,1,1,false,{held:true,sit:true,shut:pour>.69,tilt:.13-.33*pour+.069*a})
+ vessel17(X,Y,p.glaze17,p.stems17,.74-.098*gift,t)
+ const lift=ease((n-.22)/.15)*(1-ease((n-.41)/.085))
+ const C=x+6.54-3.49*pour,D=y-6.34-5*pour
+ oval(x+7.12,y-5.23,4.84,.93,'#eee1ba')
+ g.save();g.translate(C,D);g.rotate(-.3*pour)
+ ring(2.55,-1.5,1.4,'#ce9162',vanilla,.79);box(-2.64,-3.8,5.3,4.38,vanilla,1.29,copper,.37)
+ oval(0,-3.72,2.49,.6,'#703f2f')
+ for(let i=0;i<2;i++){const a=(t+i*.43)%1;line(i*1.6-.48,-5-2.29*a,i*1.58-1.23,-6-2.54*a,'#fff4d29c',.52)}
+ g.restore()
+ limb(x-3,y-8,x-4.53+6.51*pour,y-4.91-5.11*pour,i)
+ const grab=1-place
+ if(n>.787){
+  const q=ease((n-.787)/.047),pass=ease((n-.918)/.06)
+  const A=x+5.55+pass*7.55,B=y-5.22-3.07*pass-4.7*pass*(1-pose.settled)
+  g.save();g.translate(A,B);g.scale(q,q);paperTag17(0,0,n>.87);g.restore()
+  const xx=A-1.08+.68*sin(t*15)*write,yy=B-2.75*write
+  if(write)line(xx-2,yy-2.65,xx+1,yy+1.7,timber,.93)
+  limb(x+3,y-8,xx-1.7,yy-.3,i)
+ }else limb(x+3,y-8,C+(X-C)*grab+lift*2.91,D-1-(D-Y+4)*grab-6.4*lift,i)
+}
+function paperTag17(x,y,inked=true){
+ box(x-2.52,y-1.74,5.04,3.48,'#fff4d5',.45,'#895943',.42)
+ if(inked){
+  line(x-1.67,y-.45,x+.25,y-.45,'#846450',.39)
+  line(x-1.67,y+.39,x-.17,y+.39,'#846450',.36)
+  disk(x+1.36,y+.47,.6,'#ad513e')
+ }
+}
+function cafeGift17(r,t,guests,seats){
+ for(let seat=0;seat<seats.length;seat++){
+  const x=seats[seat],gift=flowerAt17(r,seat)
+  let p=null
+  for(let j=0;j<guests.length;j++)if(guests[j].slot===seat){p=guests[j];break}
+  if(p?.stems17!=null)continue
+  const u=p?1-p.timer/duration[22]:0
+  if(gift){
+   oval(x+16.4,39.4,4,1.14,'#66342d50')
+   vessel17(x+17.3,39,gift[2],gift[3],.642,t)
+   if(!p||u>=.24)paperTag17(x+13.1,41)
+  }
+  if(p){
+   if((!gift||u>=.24)&&u<.59)bowlSteam(x+10.85,36.4,t+x,1)
+   continue
+  }
+  if(seat===0){
+   g.save();g.translate(x+8,39.57);g.rotate(-.11)
+   box(-4,-1.86,8,3.05,'#fbecd1',.35,'#a37354',.47)
+   line(-2.9,-1,2.61,-1,'#8fa196',.56);rect(-2.85,-.13,3.2,.6,'#b06951')
+   g.restore()
+  }else if(seat===1){
+   oval(x+6,39.4,3,1.11,'#be865b')
+   box(x+4,36,4.11,3.71,'#99c0b0',1.46,'#77472c',.44)
+   oval(x+6,36,2.22,.88,vanilla);disk(x+6,34.9,.65,brass)
+   line(x+9,39.91,x+11.61,39.2,'#857867',.65);oval(x+12,39.06,.83,.55,'#8d918c')
+  }else if(!gift){
+   oval(x+10,39.83,4.2,1.21,'#c98756');oval(x+10,39.67,3.56,.9,'#e8bc82')
+   line(x+12,39.58,x+15.86,40.57,brass,.58)
+  }
+ }
+}
+function readTag17(x,y,i,p,t,u){
+ const bob=sin(t*4+p.i),lift=ease(u/.074)*(1-ease((u-.155)/.085))
+ const left=13.1-7.23*lift,top=-8.31-2.19*lift
+ portrait(x,y,i,0,1,1,false,{held:true,sit:true,tilt:.18+.078*lift+.02*bob,shut:u>.14&&u<.181})
+ paperTag17(x+left,y+top)
+ limb(x+3,y-8,x+left-1.49,y+top+.69,i);limb(x-3,y-8,x+1.33,y-5.63,i)
+}
+function carry17(p,x,y,i,t,a){
+ const packet=p.paper17!=null&&p.id===25
+ const clay=p.glaze17!=null&&(p.id===15||p.id===22)
+ const frame=p.picture17&&p.id===36
+ if(!(packet||clay||frame)||p.alight||p.board!=null)return false
+ const side=p.dir||1,n=sin(a*10)
+ g.save();g.translate(x,y)
+ portrait(0,0,i,a,1.06,side,false,{held:true,tilt:.062*n})
+ const X=3.83*side,Y=-6.5+.46*n
+ if(clay)vessel17(X,Y+4.5,p.glaze17,p.id===22?p.stems17:null,.633,t)
+ else card17(X,Y,packet?p.paper17:p.picture17[0],packet?-1:p.i,7.87,side*.148)
+ limb(-3,-8,X-3.18,Y+1.68,i);limb(3,-8,X+3.18,Y+1.68,i)
+ g.restore()
+ return true
+}
+function wall17(r,k,list){
+ if(r.id!==36||!list.length)return
+ const pair=list.filter(p=>Array.isArray(p.picture17)&&realGuest17(s,p))
+ if(!pair.length)return
+ const n=pair.length
+ for(let j=0;j<n;j++){
+  const p=pair[j],x=42+(j-(n-1)/2)*14
+  box(x-6.67,5.59,13.34,15.07,wood,1.17,brass,.94)
+  card17(x,12.71,p.picture17[0],p.i,10.84,j?.04:-.04)
+  box(x-2.5,18.54,5,1.36,brass,.58)
+ }
+}
 function insideGuide16(k,r){
+ const guide=studioGuide17(k,r);if(guide)return guide
  if(!r.full)return ''
  if(oldCrew16(r))return '<div class="loftGuide16"><b>一层团建房 · 3×1</b><small>原有房间可以继续使用。另腾出六格，能连同原房一起展开成三层套房。</small>'+button('refit','扩为 3×3 轰趴套房',k,'wide blue')+'</div>'
  const info=club16(r)?['三层轰趴套房','楼上有三个休息位，中间一层可以联机闯关、掷骰寻宝，楼下有点歌台和果饮吧。']:{
@@ -1733,9 +2542,9 @@ function cabinShell16(x,y){
 // When watching the cutaway, the lift on the far side of the interior
 // travels behind its wall. Riders and car fade together at each landing.
 function theatreView16(p){
- if(!p||p.mode!=='use'||!p.key||!s.rooms[p.key]?.full)return null
+ if(!p||p.mode!=='use'||!p.key||!s.rooms[p.key]||!s.rooms[p.key].full&&s.rooms[p.key].id!==36&&s.rooms[p.key].id!==19)return null
  const r=s.rooms[p.key],[w,h]=span(r)
- if(w<2||!club16(r)&&!playmate16(p))return null
+ if((w<2||!club16(r)&&!playmate16(p))&&![19,20,15,22,25,36].includes(r.id))return null
  return {x:frameLeft(p.key)+9,r:frameLeft(p.key)+BAY*w-9,y:insideY(p.key,h),b:frameTop(p.key)+54}
 }
 function shadeLift16(watch,x,y){
@@ -2098,6 +2907,19 @@ function siteOptions(s,id,refit=''){
 }
 function finishLayout(s,before,changed){
  invalidateLayout(s.rooms)
+ // A booking travels with the actual object, including both halves of
+ // a swap. A renovation at the same address can keep its occupants.
+ const after=k=>{
+  if(!k||!changed.has(k)||!before[k])return k
+  for(const b of changed)if(s.rooms[b]===before[k])return b
+  return k
+ }
+ if(s.invites)for(const v of s.invites){
+  const k=after(v.k)
+  if(k!==v.k){v.k=k;v.in=0;v.later=0}
+  if(v.home17)v.home17=after(v.home17)
+ }
+ for(const p of s.guests)if(p.errand17)p.errand17.first=after(p.errand17.first)
  for(const p of manifest(s)){
   if(p.key&&changed.has(p.key)&&s.rooms[p.key]!==before[p.key]){
    if(p.mode==='exit'){p.key=null;if(p.i>=guestLimit)headBack(s,p);else p.mode='choose';continue}
@@ -5414,18 +6236,9 @@ function newAmbient(r,k,t,guests){
  }else if(id===19){
   if(!guests.length)ceramicVase(46,43,'#bc6e4a',.88,.29)
  }else if(id===20){
-  for(const [j,X] of seats.entries()){
-   let p=guests.find(p=>p.slot===j),s=p?clamp01((1-p.timer/duration[id]-.107)/.79):.061
-   const x=X+10,y=18
-   g.save();g.beginPath();g.rect(x,y,20,19.2*s);g.clip()
-   rect(x,y,20,20,grad(y,y+15,j?'#9f799b':'#60acb0',j?'#ffc48e':'#fcefbd'))
-   disk(x+13,y+5,2.16,'#fff7c8')
-   poly(j?'#77577e':'#4b7f83',x,y+9,x+5,y+5.5,x+12,y+13,x+16,y+9,x+20,y+12,x+20,y+18,x,y+18)
-   rect(x,y+13,20,6,j?'#da8480':'#55aaa3')
-   for(let i=0;i<7;i++)line(x+(i*6.52)%16,y+14+.65*i,x+2.91+(i*6.52)%16,y+14+.65*i,'#fffae8a1',.6)
-   poly(cream,x+6,y+15,x+6,y+9,x+8.64,y+15)
-   line(x+4,y+15,x+9,y+15,b,1)
-   g.restore()
+  for(let j=0;j<seats.length;j++){
+   const p=guests.find(a=>a.slot===j)
+   if(p)onPaper17(seats[j],p)
   }
  }else if(id===21){
   const roll=clamp01((q-.345)/.302)
@@ -5443,13 +6256,14 @@ function newAmbient(r,k,t,guests){
   }
   if(q>.67&&q<.93)for(let i=0;i<7;i++)gleam(193+i*6,22+7*sin(t*6+i),2.84,'#ffed83')
  }else if(id===22){
-  for(let x of seats)bowlSteam(x+11,38,t+x)
+  cafeGift17(r,t,guests,seats)
  }else if(id===24&&!friendsIn16(guests)){
   for(let j=0;j<3;j++){
    const x=seats[j]+11,T=t+j*1.364
    for(let i=0;i<3;i++)gleam(x-4+i*4,18+(T*(5+i)+i*3)%9,1.08,[vanilla,'#9ff8df','#ef6684'][i])
    box(x-2.36+sin(T*3)*4,27,4.87,1.6,'#fbad43',.56)
   }
+ }else if(id===25&&gp?.paper17!=null){paperTube17(gp,t,q)
  }else if(id===25&&q>.68){
   const u=ease((q-.68)/.3),y=92-77*u
   haze(67,y,9,'#ffde8c9d');paperPost(67,y,10,vanilla)
@@ -5595,9 +6409,20 @@ function playNew(x,y,p,pose,t){
  }else if(id===19){
   const rise=ease((q-.103)/.47),lift=ease((q-.743)/.13),glaze=ease((q-.62)/.16)
   body(.21-.32*lift)
-  const X=12.43-2.62*lift,Y=-6.63-lift*1.87
-  ceramicVase(X,Y,mix('#b65e42','#2e948c',glaze),.82,rise)
-  for(let j of [-1,1])arm(j,X+j*(3.33+.5*sin(beat)),-8-4.2*rise-.95*cos(beat*.77))
+  const X=11.28-3.83*lift,Y=-6.15-lift*.77
+  const tint=realGuest17(s,p)?potColors17[(i>=0?p.i+(p.wheel17??portHere17(s))*3:0)%5]:'#2e948c'
+  if(glaze>.987&&realGuest17(s,p))vessel17(X,Y,(p.i+(p.wheel17??portHere17(s))*3)%5,null,.813)
+  else ceramicVase(X,Y,mix('#b65e42',tint,glaze),.82,rise)
+  if(q>.6&&q<.779){
+   const pen=sin(beat*1.81)
+   arm(-1,2.7,-5.66)
+   line(3.5,-8.44,X-.55,Y-4.1+2*pen,timber,1.15)
+   line(X-1.61,Y-4.1+2*pen,X-.13,Y-4.1+2*pen,tint,1.59)
+   arm(1,5.36,-8.7)
+  }else{
+   arm(-1,X-4.54,-6.78-.5*rise-.51*cos(beat*.81))
+   arm(1,X+1.28+.37*sin(beat),-7.24-3.72*rise-.69*cos(beat*.77))
+  }
   if(lift>.62)gleam(X+1.4,Y-7,1.48+.43*b,vanilla)
  }else if(id===20){
   const n=clamp01((q-.11)/.77),tip=10.5+10*(.5+.5*sin(t*5.34)),Y=-30+18*n+sin(t*7.9)
@@ -8450,7 +9275,7 @@ function atKeyDesk(k){
  if(!r||r.due||r.id<35||r.part){toast('舱室有变化，请重新打开');return}
  const own=registerGroup(r)
  const options=own?[own]:partyBook.filter(a=>a.type&&bespokenRoom(a)===r.id&&a.first+a.n<=s.guests.length)
- const booked=s.invites?.find(v=>v.k===k),take=booked&&parties[booked.f]
+ const booked=s.invites?.find(v=>v.k===k||v.home17===k),take=booked&&parties[booked.f]
  let body='<div class="keyHeading">'+blueprint(r,k)+'<div><b>'+named(r)+'</b><small>'+roomName(k)+' · '+bayCapacity(r.id,r)+' 人</small></div></div>'
  body+='<p class="keyHelp">房卡免费，发卡后只接待这组旅客。他们累了会自己回来，已在路上或已入住的客人会先完成行程。换房时会归还原卡。</p>'
  if(!options.length)body+='<small>还没有到齐的'+groupNames[r.id-34]+'旅客，增加床位后再来看看。</small>'
@@ -8485,7 +9310,7 @@ function elsewhere(s,k,a){
  const pending=s.invites
  if(pending)for(let j=0;j<pending.length;j++){
   const v=pending[j]
-  if(v.k===k&&a?.first!==v.f)return true
+  if((v.k===k||v.home17===k)&&a?.first!==v.f)return true
  }
  return false
 }
@@ -8502,8 +9327,10 @@ function checkInvitations(q){
   if(!it||!Number.isInteger(it.f)||!Number.isInteger(it.in)||it.in<0||!Number.isFinite(it.left)||it.left<=0||it.left>120)continue
   const a=parties[it.f]
   if(!a||a.first!==it.f||it.in>=(1<<a.n)-1||!fitsParty(q,a,it.k,it.id))continue
-  if(clean.some(c=>c.f===it.f||c.k===it.k))continue
+  if(clean.some(c=>c.f===it.f||c.k===it.k||c.home17===it.k))continue
   clean.push({f:it.f,k:it.k,id:it.id,left:it.left,in:it.in,later:Number.isInteger(it.later)?it.later&((1<<a.n)-1):0})
+  if(it.id===20&&a.type===2&&fitsParty(q,a,it.home17,36)&&!clean.some(c=>c.k===it.home17||c.home17===it.home17))
+   clean[clean.length-1].home17=it.home17
  }
  if(clean.length)q.invites=clean
  else delete q.invites
@@ -8538,7 +9365,13 @@ function gatherGuests(s,dt){
    if(v.in&(1<<j)||p.riding||p.board!=null||p.stairWait||p.alight||!atFloor(p)||!awayFromRoom(p))continue
    go(p,v.k,v.id,s)
   }
-  if(v.in===(1<<a.n)-1)items.splice(n,1)
+  if(v.in===(1<<a.n)-1){
+   // Both painters have sat down. Hold their room while the portraits dry.
+   // The usual invitation system waits for both to finish and walk out.
+   if(v.id===20&&a.type===2&&v.home17&&fitsParty(s,a,v.home17,36)&&!elsewhere(s,v.home17,a)){
+    v.k=v.home17;v.id=36;v.in=0;v.left=120;v.later=0;delete v.home17
+   }else items.splice(n,1)
+  }
  }
  if(!items.length)delete s.invites
 }
@@ -8608,7 +9441,7 @@ function gathered(a,v){
  return at
 }
 function meetStatus(a,v){
- return '相约'+named(s.rooms[v.k])+' · 到场 '+gathered(a,v)+'/'+a.n
+ return '相约'+named(s.rooms[v.k])+' · 到场 '+gathered(a,v)+'/'+a.n+(v.home17?' · 已预留双人房':'')
 }
 // A party receives one position in line when its last member arrives.
 // Meanwhile a couple waiting for a table does not block walk-in guests.
@@ -8705,6 +9538,7 @@ function quietTransfer(p,x,out){
 }
 function findDestination(s,p,list,choices){
  restIndex(s)
+ const abs17=Math.abs,max17=Math.max,taste17=partyTaste,toning17=tonePreference
  let best=41,key='',id=-1,home=''
  const group=partyFor(p),reserved=Object.create(null),owner=Object.create(null),friendly=Object.create(null)
  for(let i=0;i<list.length;i++){
@@ -8716,6 +9550,7 @@ function findDestination(s,p,list,choices){
  }
  const urgent=Math.max(p.needs[0],p.needs[1],p.needs[2])
  const dinner=inviteDinner(s,p,group,urgent)
+ const longing17=!group?.type&&p.needs[2]>=urgent-15?(p.paper17!=null?25:p.glaze17!=null&&p.stems17==null?15:-1):-1
  // A self-contained deck is convenient, but guests should discover the
  // upper decks too. A light preference grows only after consecutive stays.
  const curiosity=s.decks<5?0:Math.max(0,(p.sameFloor||0)-1)*8.5
@@ -8734,7 +9569,7 @@ function findDestination(s,p,list,choices){
   const table=(n===1||n===12)?(canJoin?11:(seats-crowd>=2&&p.prev!==k?dinner*11:0)):0
   const quietDeck=y===p.y&&!canJoin?closedSills(y,p.x,x):0
   const keepTogether16=n===37&&club16(s.rooms[k])&&!canJoin&&home!==k&&group?.type!==3?16:0
-  const score=weight+table-sameDeck-keepTogether16+(y===p.y&&!canJoin&&!quietDeck&&s.decks>4?4.63:0)-quietDeck*4.6-Math.max(0,crowd-seats+1)*14-(p.prev===k?31:0)-Math.abs(x-p.x)*.028-Math.abs(y-p.y)*.0285+tonePreference(p,n)+taste+match+partyTaste(group,n)
+  const score=weight+table-sameDeck-keepTogether16+(n===longing17?16:0)+(y===p.y&&!canJoin&&!quietDeck&&s.decks>4?4.63:0)-quietDeck*4.6-max17(0,crowd-seats+1)*14-(p.prev===k?31:0)-abs17(x-p.x)*.028-abs17(y-p.y)*.0285+toning17(p,n)+taste+match+taste17(group,n)
   if(score>best){best=score;key=k;id=n}
  }
  if(key){
@@ -9161,6 +9996,9 @@ function viewPass(person,focus,x,y){
  const part=Math.abs((footDepth[focus.i]||0)-(footDepth[person.i]||0))
  const a=parties[person.i],b=parties[focus.i]
  if(a?.type&&a===b)return 1
+ const box=focus.screen16
+ if(box&&x>box.x-5&&x<box.r+5&&y>box.y&&y<box.b+4&&person.mode==='walk')
+  return 1-ease(Math.min(x-box.x+5,box.r+5-x,y-box.y+3,box.b+4-y)/10)
  const fade=passingOpacity(focus,x,y,7.5,17)
  return part>0?fade+(1-fade)*ease(part/5.52):fade
 }
@@ -9716,6 +10554,7 @@ function choiceBoard(s){
  return plan.options=options
 }
 function choose(s,p,list,choices){
+ if(p.errand17&&walkCraft17(s,p))return
  if(chooseChapter(s,p))return
  if(airBreak(s,p,list))return
  if(findDestination(s,p,list,choices))return
@@ -9827,13 +10666,13 @@ function sim(s,dt){
     p.threshold=Math.min(1,p.threshold+dt/.52)
     if(p.threshold<1)continue
    }
-   if(walk(p,p.goal,ds)){delete p.threshold;delete p.door;p.mode='use';p.grand=!!s.rooms[p.key].full;p.timer=duration[p.id];if(p.dateWait14)delete p.dateWait14;if(p.pause16)delete p.pause16;forgetLoft16(p);if(p.win16!=null)delete p.win16;takeOrder(p,list);recordTogether(s,p,list);p.initial=p.needs[need(p.id)];if(p.id===1)p.dish=s.port;else delete p.dish}
+   if(walk(p,p.goal,ds)){delete p.threshold;delete p.door;p.mode='use';p.grand=!!s.rooms[p.key].full;p.timer=duration[p.id];if(p.dateWait14)delete p.dateWait14;if(p.pause16)delete p.pause16;forgetLoft16(p);if(p.win16!=null)delete p.win16;takeOrder(p,list);beginCraft17(s,p);recordTogether(s,p,list);p.initial=p.needs[need(p.id)];if(p.id===1)p.dish=s.port;else delete p.dish}
   }else if(p.mode==='use'){
    if(p.id===1&&p.banquet&&p.grand){
      const dest=leftOf(p.key)+supperChair(p)
      if(Math.abs(dest-p.x)>.001&&!walk(p,dest,walkingSpeed(p)*dt*.77))continue
     }
-    if(settleInForDinner(s,p,dt)||arriveTogether14(s,p,dt)||letOthersIn16(s,p,dt,s.rooms[p.key]))continue
+    if((p.id===20&&artPause17(s,p,dt))||settleInForDinner(s,p,dt)||arriveTogether14(s,p,dt)||letOthersIn16(s,p,dt,s.rooms[p.key]))continue
    const loft=club16(s.rooms[p.key])
    if(loft)settleLoft16(s,p,s.rooms[p.key])
    else if(p.id===24&&p.grand&&p.timer>=duration[24]-.002)startRace16(s,p,s.rooms[p.key])
@@ -9844,7 +10683,7 @@ function sim(s,dt){
     const r=s.rooms[p.key],tip=(club16(r)?45:0)+3+r.lv+Math.floor(p.id/2)
     if(p.i<guestLimit&&s.decks>=5)p.sameFloor=Math.min(5,(p.sameFloor||0)+1)
     if(p.id===24)endRace16(p,r);if(loft){if(p.slot===0&&p.company16===7)r.verse16=((r.verse16||0)+1)%3;forgetLoft16(p)}
-    s.coin+=tip;s.happy++;stampTrip(s,p);p.earned=tip;p.prev=p.key;p.mode='exit';p.timer=1.8
+    s.coin+=tip;s.happy++;stampTrip(s,p);completeCraft17(s,p);p.earned=tip;p.prev=p.key;p.mode='exit';p.timer=1.8
     p.door=p.goal=doorNearSeat(s,p,p.x,p.slot);p.threshold=1
    }
   }else if(p.mode==='exit'){
@@ -9895,6 +10734,7 @@ function walkBeside(p,m,x,y,i,t,a){
  disk(tx,ty,child?1.13:1.38,skinOf(i))
 }
 function guestText(p){
+ if(p.errand17&&p.mode==='walk'&&p.lift==null&&p.board==null&&!p.riding&&!p.alight&&!p.stairWait&&newTrip17(p.errand17.kind)?.[p.errand17.step]===p.id){if(p.id===25&&p.paper17!=null)return '带着水彩去寄信';if(p.id===15&&p.glaze17!=null)return '带着陶瓶去花房';if(p.id===22&&p.stems17!=null)return '捧着花去喝咖啡'}
  if(changingChair14(p))return "起身去同伴身边"
  if(p.mode==='queue'&&s.invites){const status=awaitLine(p);if(status)return status}
  if(p.mode==='queue'&&holdForParty(s,p))return '等同伴到齐'
@@ -9939,6 +10779,7 @@ function validActor(s,p,i,visiting=false){
  return ['walk','queue','enter','use','exit'].includes(p.mode)&&typeof p.key==='string'&&Object.prototype.hasOwnProperty.call(s.rooms,p.key)&&num(p.goal)&&num(p.floor)&&Number.isInteger(p.id)&&!!plans[p.id]&&(!['enter','use'].includes(p.mode)||(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<Math.max(capacity(p.id),bayCapacity(p.id,s.rooms[p.key]))))
 }
 function normalise(s){
+ tidyKeepsakes17(s)
  // Earlier boarders used 48/49, 72/73 or 88/89. Change references together, even while riding.
  if(Array.isArray(s.visitors))for(let i=0;i<2;i++){
   const p=s.visitors[i]
@@ -10275,9 +11116,14 @@ function thirdSeat(x,p,t,other){
 function staggerBoarding(group,k){
  // When opening a new tour, offer an alternative to walkers who have
  // not boarded yet. There is no change to anybody's position.
- if(reelTime>0)return
+ if(!sightseeing)return
  for(const p of s.guests){
-  if(p.key!==k||partyFor(p)===group||p.mode!=='walk'||p.lift!=null||p.board!=null||p.riding)continue
+  if(p.key!==k||partyFor(p)===group)continue
+  if((s.rooms[k]?.id===20||s.rooms[k]?.id===19)&&p.mode==='use'){
+   p.timer=Math.min(p.timer,1.8)
+   continue
+  }
+  if(p.mode!=='walk'||p.lift!=null||p.board!=null||p.riding)continue
   let offer,best=Infinity
   for(const h of choiceBoard(s)){
    if(h.k===k||h.kind!==0)continue
@@ -10673,6 +11519,7 @@ function littleAmenities(r,k,t,list){
  }
 }
 function activityBeat(p){
+ const craft=craftCaption17(p);if(craft)return craft
  if(atClub16(p))return loftCaption16(p)
  const mate16=playmate16(p);if(mate16)return hangoutCaption16(p,mate16)
  if(changingChair14(p))return "起身去同伴身边"
@@ -10788,6 +11635,12 @@ function locationInCabin(p,t,out){
   case 14:X+=7*sin(.43*u);Y-=1;break
   case 15:Y-=2*blendPose(q,.09,.87);X-=2*blendPose(q,.11,.57);break
   case 16:{const a=blendPose(q,.008,.875,.105);X+=a*(p.slot===1?-1:1)*27*sin(q*2*pi);Y-=a*(16+5.6*p.slot+1.01*sin(t*3.1+p.slot));break}
+ }
+ if(p.id===20&&portraitLink17(p)){[X,Y]=stageSketch17(p,q)}
+ if(p.id===25&&p.paper17!=null){
+  const rise=ease((q-.465)/.122)*(1-ease((q-.931)/.067))
+  X=x+21.76*(ease((q-.524)/.161)-ease((q-.81)/.165))
+  Y=y-4.63*(1-rise)
  }
  if((p.id===28||p.id===27)&&personAngle15(p)===2)X=leftOf(p.key)*2+84-X
  const result=out||{};result.x=x+(X-x)*settled;result.y=y+(Y-y)*settled;result.settled=settled;result.progress=progress;result.seconds=seconds;return result
@@ -11005,6 +11858,7 @@ function ambientVenue(r,k,t,guests){
  const [w,h]=span(r),W=w*84,H=h*60,id=r.id
  if(club16(r))return loftLife16(r,k,t,guests)
  hangoutExtras16(r,k,t,guests)
+ if(id===36)wall17(r,k,guests)
  if(joinBeds15(id)&&guests.length&&shared14(guests[0])){
   const col=surfaceColour(r,k)
   if(angle15(r,k)===3)kingBed14(joinAt15(r),44,col[3],col[1],col[2],r.lv>1,true)
@@ -11204,6 +12058,11 @@ function exercise(x,y,i,t){
 }
 function play(x,y,p,t,pose){
  if(atClub16(p))return actorLoft16(x,y,p,t,pose)
+ if(p.id===20&&atEasel17(p))return sketchActors17(x,y,p,pose,t)
+ if(p.id===25&&p.paper17!=null)return postHand17(x,y,p,t,pose)
+ if(p.id===15&&p.glaze17!=null)return arrangeFlowers17(x,y,p.look??p.i,p,pose,t)
+ if(p.id===22&&p.stems17!=null)return flowerCoffee17(x,y,p,pose,t)
+ if(p.id===22&&pose.progress<.24&&flowerAt17(s.rooms[p.key],p.slot))return readTag17(x,y,p.look??p.i,p,t,pose.progress)
  const mate16=playmate16(p);if(mate16)return togetherPose16(x,y,p,pose,t,mate16)
  const i=p.look??p.i,id=p.id,slot=p.slot
  const b=sin(t*3+i),n=cos(t*2.7+i),u=pose.settled
@@ -11268,7 +12127,7 @@ let scenes=[]
 // always use the current simulation position. Large cabins use the entire footprint.
 function actionFrame(x,y,p,t,loc){
  const id=p.id
- if(atClub16(p)||playmate16(p)||datePlay14(p)||!separateLayers||p.i===follow||scale>(smallDetails?3.06:2.5)||scale*d>3.75||loc.settled<.99||[3,5,8,9,10,16,21,26].includes(id))return play(x,y,p,t,loc)
+ if(atClub16(p)||portraitLink17(p)||p.id===25&&p.paper17!=null||playmate16(p)||datePlay14(p)||!separateLayers||p.i===follow||scale>(smallDetails?3.06:2.5)||scale*d>3.75||loc.settled<.99||[3,5,8,9,10,16,21,26].includes(id))return play(x,y,p,t,loc)
  const local=id!==15
  const [w,h]=span(s.rooms[p.key]),xx=local?x-25:leftOf(p.key),yy=local?y-42:floorOf(p.key)+6-60*h
  const z=scale*d>2.31?2.5:scale*d>1.46?2:scale*d>1.06?1.5:1.125
@@ -11406,12 +12265,14 @@ function drawFine(lo,hi){
  }
 }
 function drawCopies(lo,hi){
+ if(hi<=lo)return
+ const tmp=g;let opacity=1
  for(let j=lo;j<hi;j++){
   const c=tinyCopies[j]
-  if(c.opacity!==1)g.globalAlpha=c.opacity
-  g.drawImage(c.src,c.sx,c.sy,16,16,c.x-17.5,c.y-28.875,35,35)
-  if(c.opacity!==1)g.globalAlpha=1
+  if(c.opacity!==opacity)tmp.globalAlpha=opacity=c.opacity
+  tmp.drawImage(c.src,c.sx,c.sy,16,16,c.x-17.5,c.y-28.875,35,35)
  }
+ if(opacity!==1)tmp.globalAlpha=1
 }
 function miniature(p,x,y,i,t,loc,quiet,tiny,opacity=1){
  let frame=2,dir=p.dir<0?-1:1
@@ -11538,6 +12399,25 @@ function flagPayment(i,x,y,what,k){
  b[0]=x;b[1]=y;b[2]=what;b[3]=k
 }
 const blendPose=(q,start,end,a=.06)=>ease((q-start)/a)*(1-ease((q-end)/a))
+function wholeTargets17(badges){
+ if(!badges||!isOverview||isFilm||touring||bodyCache.building||
+  ox+(bodyCache.l-5)*scale<0||ox+(bodyCache.r+5)*scale>W||
+  oy-20*scale<0||oy+(s.decks*DECK+4)*scale>H)return null
+ const index=openHalls(bodyCache)
+ if(!badges.fixed17||badges.fixed17.index!==index){
+  const rooms=[],cash=[]
+  for(const a of index.slots){
+   const r=a.node
+   if(r.due||r.id===-1){badges.fixed17={index};return null}
+   rooms.push({x:a.left,y:a.top,w:a.cols*BAY,h:a.rows*DECK,a:'room',b:a.k})
+   if(r.id>=0&&r.stock)cash.push({x:a.x+a.w/2+13,y:a.y-3,w:22,h:22,a:'one',b:a.k})
+  }
+  badges.fixed17={index,rooms,cash}
+ }
+ if(!badges.fixed17.rooms)return null
+ targets.push(...badges.fixed17.rooms)
+ return badges.fixed17.cash
+}
 function badgeSurface(){
  if(!separateLayers||isFilm||touring||scale>=1.55||screenSetting===2||bodyCache.items.length<64){
   hidePlane(tillPlate,bodyCache!==tillPlate?.hull)
@@ -11560,6 +12440,7 @@ function badgeSurface(){
   const code=show?(a.lv*8+(a.stock?(a.id===2?2:1):0)+(a.until>stamp?4:0)):0
   const previous=q.phase[it.ordinal]
   if(code===previous)continue
+  q.fixed17=null
   q.phase[it.ordinal]=code
   if(previous)brush.clearRect((x-q.x)*z,(y-q.y)*z,w*z,26*z)
   if(!show)continue
@@ -12073,6 +12954,7 @@ function drawPeople(s,t,quiet=false,persons=null){
    const greet=!hush&&mode==='stroll'&&(p.hello>0||(t+i*.77)%5.2<1.45||list.some(q=>q!==p&&q.y===p.y&&q.mode!=='use'&&q.dir!==p.dir&&(q.x-x)*p.dir>6&&(q.x-x)*p.dir<26))
    if(waiting){if(!restFrame(p,1,x,y,t))pausePose(x,y,i,p,t)}
    else if(greet){if(!restFrame(p,3,x,y,t))salute(x,y,i,p,t)}
+   else if(mode==='walk'&&(p.paper17!=null||!!p.picture17||p.glaze17!=null)&&carry17(p,x,y,i,t,a)){}
    else if(partner)walkBeside(p,partner,x,y,i,t,a)
    else if(hush&&scale>1.8)softSteps(p,x,y,i,t,a,blink)
    else if(scale>2.45)portrait(x,y-into,i,a,tall,p.dir,false,{shut:blink,tilt:p.needs[1]>90?.12:0})
@@ -12495,7 +13377,7 @@ function ledger(){
   const has=v<0||all.some(p=>partyFor(p)?.type===v)
   return tabBtn('guestKind',v<0?'全部':groupShort[v],v,listKind===v,!has)
  }).join('')
- sheet('旅客与收入','<div class="balance"></div>'+albumLink()+
+ sheet('旅客与收入','<div class="balance"></div>'+albumLink()+(s.keepsakes17?.length?pieceLink17():'')+
   (resume&&resume.i!==follow?button('follow','继续跟随 · '+aliasFor(resume),resume.i,'wide blue'):'')+
   '<div class="guestChooser"><div class="guestTabs">'+tabs+'</div>'+
   '<div class="quickLook">'+['用餐','休息','娱乐','电梯'].map((label,n)=>button('spot',label,n,'flat')).join('')+'</div></div>'+
@@ -12599,7 +13481,7 @@ function albumSheet(){
   const note=page?first+' · '+place(page.port)+'　×'+page.count:own(s,id)?'等待第一位旅客':s.known.includes(id)||r[4]<0?'可建造':place(r[4])+' · 市场'
   return '<button class="scene'+(page?'':' locked')+'" data-scene="'+id+'" data-a="visitScene" data-b="'+id+'"><b>'+(page?id===1?localDishes[page.port]:memoryTitles[id]:r[0])+'</b><small>'+note+'</small></button>'
  }).join('')
- sheet('旅途相册 · '+pagesCount(s)+' / '+memoryIDs.length,'<small>旅客完成活动，就会留下第一位体验者的纪念插画。点画面可走近看，集齐插画可领取飞艇装饰。</small><div class="awards">'+tabs+'</div><div class="stamps">'+scenes+'</div>'+button('ledger','查看旅客名册','','wide blue'),'camera')
+ sheet('旅途相册 · '+pagesCount(s)+' / '+memoryIDs.length,pieceLink17()+'<small>旅客完成活动，就会留下第一位体验者的纪念插画。点画面可走近看，集齐插画可领取飞艇装饰。</small><div class="awards">'+tabs+'</div><div class="stamps">'+scenes+'</div>'+button('ledger','查看旅客名册','','wide blue'),'camera')
  document.querySelectorAll('[data-scene]').forEach(pictureFor)
 }
 function visitScene(id){
@@ -12878,6 +13760,7 @@ function makeAirship(){
 const tourTypes=[['family',0],['couple',4],['team',6]]
 let liveOuting=null
 const scenes14=[
+ ['couple','paint',20,'互画肖像'],['solo','post',20,'画一封家书'],['solo','clay',19,'陶瓶与鲜花'],
  ['team','party',37,'三层轰趴'],['family','orrery',4,'亲子行星仪'],['team','vinyl',3,'黑胶之夜'],['team','stars',4,'星图谜题'],['team','race',24,'街机竞速'],
  ['family','water',10,'鲸鱼喷泉'],['family','night',35,'亲子睡前'],['team','night',37,'明日行程'],
  ['couple','ride',9,'同乘花车'],['couple','night',36,'枕边花语'],['couple','fish',14,'海底合照'],
@@ -12886,15 +13769,15 @@ const scenes14=[
 ]
 function momentButtons14(){
  const active=new Set()
- for(const r of Object.values(s.rooms))if(!r.due&&r.id!=null&&(r.full||r.id>=35))active.add(r.id)
- return scenes14.filter(q=>active.has(q[2])&&(q[1]!=='party'||Object.values(s.rooms).some(club16))).map(([group,scene,id,title])=>
+ for(const r of Object.values(s.rooms))if(!r.due&&r.id!=null&&(r.full||r.id>=35||r.id===19))active.add(r.id)
+ return scenes14.filter(q=>active.has(q[2])&&(!newTrip17(q[1])||newTrip17(q[1]).every(id=>canStart17(s,id)))&&(q[1]!=='party'||Object.values(s.rooms).some(club16))).map(([group,scene,id,title])=>
   '<button data-a="moment" class="moment14" data-b="'+group+'|'+scene+'">'+title+'</button>').join('')
 }
 function dateChoices14(a){
  if(!meetList)return ''
  const selected=[bandOffers16(a)].filter(Boolean)
  for(const [role,stop,id,title] of scenes14){
-  if(stop==='orrery'||a.type===3||role!==(a.type===1?'family':'couple')||stop==='night')continue
+  if(role==='solo'||stop==='orrery'||a.type===3||role!==(a.type===1?'family':'couple')||stop==='night')continue
   const offer=meetList[2].find(v=>v.id===id&&s.rooms[v.k]?.full)
   if(!offer)continue
   const b=a.first+'|'+offer.k+'|'+id
@@ -12905,11 +13788,13 @@ function dateChoices14(a){
 function scenicMenu(){
  const cards=tourTypes.map(([id,first])=>'<button class="crewCard" data-a="outing" data-b="'+id+'">'+groupNames[parties[first].type]+'</button>').join('')
  const stops=momentButtons14()
- return '<b>跟着旅伴出发</b>'+cards+(stops?'<b>从这里开始 · 到齐后一起玩</b>'+stops:'')+'<b>沿途风景</b>'+
+ return '<button hidden data-a="filmGallery17" class="filmGallery17">旅客作品</button><b>跟着旅伴出发</b>'+cards+(stops?'<b>选段重播 · 从门口看起</b>'+stops:'')+'<b>沿途风景</b>'+
   airPaths.map(([a,b],n)=>'<button data-a="sceneCut" data-b="'+n+'">'+passageNames[n]+'</button>').join('')
 }
 function stopOuting(){
  if(!liveOuting)return
+ if(liveOuting.craft17)delete s.guests[liveOuting.a.first].errand17
+ if(liveOuting.key17)checkOut(s,liveOuting.key17,liveOuting.a.first)
  cancelVenue(s,liveOuting.a.first)
  liveOuting=null
 }
@@ -12925,6 +13810,12 @@ function pickStop(o,kind){
  delete o.firstStop
  const nearby=kind===0&&o.turn===1&&airSize>=144
  const start=nearby&&(a=>a.type===2?'2,1':a.type===3&&airSize>=220?'11,3':'1,0')(o.a)
+ if(kind===1&&fav===36){
+  const near=o.k&&nearBunk17(s,o.a,o.k)
+  const place=near&&choices.find(c=>c.k===near)
+  if(place)return place
+ }
+ if(kind===2&&fav===20){const free=choices.find(c=>c.id===20&&c.crowd===0);if(free)return free}
  if(kind===1&&fav===37&&!o.loft){
   const classic=choices.find(v=>v.id===37&&!club16(s.rooms[v.k]))
   if(classic)return classic
@@ -12955,16 +13846,18 @@ function bookStop(o,opening=false){
  return true
 }
 function startOuting(id,opening=false,chosen=''){
+ if(id==='solo'){outingCraft17(chosen||airParams?.get('stop'));return}
  const pick=tourTypes.find(p=>p[0]===id)
  if(!pick)return
  const a=parties[pick[1]]
  if(a.first+a.n>s.guests.length)return
  if(!chosen&&liveOuting?.a===a){stopOuting();refreshScenic(true);return}
  changeLens()
- const stop=opening?airParams?.get('stop'):chosen
- const firstStop=({vinyl:3,stars:4,orrery:4,race:24,water:10,ride:9,fish:14,books:4,cinema:18,spa:7,boat:16})[stop]
+ const stop=chosen||(opening?airParams?.get('stop'):'')
+ const firstStop=({paint:20,vinyl:3,stars:4,orrery:4,race:24,water:10,ride:9,fish:14,books:4,cinema:18,spa:7,boat:16})[stop]
  const o={a,loft:stop==='party',turn:stop==='night'||stop==='party'?1:Number.isInteger(firstStop)?2:0,id,firstStop:Number.isInteger(firstStop)?firstStop:undefined}
  if(!bookStop(o,opening))return
+ if(stop==="paint"){o.turn=4;const key=nearBunk17(s,a,o.k);if(key&&signIn(s,key,a.first))o.key17=key}
  liveOuting=o
  follow=a.first+(a.type===1?2:0)
  reelWide=false;airLens.manual=false
@@ -12974,6 +13867,7 @@ function startOuting(id,opening=false,chosen=''){
 }
 function progressOuting(){
  const o=liveOuting
+ if(o?.craft17){const p=s.guests[o.a.first];if(!p.errand17&&p.mode!=="exit"){liveOuting=null;refreshScenic(true)}return}
  if(!o||meeting(s,o.a.first))return
  // Book the next stop just before the first companion leaves. This
  // prevents early finishers boarding a car for a different destination.
@@ -13013,6 +13907,10 @@ function partyShot(p){
 }
 function scenicField(){
  const view=liveOuting&&partyShot(tripOf(s,follow))
+ if(liveOuting?.craft17){
+  const p=s.guests[liveOuting.a.first]
+  if(p.mode==='use'&&p.id===25)return Math.min(W/123,(H-111)/145,4)
+ }
  if(view&&club16(s.rooms[view.key]))return Math.min(W/281,(H-118)/195,3.16)
  return Math.min(W/(view?view.field:119),H/142,4.1)
 }
@@ -13027,7 +13925,7 @@ function witnessZoom(dt){
 }
 function renderCamera(p,m,ext,t,dt){
  const {x,y:actorY16}=placeGuest(p,t)
- const y=atClub16(p)?frameTop(p.key)-21:actorY16
+ const y=atClub16(p)?frameTop(p.key)-21:p.id===25&&p.key&&p.mode==="use"?actorY16-40*ease(Math.min(duration[25]-p.timer,p.timer)/1.15):actorY16
  const shared=(!isFilm||liveOuting)&&partyShot(p)
  let offset=shared?(shared.center-x)*.966*shared.weight:p.mode==='use'&&p.key?(bayMid(s,p.key)-x)*.17:0
  const margin=Math.max(8,W*.5-31)/scale
@@ -13087,21 +13985,61 @@ function refreshScenic(force=false){
   $('#filmMenu').querySelectorAll('[data-a=outing]').forEach(b=>{const on=liveOuting?.id===b.dataset.b;b.classList.toggle('current',on);b.setAttribute('aria-pressed',String(on))})
  }
  if($('#filmAction').textContent!==status)$('#filmAction').textContent=status
- const phase=(liveOuting?groupShort[liveOuting.a.type]:q.phase)+'　⌄'
+ const phase=(liveOuting?.craft17?(liveOuting.craft17==='post'?'一封家书':'陶瓶与鲜花'):liveOuting?groupShort[liveOuting.a.type]:q.phase)+'　⌄'
  if($('#filmRoute').textContent!==phase)$('#filmRoute').textContent=phase
  $('#filmTime').style.transform='scaleX('+q.u.toFixed(5)+')'
 }
+let readPause17=null
 function airControls(a,b){
+ if(a==='filmGallery17'&&s.keepsakes17?.length){
+  readPause17=reelPause;reelPause=true
+  $('#filmMenu').hidden=true
+  pieceSheet17()
+  return
+ }
+ if(active==='pieces17'){
+  if(a==='piece17')pieceSheet17(Number(b))
+  if(a==='close'){
+   closeSheet();reelPause=!!readPause17;readPause17=null;refreshScenic(true)
+  }
+  return
+ }
  if(a==='moment'){
   const [group,stop]=b.split('|')
   if(!scenes14.some(r=>r[0]===group&&r[1]===stop))return
   reelPause=false;$('#filmMenu').hidden=true
-  startOuting(group,false,stop)
+  // A new cast for this chapter only. Retain the scenery, port, clock,
+  // zoom limits, room layout, surfaces, and in-progress flight.
+  if(!sightseeing)return
+  const fresh17=makeAirship()
+  changeLens();delete s.invites
+  s.guests=fresh17.guests;s.cars=fresh17.cars
+  if(ambientPlate){
+   const q=ambientPlate
+   q.pen.save();q.pen.resetTransform();q.pen.clearRect(0,0,q.c.width,q.c.height);q.pen.restore()
+   q.phase=[];q.moods=[];q.shades=[]
+  }
+  scenicZoom=0;airElapsed=reelTime
+  startOuting(group,true,stop)
+  if(window.history?.replaceState&&liveOuting){
+   try{
+    const url=new URL(location.href)
+    url.searchParams.set('size',String(airSize));url.searchParams.set('outing',group);url.searchParams.set('stop',stop)
+    window.history.replaceState(window.history.state,'',url.href)
+   }catch{}
+  }
   return
  }
  if(a==='outing'){startOuting(b);return}
  if(a==='life'){toggleLens();return}
- if(a==='chapters'){$('#filmMenu').hidden=!$('#filmMenu').hidden;return}
+ if(a==='chapters'){
+  const menu=$('#filmMenu')
+  if(menu.hidden){
+   const button=menu.querySelector('[data-a=filmGallery17]')
+   if(button){button.hidden=!s.keepsakes17?.length;if(!button.hidden)button.textContent='旅客作品 · '+s.keepsakes17.length+' 件'}
+  }
+  menu.hidden=!menu.hidden;return
+ }
  if(a==='sceneCut'){setAirPath(+b);return}
  if(a==='nextScene'){setAirPath((airIndex+1)%airPaths.length);return}
  if(a==='prevScene'){
@@ -13648,8 +14586,8 @@ isOverview=overviewMode()
  const roomPlane=!isOverview&&cabinMotionPlane(t,live)
  if(isOverview)venuePlate(t,live)
  const badges=badgeSurface()
- const plates=nearbyHalls(bodyCache)
- if(!(isOverview&&isFilm&&touring&&!bodyCache.building))for(let a0=0;a0<plates.length;a0++){
+ const plates=nearbyHalls(bodyCache),whole17=wholeTargets17(badges)
+ if(!whole17&&!(isOverview&&isFilm&&touring&&!bodyCache.building))for(let a0=0;a0<plates.length;a0++){
   const item=plates[a0]
   const {k,x,y,cols:ww,rows:hh}=item,a=item.node,w=item.w,h=item.h,i=x/84
   if(ox+(item.right+4)*scale<0||ox+(item.left-4)*scale>W||oy+(item.bottom+1)*scale<0||oy+(item.top-18)*scale>H)continue
@@ -13713,6 +14651,7 @@ isOverview=overviewMode()
   g.restore()
  }
  const z=Math.min(.94,Math.max(.61,.89/scale))
+ if(whole17)targets.push(...whole17)
  const dense=posted>14&&scale<1.55
  for(let j=0;j<posted;j++){
   const entry=paymentScratch[j],y=entry[1],what=entry[2],k=entry[3]
@@ -13854,7 +14793,7 @@ function planConnection(d,q,all,r){
 }
 let active='',arg=''
 function sheet(title,body,ic='book'){
- $('#sheet').classList.remove('studio','roomInfo','atlasPage')
+ $('#sheet').classList.remove('studio','roomInfo','atlasPage','folio17')
  if($('#overlay').hidden||blocked){clearTimeout(messageTimer);$('#toast').className=''}
  $('#close').hidden=blocked
  releasePicture()
@@ -14980,7 +15919,7 @@ function dock(){
  $('#rename').value=s.name
 }
 let pocketGood14=false,pocketState14='正在检查本机游戏文件…'
-const edition14='eb3c93e42bc77aeb'
+const edition14='d1e7b77bdb1035ca'
 function localShell14(){return document.documentElement?.getAttribute?.('data-inn-local')===edition14}
 function pocketStatus14(){
  const status=localShell14()?'本机启动成功 · 正在用离线文件运行':pocketState14
@@ -15103,6 +16042,10 @@ function run(a,b=''){
    case 'guestKind':listKind=v;ledger();active='ledger';return
    case 'mate':{const q=nextCompanion(follow);if(q)watch(q.i);return}
    case 'spot':watchActivity(v);return
+   case 'artReturn17':invitePortrait17(+k,j);return
+   case 'craftInvite':inviteCraft17(k,j);return
+   case 'pieces17':pieceSheet17();return
+   case 'piece17':pieceSheet17(v);return
    case 'album':albumSheet();break
    case 'visitScene':visitScene(v);return
    case 'badge':{
@@ -15210,6 +16153,10 @@ document.addEventListener('click',e=>{
 })
 $('#navigator').addEventListener('click',jumpFromMap)
 document.addEventListener('keydown',e=>{
+ if(isFilm&&active==='pieces17'){
+  if(e.key==='Escape')airControls('close')
+  return
+ }
  if(isFilm){if(e.key===' '){if(e.target?.tagName==='BUTTON')return;e.preventDefault();controlsFilm('togglePlay')}else if(e.key==='ArrowLeft')controlsFilm('prevScene');else if(e.key==='ArrowRight')controlsFilm('nextScene');else if(e.key==='Escape')$('#filmMenu').hidden=true;return}
  if(e.key==='Escape'){
   if(!$('#overlay').hidden)closeSheet()
