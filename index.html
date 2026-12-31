@@ -534,7 +534,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .airShow #rateMeter{top:max(64px,calc(env(safe-area-inset-top) + 54px))}
 .portraitStage{background:#152e3b;overflow:hidden}.portraitStage iframe{border:0;border-radius:18px;display:block;box-shadow:0 0 0 4px #344f57,0 18px 66px #0714218a;width:390px;height:844px;position:absolute;top:50%;left:50%;transform-origin:50% 50%}
 .portraitStage a{color:#f4deb2;position:fixed;top:18px;right:18px;font-size:14px;text-decoration:none;letter-spacing:.5px}
-</style></head>
+.airShow #filmTime{transform-origin:0 50%;width:100%} #view{contain:paint} #scenery {contain:strict}</style></head>
 <body>
 <span hidden aria-hidden="true" id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div></div>
 <canvas id="view" aria-label="可拖动和缩放的飞艇，点舱位进行管理"></canvas>
@@ -2918,6 +2918,39 @@ function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
  const top=outfit(i),skin=skinOf(i),hair=hairOf(i),kind=Math.floor(i/3)%5
  let step=time?sin(time*10):0
  g.save();g.translate(x,y);g.scale(dir*z,z);g.lineCap='round'
+ if(cachePortraits&&!step&&!isOverview&&follow!==i){
+  const slot=(pose?.held?1:0)+(pose?.sit?2:pose?.high?4:0)
+  let a=jackets[i]
+  if(!a){
+   const c=document.createElement('canvas')
+   c.width=48*6;c.height=48
+   a=jackets[i]={c,brush:c.getContext('2d',{willReadFrequently:true}),ready:0}
+  }
+  if(!(a.ready&(1<<slot))){
+   const old=g;g=a.brush
+   g.save();g.translate(slot*48+24,39);g.scale(3,3);g.lineJoin='round';g.lineCap='round'
+   dress(i,kind,step,top,pose)
+   g.restore();g=old;a.ready|=1<<slot
+  }
+  g.drawImage(a.c,slot*48,0,48,48,-8,-13,16,16)
+ }else dress(i,kind,step,top,pose)
+ if(pose?.tilt){g.translate(0,-10);g.rotate(pose.tilt);g.translate(0,10)}
+ if(!cachePortraits){face(i,pose,sleeping);g.restore();return}
+ const key=i*8+(pose?.bare?4:0)+(sleeping?2:pose?.shut?1:0)
+ let faceTile=faces[key]
+ if(!faceTile){
+  const old=g,c=document.createElement('canvas')
+  c.width=60;c.height=54
+  g=c.getContext('2d')
+  g.scale(3,3);g.translate(10,25);g.lineCap='round';g.lineJoin='round'
+  face(i,pose,sleeping)
+  g=old;faceTile=faces[key]=c
+ }
+ g.drawImage(faceTile,-10,-25,20,18)
+ g.restore()
+}
+const jackets=[]
+function dress(i,kind,step,top,pose){
  if(pose?.sit){
   for(let a of [-1,1]){
    let r=3+a*1.7
@@ -2941,20 +2974,6 @@ function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
  stroke(vanilla,.9,-2,-10,1,-8,3,-10);disk(1,-6,.5,cream)
  if(!pose?.held)limb(-3.8,-9,-4+step*2.3,-5.7,i,2.4)
  if(step&&i%3!==0){box(-6,-10,3,6,'#895332',1,timber,.48);box(-6.2,-8,3.4,1.4,'#d8985a',.5)}
- if(pose?.tilt){g.translate(0,-10);g.rotate(pose.tilt);g.translate(0,10)}
- if(!cachePortraits){face(i,pose,sleeping);g.restore();return}
- const key=i*8+(pose?.bare?4:0)+(sleeping?2:pose?.shut?1:0)
- let faceTile=faces[key]
- if(!faceTile){
-  const old=g,c=document.createElement('canvas')
-  c.width=60;c.height=54
-  g=c.getContext('2d')
-  g.scale(3,3);g.translate(10,25);g.lineCap='round';g.lineJoin='round'
-  face(i,pose,sleeping)
-  g=old;faceTile=faces[key]=c
- }
- g.drawImage(faceTile,-10,-25,20,18)
- g.restore()
 }
 const faces=[]
 let cachePortraits=false
@@ -3316,9 +3335,37 @@ function paintBand(ctx,b){
 function composeBackdrop(ctx,w,h){
  if(!sky.host)return
  ctx.save();ctx.scale(w/sky.width,h/sky.height)
- const ordered=Array.from(vista.values()).filter(b=>b.pass===skyPass).sort((a,b)=>a.layer-b.layer)
+ const ordered=Array.from(vista.values()).filter(b=>b.pass===skyPass&&!b.off).sort((a,b)=>a.layer-b.layer)
  for(const b of ordered)paintBand(ctx,b)
  ctx.restore()
+}
+// Moving the large, slow clouds and ridges on the compositor lets them glide
+// through an expensive simulation or a frame spent preparing a new room.
+function driftBand(b,x,y,t,enabled){
+ const a=b.track,dx=a?x-a.x:0,dy=a?y-a.y:0,elapsed=a?t-a.t:0
+ const smooth=enabled&&a&&elapsed>=.001&&elapsed<=.38&&Math.abs(dx)<16&&Math.abs(dy)<8
+ if(!smooth){
+  if(b.slide){b.c.style.transition='';b.slide=false}
+  b.track={x,y,t}
+  return false
+ }
+ if(elapsed<.162)return true
+ if(!b.slide){b.c.style.transition='transform 183ms linear';b.slide=true}
+ const ahead=Math.min(1.14,.177/elapsed)
+ const tr='translate3d('+(x+dx*ahead).toFixed(3)+'px,'+(y+dy*ahead).toFixed(3)+'px,0)'
+ if(tr!==b.tr){b.c.style.transform=tr;b.tr=tr}
+ a.x=x;a.y=y;a.t=t
+ return true
+}
+// A cabin wall is opaque between the inner ribs. Hide only bands whose visible
+// rectangle fits entirely inside that wall, keeping their time on the same clock.
+let skyRoof=Infinity,skyKeel=-Infinity,skyFrame=false
+function skyWindow(l,r){
+ const hullWide=ox+(l+1)*scale<=-1&&ox+(r-1)*scale>=W+1
+ const top=hullWide?oy+1:Infinity,bot=hullWide?oy+s.decks*60*scale-1:-Infinity
+ const changed=top>skyRoof+1.5||bot<skyKeel-1.5
+ skyRoof=top;skyKeel=bot;skyFrame=hullWide
+ return changed
 }
 function sky(w,h,t,s){
  const active=!!s.flight,night=twilight(s,t),wide=w>h,scale=Math.max(.35,Math.min(1.45,h/510,w/480))
@@ -3365,6 +3412,11 @@ function sky(w,h,t,s){
    b={c:document.createElement('canvas'),key:null}
    vista.set(name,b)
   }
+  if(dom){
+   const hidden=skyFrame&&(skyRoof<0&&skyKeel>H||!angle&&Math.max(0,(y-py)*unit)-3>=skyRoof&&Math.min(H,(y-py+sh)*unit)+3<=skyKeel)
+   if(b.off!==hidden){b.off=hidden;b.c.style.visibility=hidden?'hidden':'visible';b.track=null}
+   if(hidden){b.pass=skyPass;return}
+  }
   if(b.key!==tag||b.w!==sw||b.h!==sh){
    const c=b.c,ratio=Math.min(dpi,3860/sw,3800/sh,Math.sqrt(1380000/(sw*sh)))
    const cw=Math.ceil(sw*ratio),ch=Math.ceil(sh*ratio)
@@ -3384,8 +3436,11 @@ function sky(w,h,t,s){
   const el=b.c
   if(el.parentNode!==dom)dom.appendChild(el)
   if(b.z!==layer){b.z=layer;el.style.zIndex=String(layer)}
+  const drifting=layer>=2&&layer<=4||layer>=8&&layer<=12
+  if(!drifting||!driftBand(b,x*unit,y*unit,t,active&&!(isFilm&&reelPause))){
   const tr='translate3d('+(x*unit).toFixed(3)+'px,'+(y*unit).toFixed(3)+'px,0)'+(angle?' rotate('+angle.toFixed(5)+'rad)':'')+(px||py?' translate('+(-px*unit)+'px,'+(-py*unit)+'px)':'')
   if(b.tr!==tr){el.style.transform=tr;b.tr=tr}
+  }
   const opacity=alpha.toFixed(3)
   if(opacity!==b.alpha){b.alpha=opacity;el.style.opacity=opacity}
  }
@@ -3691,7 +3746,10 @@ function sky(w,h,t,s){
  function coastArt(kind,L,city){
   if(kind===1||kind===4){
    for(let j=0;j<=Math.ceil(L/99);j++){
-    const x=32+j*98,y=-79-noise(j+85)*84,B=99+noise(j)*64
+    const x=47+j*98
+    if(x>L-16)break
+    const slope=ease(Math.min(x,L-x)/131)
+    const y=-(48+31*slope+noise(j+85)*84*slope),B=66+slope*(33+noise(j)*64)
     poly(far,x-B,1,x-26,y+31,x,y,x+29,y+44,x+B,1)
     poly(near,x,y,x+23,y+50,x+B,1,x+18,1,x+19,y+81,x+4,y+59)
     poly(ice,x-42,y+49,x-26,y+31,x,y,x+27,y+40,x+36,y+47,x+19,y+41,x+21,y+51,x+1,y+25,x-16,y+45,x-14,y+30)
@@ -3810,11 +3868,11 @@ function sky(w,h,t,s){
     g.restore()
    }
    // Use a feathered edge inside the tile. Preserve coastlines all the way to the viewport at rest.
-   const edge=land?Math.min(34,width*.082):side?19:Math.min(62,width*.14)
+   const edge=land?Math.min(56,width*.119):side?19:Math.min(73,width*.163)
    const a=g.createLinearGradient(-m,0,width+m,0)
    const t0=(m+edge)/(width+2*m)
-   const lt=0,rt=0
-   a.addColorStop(0,lt?'#000':'#0000');a.addColorStop(t0,'#000');a.addColorStop(1-t0,'#000');a.addColorStop(1,rt?'#000':'#0000')
+   
+   a.addColorStop(0,'#0000');a.addColorStop(t0*.24,'#0002');a.addColorStop(t0*.75,'#000d');a.addColorStop(t0,'#000');a.addColorStop(1-t0,'#000');a.addColorStop(1-t0*.75,'#000d');a.addColorStop(1-t0*.24,'#0002');a.addColorStop(1,'#0000')
    g.globalCompositeOperation='destination-in';g.fillStyle=a;g.fillRect(-m-1,-top-1,width+2*m+2,top+lower+2)
   },style,Math.max(1.24,Math.min(1.8,w/317)))
  }
@@ -4539,14 +4597,14 @@ function wipePictures(){
  animatedRooms.clear();memoryUsed=0
 }
 function roomMotion(r,k,t,list){
- if(!separateLayers||!s.flight&&scale>1.72||scale>2.03||follow>=0&&tripOf(s,follow)?.key===k)return ambientVenue(r,k,t,list)
+ if(!separateLayers||!s.flight&&scale>1.72||scale>(smallDetails?3.15:2.55)||follow>=0&&tripOf(s,follow)?.key===k)return ambientVenue(r,k,t,list)
  const id=r.id
  if(id===31||!list.length&&(id===0||id===11||id===23||id===27||id===28))return
- if([5,8,10,16,21].includes(id))return ambientVenue(r,k,t,list)
+ if((!smallDetails&&[5,8,10,16,21].includes(id))||id===5&&list.length>0)return ambientVenue(r,k,t,list)
  let a=animatedRooms.get(k)
  const [cols,rows]=span(r),w=84*cols,h=60*rows
- const z=d*scale>1.24?1.87:1.35
- const rate=id===2?20:need(id)===1?8:id===6?22:scale<.84?11:15
+ const z=d*scale>1.24?1.87:d*scale>.85?1.32:1
+ const rate=id===2?18:need(id)===1?7:id===6?18:smallDetails?10:15
  const phase=Math.floor(t*rate+(leftOf(k)*.03073+floorOf(k)*.063))
  let occ=0
  for(const guest of list)occ=occ*79+guest.i+1
@@ -4612,9 +4670,44 @@ function tintHull(record,s,gradual){
  }
  drawGuides(s);g=old;return true
 }
+// Keep the high-resolution hull source for zoom and postcards. The displayed texture is
+// rendered once for the current magnification, so that a wide view does not resample
+// the full-size vessel every time it moves by a fraction of a pixel.
+let hullImage=null
+function hullPhoto(record){
+ if(hullImage&&hullImage.hull===record)return hullImage
+ return {c:record.c,z:record.z}
+}
+function showHull(record){
+ const target=Math.max(.27,scale*craftD)
+ let prev=hullImage
+ const stale=!prev||prev.hull!==record
+ const changed=stale||prev.z<target*.86&&prev.z<record.z||target*2.35<prev.z&&prev.z>.4
+ if(changed){
+  const z=Math.min(record.z,[.36,.54,.84,1.24,1.84,2.8,4].find(v=>v>=target*1.13)||4)
+  let c=record.c
+  if(z<record.z*.93){
+   c=document.createElement('canvas')
+   const w=Math.ceil(record.c.width*z/record.z),h=Math.ceil(record.c.height*z/record.z)
+   c.width=w;c.height=h
+   const p=c.getContext('2d')
+   p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high'
+   p.drawImage(record.c,0,0,w,h)
+  }
+  const factor=c===record.c?record.z:z
+  const layer=$('#bodyLayer')
+  c.style.width=(record.c.width*factor/record.z)+'px'
+  c.style.height=(record.c.height*factor/record.z)+'px'
+  layer.replaceChildren(c)
+  if(prev&&prev.c!==prev.hull.c&&prev.c!==c)prev.c.width=prev.c.height=1
+  hullImage={hull:record,c,z:factor,layer}
+ }
+ const l=record.l,tr='translate3d('+(ox+(l-118)*scale).toFixed(3)+'px,'+(oy-hullTop(s)*scale).toFixed(3)+'px,0) scale('+(scale/hullImage.z).toFixed(7)+')'
+ if(hullImage.tr!==tr){hullImage.tr=tr;hullImage.layer.style.transform=tr}
+}
 function hull(l,r,t,s){
  const sharp=typeof craftD==='number'?Math.max(d,craftD):d
- const z=Math.min(Math.floor(4090/(r-l+212)*10)/10,3.8,typeof isFilm!=='undefined'&&isFilm?3.65:Math.max(bodyCache?.z||1.5,scale*sharp<2.15?2:Math.ceil(scale*sharp)))
+ const z=Math.min(Math.floor(4090/(r-l+212)*10)/10,3.8,typeof isFilm!=='undefined'&&isFilm&&!sightseeing?3.65:Math.max(bodyCache?.z||1.5,scale*sharp<=1.34?1.5:scale*sharp<2.15?2:Math.ceil(scale*sharp)))
  const night=twilight(s,t)>.55
  const steady=sameInterior(bodyCache,s,l,r)
  if(!steady||bodyCache.z!==z||bodyCache.night!==night){
@@ -4623,16 +4716,11 @@ function hull(l,r,t,s){
    pendingHull=makeHull(s,l,r,z,night)
   }
   if(tintHull(pendingHull,s,steady&&separateLayers)){
-   const c=pendingHull.c
-   if(separateLayers){
-    c.style.width=c.width+'px';c.style.height=c.height+'px'
-    $('#bodyLayer').replaceChildren(c)
-    if(bodyCache)bodyCache.c.width=bodyCache.c.height=1
-   }
+   if(separateLayers&&bodyCache)bodyCache.c.width=bodyCache.c.height=1
    bodyCache=pendingHull;pendingHull=null
   }
  }
- if(separateLayers)$('#bodyLayer').style.transform='translate3d('+(ox+(l-118)*scale)+'px,'+(oy-hullTop(s)*scale)+'px,0) scale('+(scale/bodyCache.z)+')'
+ if(separateLayers)showHull(bodyCache)
  else g.drawImage(bodyCache.c,l-118,-hullTop(s),r-l+212,s.decks*60+226+upperCloth(s))
  const left=ox+(l+31)*scale>0
  if(left){
@@ -4705,7 +4793,7 @@ function drawCars(s,t,foreground){
   const present=group.filter(p=>p.riding||p.board!=null)
   const watched=group.some(p=>p.i===follow)
   const call=group.filter(p=>!p.riding&&p.stairWait)
-  if(!foreground)for(const q of call){
+  if(!foreground&&!isOverview)for(const q of call){
    if(!hallway(s,x,q.y))continue
    const Y=q.y-11.43,dy=Math.sign(q.floor-q.y)
    haze(x,Y,5.2,'#ffd474a9')
@@ -4728,7 +4816,7 @@ function drawCars(s,t,foreground){
   const w=frame-1.15
   g.save();g.translate(x,y)
   g.globalAlpha=fade*(watch&&!watched?passingOpacity(watch,x,y,27,25):1)
-  if(separateLayers&&scale<=1.23&&!(c.phase==='doors'&&c.time<.31)){
+  if(separateLayers&&scale<=(smallDetails?2.85:1.9)){
    if(!foreground){
    if(y>0&&!hallway(s,x,-6+60*Math.max(0,Math.round((y+6)/60)))){
     for(const side of [-1,1]){
@@ -6242,28 +6330,158 @@ let scenes=[]
 // always use the current simulation position. Large cabins use the entire footprint.
 function actionFrame(x,y,p,t,loc){
  const id=p.id
- if(!separateLayers||p.i===follow||scale>1.93||scale*d>3.45||loc.settled<.99||[3,5,8,9,10,16,21,26].includes(id))return play(x,y,p,t,loc)
- const local=(id===0||id===1||id===11||id===12||id===4||id===7||id>=17)
+ if(!separateLayers||p.i===follow||scale>(smallDetails?3.06:2.5)||scale*d>3.75||loc.settled<.99||[3,5,8,9,10,16,21,26].includes(id))return play(x,y,p,t,loc)
+ const local=id!==15
  const [w,h]=span(s.rooms[p.key]),xx=local?x-25:leftOf(p.key),yy=local?y-42:floorOf(p.key)+6-60*h
- const z=scale*d>2.31?2.5:scale*d>1.08?2:1.25
+ const z=scale*d>2.31?2.5:scale*d>1.46?2:scale*d>1.06?1.5:1.125
  const wide=local?58:84*w,high=local?56:60*h
  let a=scenes[p.i]
  if(!a){
   const c=document.createElement('canvas')
   a=scenes[p.i]={c,brush:c.getContext('2d')}
  }
- const rate=need(id)===1?9:scale<.84?13:18
+ const rate=need(id)===1?8:smallDetails?13:18
  const key=[p.key,p.look,p.slot,id,p.dish,z,w,h,Math.floor(t*rate+p.i*.37)].join('/')
  if(a.key!==key){
-  if(a.c.width!==wide*z||a.c.height!==high*z){a.c.width=wide*z;a.c.height=high*z}
+  if(a.c.width!==Math.ceil(wide*z)||a.c.height!==Math.ceil(high*z)){a.c.width=Math.ceil(wide*z);a.c.height=Math.ceil(high*z)}
   const old=g;g=a.brush
   g.clearRect(0,0,a.c.width,a.c.height);g.save()
-  g.setTransform(z,0,0,z,-xx*z,-yy*z)
+  g.setTransform(a.c.width/wide,0,0,a.c.height/high,-xx*a.c.width/wide,-yy*a.c.height/high)
   g.lineCap='round';g.lineJoin='round'
   play(x,y,p,t,loc)
   g.restore();g=old;a.key=key
  }
  g.drawImage(a.c,xx,yy,wide,high)
+}
+// The tiny figures in the distant view retain the real location, seat, mood and activity.
+// The head, clothes and body all come from the same portraits as the close-up.
+const miniatureStrips=[]
+let isOverview=false,smallDetails=false
+function overviewMode(){
+ if(!separateLayers||screenSetting===2||follow>=0)return false
+ const loaded=screenSetting===1||glideLod>0
+ return scale<.53||scale<(loaded?.96:.81)&&s.guests.length>36&&(loaded||scale<.63||W>670||d<=1.1)||loaded&&scale<.84
+}
+function littleStrip(i,frame){
+ let a=miniatureStrips[i]
+ if(!a){
+  const c=document.createElement('canvas')
+  c.width=16*40;c.height=40
+  a=miniatureStrips[i]={c,pen:c.getContext('2d',{willReadFrequently:true}),ready:0}
+ }
+ const flag=1<<frame
+ if(!(flag&a.ready)){
+  const old=g;g=a.pen
+  g.save();g.translate(frame*40+20,33);g.scale(1.25,1.25);g.lineJoin='round';g.lineCap='round'
+  if(frame<5){
+   const v=(frame-2)*.5
+   portrait(0,0,i,Math.asin(v)*.1,1.07,1)
+   oval(0,.12,6.8,1.45,'#452d3561')
+  }else if(frame===5){
+   portrait(0,0,i,0,.86)
+  }else if(frame===6||frame===7){
+   g.save();g.translate(8,-2);g.rotate(-Math.PI/2);portrait(0,0,i,0,1,1,true,{bare:true});g.restore()
+   box(-3,-9,15.5,12.6,frame===6?'#ede1ad':'#efdfbf',2.3,timber,.86)
+   box(-2,-9,3.2,12.4,vanilla,1)
+  }else{
+   const eat=frame===8||frame===9,read=frame===10||frame===11,wait=frame===15
+   const v=(frame&1)?1:0
+   const bat=frame===12||frame===13
+   portrait(0,0,i,0,1,1,false,{held:true,sit:eat||read,tilt:(v-.5)*.21})
+   if(eat){
+    box(1,-7,12,6,'#fff2ce',2,deep,.69);oval(7,-7,6,1.61,'#bf5d37')
+    limb(-2,-8,v?4:6,v?-12:-6,i)
+    disk(v?5:7,v?-12:-6,1.63,brass)
+   }else if(read){
+    box(1,-10+v,9,8,'#469496',1.12,deep,.66)
+    line(5.3,-10+v,5.3,-3+v,cream,1.33);limb(-2,-8,2,-6,i)
+   }else if(bat){
+    for(const a of [-1,1]){limb(a*3,-8,a*7,-6-7*v,i);disk(7*a,-7-7*v,2.4,deep)}
+   }else{
+    limb(-3,-8,-5,-5,i);limb(3,-8,7,wait?-6:-13,i)
+    if(wait){box(4,-11,6,4.5,vanilla,.5,brass,.7);disk(1,-23,1.1,vanilla)}
+   }
+  }
+  g.restore();g=old;a.ready|=flag
+ }
+ return a.c
+}
+function miniature(p,x,y,i,t,loc,quiet){
+ let frame=2,dir=p.dir<0?-1:1
+ const mode=p.mode,id=p.id,phase=sin(t*5.51+i)>0?1:0
+ const walking=()=>Math.round(2+2*sin((t*(.9+(i%5)*.045)+i)*10))
+ if(mode==='use'&&loc.settled>.51){
+  if(need(id)===1&&loc.progress>.135&&loc.progress<.857){frame=6+phase;dir=1}
+  else if(need(id)===0||id===3||id===12){frame=8+phase;dir=p.slot%2?-1:1}
+  else if(id===4||id===18||id===20||id===24||id===25)frame=10+phase
+  else if(id===5||id===6||id===8||id===21||id===26)frame=12+phase
+  else if(id===10||id===7||id===16)frame=14
+  else frame=phase?14:2
+ }else if(onLadder(p))frame=5
+ else if(p.board==null&&(mode==='queue'||p.stairWait)&&!steppingAside.has(p))frame=15
+ else if(mode==='lookout'||p.hello>0)frame=14
+ else frame=walking()
+ const strip=littleStrip(i,frame)
+ const w=scale<.43?35:32
+ if(dir>0)g.drawImage(strip,40*frame,0,40,40,x-w/2,y-w*.825,w,w)
+ else{
+  g.save();g.translate(x,y);g.scale(-1,1)
+  g.drawImage(strip,40*frame,0,40,40,-w/2,-w*.825,w,w);g.restore()
+ }
+ if(!quiet&&mode==='exit'&&p.timer>0&&scale>.53){
+  g.fillStyle=cream;g.font='bold 9px sans-serif';g.fillText('+'+p.earned,x-6,y-30)
+ }
+}
+// When the whole ship fits, the transparent animation layer is updated a few bays
+// at a time and combined once below the passengers. No activity is paused by zoom.
+let ambientPlate=null
+const noGuests=[]
+function venuePlate(t,live){
+ const w=bodyCache.r-bodyCache.l,h=s.decks*60
+ const z=scale*d<=.49?.5:scale*d<=.89?5/6:1.25
+ const low=scale<.45||screenSetting===1||glideLod>0
+ let q=ambientPlate
+ if(!q||q.hull!==bodyCache||q.z!==z){
+  const c=q?.c||document.createElement('canvas')
+  c.width=w*z;c.height=h*z
+  const pen=c.getContext('2d',{willReadFrequently:true})
+  pen.lineJoin='round';pen.lineCap='round'
+  q=ambientPlate={hull:bodyCache,c,pen,z,cursor:0,phase:[]}
+ }
+ const brush=q.pen,old=g,items=bodyCache.items
+ g=brush
+ const u=bodyCache.l
+ let budget=low?4:6
+ for(let n=0;n<items.length;n++){
+  const index=q.cursor++,it=items[index]
+  if(q.cursor===items.length)q.cursor=0
+  if(it.parent)continue
+  const {x,y,k,cols,rows}=it,r=s.rooms[k],id=r.id
+  if(id<0||r.due||id===31)continue
+  const list=live.get(k)||noGuests
+  const rest=need(id)===1
+  const vacant=!list.length&&(rest||id===8||id===5||id===25)
+  const hz=rest?2:low?4:7
+  const key=vacant?-1:Math.floor(t*hz+index*.61803)*8+list.length
+  if(q.phase[index]===key)continue
+  const ax=(x-u)*z,ay=y*z,bw=84*cols*z,bh=60*rows*z
+  if(q.phase[index]!=null)brush.clearRect(Math.floor(ax),Math.floor(ay),Math.ceil(bw),Math.ceil(bh))
+  q.phase[index]=key
+  if(vacant)continue
+  brush.save();brush.setTransform(z,0,0,z,ax,ay)
+  if(rest){
+   const tucked=list.some(p=>p.timer/duration[id]>.12&&p.timer/duration[id]<.86)
+   if(tucked){rect(2,2,84*cols-4,60*rows-6,'#14264869');disk(13,60*rows-27,2.8,'#ffdd87')}
+  }else if(low&&[18,32,26,14,10,15,9,7].includes(id)){
+   const bright=id===18?'#ffe7ba':id===15?'#d9ef95':'#c3f0fc'
+   const Y=rows*60*(id===10||id===7?.79:.52)
+   for(let i=0;i<4;i++)oval(10+(t*9+i*37)%(84*cols-20),Y+sin(i+t*2)*6,2.61,.89,bright)
+  }else ambientVenue(r,k,t,list)
+  brush.restore()
+  if(--budget<=0)break
+ }
+ g=old
+ g.drawImage(q.c,u,0,w,h)
 }
 function drawPeople(s,t,quiet=false){
  cachePortraits=separateLayers&&scale*d<=3.72
@@ -6286,6 +6504,7 @@ function drawPeople(s,t,quiet=false){
   const loc=locationInCabin(p,t),x=loc.x,y=loc.y
   if(ox+(x+25)*scale<0||ox+(x-28)*scale>W||oy+(y+22)*scale<0||oy+(y-46)*scale>H)continue
   hit(x-9,y-23,18,25,'person',p.i)
+  if(isOverview){miniature(p,x,y,i,t,loc,quiet);continue}
   if(mode==='use'){actionFrame(x,y,p,t,loc);continue}
   if(onLadder(p)){rider(x,y,p,t);continue}
   if(mode==='lookout'){horizonGuest(x,y,i,p,t);continue}
@@ -6782,7 +7001,7 @@ function refreshScenic(force=false){
  if($('#filmAction').textContent!==status)$('#filmAction').textContent=status
  const phase=q.phase+'　⌄'
  if($('#filmRoute').textContent!==phase)$('#filmRoute').textContent=phase
- $('#filmTime').style.width=(100*q.u).toFixed(2)+'%'
+ $('#filmTime').style.transform='scaleX('+q.u.toFixed(5)+')'
 }
 function airControls(a,b){
  if(a==='chapters'){$('#filmMenu').hidden=!$('#filmMenu').hidden;return}
@@ -7076,7 +7295,7 @@ function adjust(f,x=W/2,y=H/2){
  const [top,bot]=padding(),cy=(H+(touring?-12:top-bot))/2
  dx=(dx+W/2-x)*u+x-W/2;const adjustRise=upperCloth(s)*(ease((z-1)/.64)-ease((zoom-1)/.64))*baseScale*z/2;dy=(dy+cy-y)*u+y-cy+adjustRise;zoom=z
 }
-function hit(x,y,w,h,a,b){targets.push({x,y,w,h,a,b})}
+function hit(x,y,w,h,a,b){if(!isFilm)targets.push({x,y,w,h,a,b})}
 function label(x,y,txt){
  let w=txt.length*8+10
  block(x-w/2,y-8,w,16,cream);g.font='bold 11px sans-serif';g.fillStyle=ink;g.textAlign='center';g.fillText(txt,x,y+4)
@@ -7100,13 +7319,6 @@ function frame(ms){
  if(!blocked){let rem=dt;while(rem>.05){sim(s,.05);rem-=.05}sim(s,rem)}
  lastFrame=ms
  const t=isFilm?reelTime+.1:ms/1000,l=-s.left*84,r=336+s.right*84,m=(r+l)/2,n=r-l+216,ext=(s.decks-2)*60
- if(lastSky<0||s.flight||ms-lastSky>49){
-  const unit=W<660?1:1.4
-  g=bg.getContext('2d',{alpha:false});g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
-  sky(W/unit,H/unit,t,s);g.restore();lastSky=ms
- }
- if(separateLayers)ctx.clearRect(0,0,view.width,view.height)
- else ctx.drawImage(bg,0,0,view.width,view.height)
  const [top,bot]=padding()
  baseScale=Math.max(.16,Math.min(W/(n+10),(H-top-bot)/(356+ext+upperCloth(s)),3.1))
  if(rescale){zoom=Math.max(.78,Math.min(5.6,scale)/baseScale);rescale=false}
@@ -7118,23 +7330,35 @@ function frame(ms){
  dx=Math.max(-n*scale*.46,Math.min(n*scale*.46,dx));dy=Math.max(-(172+ext/2)*scale,Math.min((172+ext/2)*scale,dy))
  ox=W/2-m*scale+dx+10*scale
  oy=(H+(touring?-12:top-bot))/2+dy-(ext-rise)*scale/2+sin(t*1.4)*2*scale
+ if(skyWindow(l,r)||lastSky<0||s.flight||ms-lastSky>49){
+  const unit=W<660?1:1.4
+  g=bg.getContext('2d',{alpha:false});g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
+  sky(W/unit,H/unit,t,s);g.restore();lastSky=ms
+ }
+ if(separateLayers)ctx.clearRect(0,0,view.width,view.height)
+ else ctx.drawImage(bg,0,0,view.width,view.height)
+
  g=ctx;g.save();g.setTransform(d*scale,0,0,d*scale,ox*d,oy*d);g.lineCap='round';g.lineJoin='round'
  targets=[]
  hull(l,r,t,s)
  let bubbles=[]
  cachePortraits=separateLayers&&scale*d<=3.72
-const live=new Map()
+isOverview=overviewMode()
+ smallDetails=separateLayers&&screenSetting!==2&&(scale<1.16||glideLod>0||screenSetting===1)
+ const live=new Map()
  for(const p of manifest(s))if(p.mode==='use'){
   if(!live.has(p.key))live.set(p.key,[])
   live.get(p.key).push(p)
  }
+ if(isOverview)venuePlate(t,live)
  for(const item of bodyCache.items){
   if(item.parent)continue
   const {k,x,y,cols:ww,rows:hh}=item,a=s.rooms[k],w=ww*84,h=hh*60,i=x/84
   if(ox+(x+w+4)*scale<0||ox+(x-4)*scale>W||oy+(y+h+1)*scale<0||oy+(y-18)*scale>H)continue
   hit(x,y,w,h,'room',k)
+  if(isOverview&&touring&&!a.due)continue
   g.save();g.translate(x,y)
-  if(!a.due&&a.id>=0)roomMotion(a,k,t,live.get(k)||[])
+  if(!isOverview&&!a.due&&a.id>=0)roomMotion(a,k,t,live.get(k)||noGuests)
   if(a.due){
    const pct=clamp01(1-(a.due-now())/(a.buildMs||(a.id<0?3000:a.lv>1?4000:5000)))
    box(2,3,w-4,h-7,'#152835a6')
