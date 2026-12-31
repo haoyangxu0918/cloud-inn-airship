@@ -534,7 +534,86 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .airShow #rateMeter{top:max(64px,calc(env(safe-area-inset-top) + 54px))}
 .portraitStage{background:#152e3b;overflow:hidden}.portraitStage iframe{border:0;border-radius:18px;display:block;box-shadow:0 0 0 4px #344f57,0 18px 66px #0714218a;width:390px;height:844px;position:absolute;top:50%;left:50%;transform-origin:50% 50%}
 .portraitStage a{color:#f4deb2;position:fixed;top:18px;right:18px;font-size:14px;text-decoration:none;letter-spacing:.5px}
-.airShow #filmTime{transform-origin:0 50%;width:100%} #view{contain:paint} #scenery {contain:strict}</style></head>
+.airShow #filmTime{transform-origin:0 50%;width:100%} #view{contain:paint} #scenery {contain:strict}/* Six primary actions fit the safe area down to 320px. */
+@media(max-width:660px) and (min-height:581px),(max-width:519px){
+ footer nav{width:min(100%,540px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.12fr) repeat(2,minmax(0,1fr));gap:clamp(3px,1.1vw,7px);padding-inline:clamp(5px,1.95vw,10px)}
+ footer nav button,footer nav button.pick{width:100%;min-width:0}
+}
+@media(max-width:366px){
+ footer nav canvas{width:30px!important;height:30px!important}
+ footer nav button,footer nav button.pick{font-size:13px;border-radius:11px}
+}
+@media(max-height:580px) and (min-width:520px) and (max-width:680px){
+ footer nav{gap:4px;padding-inline:0}
+ footer nav button,footer nav button.pick{width:clamp(42px,8.1vw,52px)}
+ #hint{width:94px;left:6px;font-size:12px;gap:2px}
+ .zoom{right:6px;gap:3px}
+ .zoom button{width:32px}
+}
+.filmEntry{display:flex;gap:6px;align-items:center}
+.filmEntry button{white-space:nowrap;padding-inline:11px}
+.filmEntry [data-a="openYard"]{color:#ffdc8a}
+@media(max-width:445px){
+ #filmBar .filmHead{gap:4px}.filmHead strong{font-size:13px;padding:7px 8px}
+ .filmEntry button{font-size:13px;padding-inline:8px;min-height:40px}
+}
+@media(max-width:363px){.filmHead strong{font-size:12px;padding:6px}.filmEntry button{font-size:12px;padding-inline:6px}}
+.yardLayout{margin-top:11px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;color:#25484d}
+.yardForm,.yardPreview{min-width:0}
+.yardForm .splitRow{max-width:none;gap:6px}
+.yardDir .choice,.yardQty .choice{min-height:42px}
+.yardDir .choice{padding:7px 2px;line-height:1.25}
+.yardDir em{display:block;font-size:12px;font-weight:600;font-style:normal;margin-top:3px;opacity:.9}
+.yardOverview,.yardTotals,.yardShort{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.yardOverview{font-size:15px;margin-bottom:10px}
+.yardOverview span{font-size:13px;color:#854526;background:#ffe09c;padding:4px 7px;border-radius:7px;font-weight:700}
+.yardTotals{border-top:1px solid #cfb88d;margin-top:10px;padding:9px 0 1px;font-weight:700}
+.yardTotals strong{color:#19665c;font-size:18px}
+.yardForm small{font-size:13px;line-height:1.5;margin-top:5px}
+.yardForm small.good{color:#226853}
+.yardForm .btn.wide{min-height:47px;letter-spacing:.2px;font-size:16px}
+.yardShort{margin-top:9px;justify-content:flex-start;flex-wrap:wrap}
+.yardShort span{margin-right:auto;color:#9f4021;font-size:14px;font-weight:700}
+.yardShort .btn{font-size:13px;min-height:40px;padding:7px}
+.yardShort .btn:disabled{opacity:.76}
+.yardPreview{display:flex;flex-direction:column;justify-content:center}
+.yardPreview small{font-size:13px;line-height:1.45;color:#6c5136;text-align:center}
+.yardPreview #plotScroll.compactPlot{padding:6px;margin:0 0 6px}
+.yardPreview #plotScroll.compactPlot #deckGrid{width:min(100%,var(--fitwidth));min-height:calc(var(--rows)*24px);max-height:calc(var(--rows)*49px)}
+.yardPreview #deckGrid .extraBay,.yardPreview .yardEmpty{font-size:13px}
+.yardPreview #deckGrid .extraBay{background:#328372;border:1px solid #8ad0ac;color:#edffe7;font-weight:700}
+.yardPreview #deckGrid .extraBay.pinned{background:#ffda85;color:#215457;border-color:#fff6c8;font-size:16px}
+.yardPreview #deckGrid .atPin{box-shadow:inset 0 0 0 2px #ffdf8b}
+.yardPreview #deckGrid .planHit{min-height:0;min-width:0;touch-action:manipulation}
+.yardPreview #deckGrid .planHit:active{box-shadow:inset 0 0 0 2px #fff1a8}
+.yardPreview #deckGrid .futurePlot{font-size:11px}
+.yardDone{display:grid;gap:5px;padding:11px 14px;background:#e3f1dc;border:1px solid #a8c7a7;border-radius:11px;color:#1f6155;line-height:1.4}
+.yardDone strong{font-size:18px}
+.yardDone span{font-size:14px}
+.yardDone small{margin-top:0}
+.yardFinished .twins{margin-bottom:0}
+@container (width<355px){.yardPreview #deckGrid .plotTile small{font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:685px){
+ .yardLayout{grid-template-columns:minmax(302px,.94fr) minmax(0,1.06fr);gap:16px;margin-top:14px}
+ .yardForm{align-self:center}
+}
+@media(max-width:374px){
+ .yardOverview,.yardTotals,.yardForm .btn.wide{font-size:14px}.yardOverview span,.yardForm small,.yardShort .btn,.yardShort span{font-size:12px}
+ .yardTotals strong{font-size:16px}.yardPreview #deckGrid .extraBay,.yardPreview .yardEmpty{font-size:11px}
+ .yardForm .splitRow{gap:4px}.yardShort .btn{padding-inline:4px}
+}
+@media(max-height:540px) and (min-width:540px){
+ .yardLayout{grid-template-columns:minmax(266px,1fr) minmax(0,1fr);gap:11px;margin-top:6px}
+ .yardOverview,.yardTotals{font-size:14px;margin-block:4px}.yardTotals{padding:4px 0 0}.yardTotals strong{font-size:16px}
+ .yardForm .splitRow{margin-block:4px}.yardDir .choice,.yardQty .choice{min-height:34px;font-size:14px;padding:5px 2px}
+ .yardDir em{display:none}.yardForm .btn.wide{min-height:40px;margin-top:4px;font-size:15px}
+ .yardPreview #plotScroll.compactPlot #deckGrid{min-height:calc(var(--rows)*18px);max-height:min(calc(var(--rows)*36px),48vh)}
+ .yardForm small,.yardPreview small{font-size:12px}
+}
+.yardZoom{font-size:13px;min-height:36px;color:#235f64;text-decoration:underline;text-underline-offset:3px}
+.yardPreview #plotScroll:not(.compactPlot) #deckGrid{min-height:calc(var(--rows)*45px)}
+.yardPreview #plotScroll:not(.compactPlot){max-height:min(42vh,360px);overflow:auto;overscroll-behavior:auto}
+</style></head>
 <body>
 <span hidden aria-hidden="true" id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div></div>
 <canvas id="view" aria-label="可拖动和缩放的飞艇，点舱位进行管理"></canvas>
@@ -550,11 +629,11 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 </div>
 <div class="zoom"><button aria-label="放大" data-a="in">＋</button><button aria-label="全景" data-a="fit">◎</button><button aria-label="缩小" data-a="out">−</button></div>
 <footer><button class="panel" id="hint" data-a="quest"><span class="mark">!</span><div><b></b><small></small></div></button>
-<nav><button data-a="build"><i data-icon="build"></i>建造</button><button data-a="map"><i data-icon="map"></i>航线</button><button class="pick" data-a="collect"><i data-icon="bank"></i>收取</button><button data-a="market"><i data-icon="market"></i>市场</button><button data-a="dock"><i data-icon="dock"></i>船坞</button></nav></footer>
+<nav><button data-a="build"><i data-icon="build"></i>建造</button><button data-a="yard" id="yard"><i data-icon="yard"></i>扩建</button><button data-a="map"><i data-icon="map"></i>航线</button><button class="pick" data-a="collect"><i data-icon="bank"></i>收取</button><button data-a="market"><i data-icon="market"></i>市场</button><button data-a="dock"><i data-icon="dock"></i>船坞</button></nav></footer>
 <div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="title" class="panel" id="sheet"><h2><span id="title"></span><button id="close" data-a="close" aria-label="关闭">×</button></h2><div id="inner"></div></section></div>
 <div id="toast" role="status"></div>
 <div id="filmBar" hidden>
- <div class="filmHead"><strong class="glass">云上旅馆 · 麦麦的一天</strong><button class="glass" data-a="resumeInn">进入经营 ›</button></div>
+ <div class="filmHead"><strong class="glass">云上旅馆 · 麦麦的一天</strong><span class="filmEntry"><button class="glass" data-a="openYard">扩建我的船</button><button class="glass" data-a="resumeInn">进入经营 ›</button></span></div>
  <div class="filmControl glass">
  <div id="filmMenu" hidden></div>
  <div class="filmLine"><span id="filmAction"></span><button id="filmRoute" data-a="chapters" aria-label="选择活动片段"></button></div>
@@ -863,8 +942,9 @@ function expandQuote(s,side,n=1){
  const keys=[]
  if(floor)for(let j=0;j<n;j++)for(let i=-s.left;i<4+s.right;i++)keys.push(cellAt(i,s.decks+j))
  else for(let j=1;j<=n;j++)for(let i=0;i<s.decks;i++)keys.push(cellAt(side==='left'?-s.left-j:3+s.right+j,i))
- const fee=floor?450*(n*(s.decks-1)+n*(n-1)/2):n*extension(s)+80*n*(n-1)
- return {side,n,keys,fee,count:keys.length,width:len+(floor?0:n),height:s.decks+(floor?n:0)}
+ const regular=floor?450*(n*(s.decks-1)+n*(n-1)/2):n*extension(s)+80*n*(n-1)
+ const discount=s.yardGiftUsed?0:floor?450*(s.decks-1):extension(s),fee=regular-discount
+ return {side,n,keys,fee,discount,regular,count:keys.length,width:len+(floor?0:n),height:s.decks+(floor?n:0)}
 }
 function expand(s,side,n,t){
  const q=expandQuote(s,side,n)
@@ -872,7 +952,7 @@ function expand(s,side,n,t){
  for(const k of q.keys)s.rooms[k]=cabin(-1,t)
  if(side==='floor')s.decks+=n
  else s[side]+=n
- readyLifts(s);s.stats.grow+=n;s.xp+=(side==='floor'?48:35)*n
+ s.yardGiftUsed=true;s.lastYard={side,n,at:t};readyLifts(s);s.stats.grow+=n;s.xp+=(side==='floor'?48:35)*n
  return q
 }
 function addFloor(s,t){return expand(s,'floor',1,t)}
@@ -1041,7 +1121,7 @@ const lessons=[
  ['整理储物间','点装着木箱的舱位，清出一块空地。',s=>s.stats.clear],
  ['升级一间设施','点营业中的房间，选择升级。',s=>s.stats.upgrade],
  ['试试电力加速','点房间，消耗 10 电力加速营业。',s=>s.stats.boost],
- ['为旅馆扩建','在「建造」里打开「扩建」，可加列或增层。',s=>s.stats.grow],
+ ['为旅馆扩建','点底部「扩建」，选加列或加层，再点黄色按钮。',s=>s.stats.grow],
  ['集齐六枚邮戳','到访六座港口，点「航线」查看收藏。',s=>s.visited.length>=6],
  ['云上收藏家','收藏 15 张不同的设施图纸。',s=>new Set(s.known).size>=15]
 ]
@@ -4150,6 +4230,20 @@ function icon(name,t=0){
  g.save();g.translate(20,20)
  if(name==='coin')coin(0,1,15)
  if(name==='bolt')bolt(0,0,1.7)
+ if(name==='yard'){
+  block(-12,-12,24,24,'#538786');block(-9,-9,18,18,'#d6edc9')
+  for(let a of [-1,1]){
+   block(-16,a*9-4,8,8,'#dea04c');block(8,a*9-4,8,8,'#dea04c')
+   rect(-14,a*9-2,4,1.5,cream);rect(10,a*9-2,4,1.5,cream)
+  }
+  for(let a of [-1,1]){
+   g.save();g.scale(a,1)
+   poly(ink,20,0,12,-7,12,-3,7,-3,7,3,12,3,12,7)
+   poly('#ffd665',18,0,13,-4.3,13,-1.6,8,-1.6,8,1.6,13,1.6,13,4.3)
+   g.restore()
+  }
+  rect(-6,-2,12,4,teal);rect(-2,-6,4,12,teal)
+ }
  if(name==='bank'){
   block(-15,-8,30,21,'#af6032');block(-16,-10,32,12,red);rect(-13,-7,26,3,'#ffab62')
   for(let a of [-1,1])block(a*10-2,-10,5,23,gold)
@@ -7082,11 +7176,12 @@ function updateChapters(){
  $('#filmTime').style.width=(a?10+90*clamp01(1-p.timer/duration[id]):p.mode==='exit'?100:5)+'%'
 }
 function controlsFilm(a,b){
- if(sightseeing&&a!=='resumeInn')return airControls(a,b)
+ if(sightseeing&&a!=='resumeInn'&&a!=='openYard')return airControls(a,b)
  switch(a){
- case 'resumeInn':{
+ case 'openYard':case 'resumeInn':{
   const url=new URL(location.href)
-  for(const key of ['demo','chapter','air','size','fps','portrait'])url.searchParams.delete(key)
+  for(const key of ['demo','chapter','air','size','fps','portrait','expand'])url.searchParams.delete(key)
+  if(a==='openYard')url.searchParams.set('expand','1')
   location.assign(url.href)
   return
  }
@@ -7189,6 +7284,7 @@ function hud(){
  $('#xp').max=(2*l-1)*40;$('#xp').value=s.xp-(l-1)**2*40
  $('#money').textContent=s.coin.toLocaleString('en-US');$('#energy').textContent=s.power
  if($('#studioMoney'))$('#studioMoney').textContent=s.coin.toLocaleString('en-US')
+ if(active==='studio'&&desk?.tab===2)updateYardPayment()
  let q=quest(s),ready=q[2](s)
  $('#hint').classList.toggle('ready',!!ready)
  $('#hint b').textContent=q[0];$('#hint small').textContent=ready?'完成！点这里领 90 金币和 15 经验':q[1]
@@ -7373,7 +7469,12 @@ isOverview=overviewMode()
    box(w/2+3,h-36,26,14,'#1a383fea',4,brass)
    g.font='bold 8px sans-serif';g.fillStyle=vanilla;g.textAlign='center';g.fillText(secs(a.due)+'s',w/2+16,h-26)
   }else if(!touring&&a.id===-1){
-   ring(42,31,12,teal,vanilla);rect(34,29,16,4,light);rect(40,23,4,16,light)
+   if(yardGlow&&yardGlow.keys.has(k)&&now()<yardGlow.end){
+    const pulse=.64+.19*sin(4*t)
+    g.save();g.globalAlpha=pulse;box(2,2,80,55,'#2b948875',4,'#ffdc80');g.restore()
+    ring(42,31,15,'#f5bf57',cream);ring(42,31,12,'#14675e','#fff8b9')
+   }else ring(42,31,12,teal,vanilla)
+   rect(34,29,16,4,light);rect(40,23,4,16,light)
   }else if(!touring&&a.id>=0){
    if(a.stock)bubbles.push([x+w/2,y+8+sin(3*t+i)*1.25,a.id===2?'bolt':'coin',k])
    if(a.until>now())bolt(w-11,16,.77)
@@ -7471,7 +7572,7 @@ function sheet(title,body,ic='book'){
  $('#title').innerHTML=iconHTML(ic,30)+title
  $('#inner').innerHTML=body;$('#overlay').hidden=false;$('#inner').scrollTop=0;icons()
 }
-function closeSheet(){if(blocked)return;releasePicture();$('#overlay').hidden=true;active='';arg='';pendingSave=null;$('#inner').replaceChildren()}
+function closeSheet(){if(blocked)return;if(active==='studio'&&desk?.receipt)yardFlash(desk.receipt.keys);releasePicture();$('#overlay').hidden=true;active='';arg='';pendingSave=null;$('#inner').replaceChildren()}
 const patronsAt=k=>manifest(s).filter(p=>p.key===k&&['use','queue','enter'].includes(p.mode))
 const seatCount=(list,id,r)=>'在用 '+list.filter(p=>p.mode==='use').length+' / '+bayCapacity(id,r)+' 位 · 排队 '+list.filter(p=>p.mode==='queue').length+' 人'
 const activityButton=list=>list.length?'跟随 '+aliasFor(list[0])+' · '+guestText(list[0]):'走近看看 · 观景'
@@ -7694,20 +7795,20 @@ const isOldMini=r=>r&&r.id>=0&&!r.full&&sizes[r.id][0]*sizes[r.id][1]>1
 let desk=null,undoMove=null
 function buildSheet(k=''){openStudio(0,k)}
 function openStudio(tab=0,k='',options={}){
- desk={tab,group:0,src:'',to:'',id:-1,refit:'',origin:k,hint:'',side:['right','left','floor'].find(c=>c==='floor'?s.decks<floorLimit:s[c]<wings)||'',n:1,added:[],...options}
+ desk={tab,group:0,src:'',to:'',id:-1,refit:'',origin:k,hint:'',side:tab===2?yardDefault():'',n:1,added:[],...options}
  showStudio()
 }
 function showStudio(preserve=false){
  const d=desk,prior=$('#plotScroll'),scroll=prior?.scrollLeft,priorY=$('#inner').scrollTop
  const tabs=`<div class="navBuild">${layoutTabs.map((n,i)=>tabBtn('tabBuild',n,i,i===d.tab)).join('')}</div>`
  const main=d.tab===0?(d.id<0?catalogue():placement()):d.tab===1?movingPlan():extensionPlan()
- sheet('建造工坊'+balanceBar(),tabs+main,'build')
+ sheet((d.tab===2?'扩建飞艇':'建造工坊')+balanceBar(),tabs+main,d.tab===2?'yard':'build')
  active='studio';arg='';$('#sheet').classList.add('studio');drawPlans()
  if(preserve)$('#inner').scrollTop=priorY
  const el=$('#plotScroll')
  if(!el)return
  el.scrollLeft=scroll||0
- const pin=d.tab===1&&preserve?null:el.querySelector('.landHere,.futurePlot')||el.querySelector('.extraBay,.homeRange,.newBay')
+ const pin=d.tab===1&&preserve?null:el.querySelector('.landHere,.futurePlot,.atPin,.pinned')||el.querySelector('.extraBay,.homeRange,.newBay')
  if(pin){
   const a=pin.getBoundingClientRect(),b=el.getBoundingClientRect()
   if(a.left<b.left||a.right>b.right)el.scrollLeft+=a.left-b.left+(a.width-b.width)*.5
@@ -7745,7 +7846,9 @@ function floorPlan(q=null,exp=null){
   const r=s.rooms[k],from=anchor(s,k),base=s.rooms[from],sh=span(r)
   if(!r.part){
    const shape=span(r),isEmpty=r.id===-1&&!r.due
-   const painting=isEmpty?'<b>＋</b>':blueprint(r,k,'tiny')
+   const freshBay=expandTab&&isEmpty&&d.added.includes(k)
+   const painting=isEmpty?(expandTab&&!freshBay?'<b class="yardEmpty">空</b>':'<b>＋</b>'):blueprint(r,k,'tiny')
+   if(freshBay)hitboxes.push(plotted('button','planHit yardPlus'+(d.pin===k?' atPin':''),k,[1,1],0,'',`data-a="yardBegin" data-b="${k}" aria-label="在${roomName(k)}新舱建造"`))
    const banner=r.due?'<small>施工</small>':r.id===-2?'<small>储物</small>':isEmpty?'':'<small>'+named(r).replace('海景','').replace('云朵','').replace('风力','').replace('星空','').replace('唱片','').replace('花见','').replace('花园','').replace('乒乓球室','乒乓')+' <i>'+r.lv+'</i></small>'
    art.push(plotted('div','plotTile'+(isEmpty?' freeBay':'')+(d.added.includes(k)?' newBay'+(moving?' landed':'')+(moving&&d.fx?' journeyTile':''):d.empty===k?' landed':'')+(originals.has(k)||placing&&k===d.refit?' vacating':''),k,shape,shift,painting+banner))
   }
@@ -7756,7 +7859,11 @@ function floorPlan(q=null,exp=null){
   }
  }
  if(comeFrom&&s.rooms[comeFrom])art.push(plotted('div','homeRange',comeFrom,span(s.rooms[comeFrom]),shift,'<b>'+(moving?'选':'原')+'</b>'))
- if(exp)for(const k of exp.keys)art.push(plotted('div','extraBay',k,[1,1],shift,'＋'))
+ if(exp)for(const k of exp.keys){
+  const label=yardAddress(k,exp),picked=d.pin===k
+  art.push(plotted('div','extraBay'+(picked?' pinned':''),k,[1,1],shift,picked?'✓':'新'))
+  if(!d.resume)hitboxes.push(plotted('button','planHit yardMark',k,[1,1],shift,'','data-a="yardPin" data-b="'+k+'" aria-label="预选'+label+'" aria-pressed="'+picked+'"'))
+ }
  if(future)art.push(plotted('div','futurePlot',future.k,sizes[d.resume.id],shift,named({id:d.resume.id})))
  if(q){
   if(!q.reason&&q.moves)for(const [from,key] of q.moves){
@@ -7769,7 +7876,7 @@ function floorPlan(q=null,exp=null){
    art.push(plotted('div','landHere'+(q.reason?' badPlot':''),key,shape,shift,(placing&&!q.reason?blueprint(r,key,'tiny'):'')+'<b>'+(q.reason?'×':'✓')+'</b>'))
   }
  }
- return layoutTools(cols,d,expandTab,rows)+`<div id="plotScroll" class="${moving?'moveFlow ':''}${d.overview?'compactPlot':''}"><div id="deckGrid" style="--columns:${cols};--rows:${rows};--fitwidth:${cols*88}px;--minwidth:${cols*47}px;--rowmax:${Math.round(362/rows)}px">${art.join('')}${hitboxes.join('')}</div></div>`
+ return (expandTab?'':layoutTools(cols,d,expandTab,rows))+`<div id="plotScroll" class="${moving?'moveFlow ':''}${(expandTab?!d.magnify:d.overview)?'compactPlot':''}"><div id="deckGrid" style="--columns:${cols};--rows:${rows};--fitwidth:${cols*88}px;--minwidth:${cols*47}px;--rowmax:${Math.round(362/rows)}px">${art.join('')}${hitboxes.join('')}</div></div>`
 }
 // Saved rooms use a bottom-left anchor. A tap marks the top-left visible bay.
 function tapPlot(k,shape){return clampPlot(s,offsetKey(k,0,shape[1]-1),shape)}
@@ -7878,19 +7985,107 @@ function pickPosition(d,k,b,r,t){
  }
  showStudio(true)
 }
-function extensionPlan(){
- const d=desk,side=d.side,added=d.added,q=side?expandQuote(s,side,d.n):null
- const opts=[['left','向左加列',s.left>=wings],['floor','向下加层',s.decks>=floorLimit],['right','向右加列',s.right>=wings]]
- const dir=opts.map(([k,title,off])=>tabBtn('growDir',off?title.slice(0,2)+'已满':title,k,side===k,off)).join('')
- const width=s.left+s.right+4
- const isFloor=side==='floor',count=side?(isFloor?[1,2,3]:[1,2,3,4]).map(i=>tabBtn('growCount',i+(isFloor?' 层':' 列'),i,d.n===i,isFloor?s.decks+i>floorLimit:s[side]+i>wings)).join(''):''
- const pick=side?`<div class="splitRow">${count||'<small>新增完整一层 · 电梯自动延伸</small>'}</div>`:''
- const mayPlace=q&&d.resume?roomToGrow(s,q,d.resume):null
- const note=d.resume?(mayPlace?'<span class="good">'+plans[d.resume.id][0]+' 可放入亮框。扩建和建造共 '+(q.fee+mayPlace.fee)+' 金币。</span>':'<span class="warning">这样扩建仍放不下'+plans[d.resume.id][0]+'，请换方向、调整数量或先换位。</span>'):isFloor?'最多向下扩至八层，所有电梯自动延伸。':'两翼各可加七列，整艇最多十八列。新舱可直接建造。'
- const controls=q?`<div class="quoteCost"><b>${width} × ${s.decks} → ${q.width} × ${q.height}</b><span>新增 ${q.count} 格 · 共 ${q.width*q.height} 格</span></div>${d.resume&&!mayPlace?button('tabBuild','先去调换位置',1,'wide blue'):litButton('commitGrow','确认扩建 · '+q.fee+' 金币','',q.fee,'wide')}<small>${note}</small>`:'<b>已建成 8 层 144 格，可继续调换布局。</b>'+button('tabBuild','去调换位置',1,'wide blue')
- return `<div class="splitRow">${dir}</div>${floorPlan(null,q)}<div class="planBody">${pick}${controls}</div>`
+// The expansion planner uses the same quotes and footprints as normal construction.
+let yardGlow=null
+const yardFlash=keys=>{yardGlow={keys:new Set(keys),end:now()+12500}}
+function recentYard(){
+ const q=s.lastYard
+ if(!q||!Number.isInteger(q.n)||q.n<1||q.n>4||!Number.isSafeInteger(q.at)||!['floor','left','right'].includes(q.side))return []
+ const cols=s.left+s.right+4
+ if(q.side==='floor'?(q.n>3||q.n>s.decks-2):q.n>s[q.side])return []
+ return Object.keys(s.rooms).filter(k=>{
+  const [x,y]=gridPos(k)
+  return q.side==='floor'?y>=s.decks-q.n:q.side==='left'?x<s.left*-1+q.n:x>=cols-s.left-q.n
+ })
 }
-
+function yardLimit(side){
+ return side==='floor'?Math.min(3,floorLimit-s.decks):side==='left'||side==='right'?Math.min(4,wings-s[side]):0
+}
+function yardDefault(prefer=''){
+ const list=['floor','right','left'].filter(side=>yardLimit(side)).map(side=>expandQuote(s,side))
+ if(!list.length)return ''
+ if(prefer&&list.some(q=>q.side===prefer&&q.fee<=s.coin))return prefer
+ return list.sort((a,b)=>a.fee-b.fee||b.count-a.count)[0].side
+}
+const yardLabel=(q,done=false)=>(q.side==='floor'?'向下':q.side==='left'?'向左':'向右')+(done?'加了 ':'加 ')+q.n+(q.side==='floor'?' 层':' 列')
+function yardAddress(k,q){
+ const [x,y]=gridPos(k)
+ return '一二三四五六七八'[y]+'层 '+(x+1+s.left+(q.side==='left'?q.n:0))+' 号'
+}
+function yardCash(){
+ let coins=0
+ for(const [k,r] of Object.entries(s.rooms))if(r.id>=0&&r.id!==2&&r.stock>0&&!r.due)coins+=yieldFor(s,k)*r.stock
+ return coins
+}
+function yardBill(q){
+ const shortage=Math.max(0,q.fee-s.coin),coins=shortage?yardCash():0
+ const label=q.fee===0?'免费扩建 · 新增 '+q.count+' 格':'确认扩建 · '+q.fee+' 金币'
+ const action=button('commitGrow',label,yardToken(q),'wide yardPay',shortage>0)
+ let info=''
+ if(shortage){
+  const fix=q.n>1?button('growCount',q.discount?'只扩免费部分':'改选 1 '+(q.side==='floor'?'层':'列'),'1','flat'):''
+  info=`<div class="yardShort"><span>还差 ${shortage} 金币</span>${button('yardCollect',coins?'收取收益 +'+coins:'等候收益','','blue',!coins)}${fix}</div>`
+ }else if(q.discount&&q.n>1)info='<small>首'+(q.side==='floor'?'层':'列')+'免费，已减 '+q.discount+' 金币。</small>'
+ return {html:action+info,key:[s.coin,q.fee,coins,!!storageOK].join('|')}
+}
+function yardToken(q){return [q.side,q.n,q.fee,q.width,q.height].join(':')}
+function updateYardPayment(){
+ const d=desk
+ if(!d||d.receipt||!d.quote)return
+ const el=$('#yardBill')
+ if(!el)return
+ const bill=yardBill(d.quote)
+ if(d.lastBill===bill.key)return
+ d.lastBill=bill.key
+ el.innerHTML=bill.html
+}
+function yardPlanBody(html,preview,caption,extra=''){
+ const count=desk.quote?.width||s.left+s.right+4
+ const zoomControl=count>=8&&count*44>Math.min(350,W-58)?'<button class="yardZoom" data-a="yardZoom">'+(desk.magnify?'看全艇':'放大选舱')+'</button>':''
+ return `<div class="yardLayout ${extra}"><div class="yardForm">${html}</div><div class="yardPreview">${preview}<small>${caption}</small>${zoomControl}</div></div>`
+}
+function yardResult(d){
+ const q=d.receipt,slots=q.width*q.height,more=!!yardDefault(),project=d.resume&&d.projected
+ const place=project?'继续建造'+plans[d.resume.id][0]:'在新舱建造'
+ const saved=storageOK?'已自动保存':'本机未能保存，请到手册下载存档'
+ const info=`<div class="yardDone" role="status"><strong>✓ 扩建成功　${slots-q.count} → ${slots} 格</strong><span>${yardLabel(q,true)}，新增 ${q.count} 格　·　${q.fee?'花费 '+q.fee+' 金币':'免费'}</span><small class="${storageOK?'good':'warning'}">${saved}</small></div>`
+ const moreBtn=more?button('yardMore','继续扩建','','blue'):button('tabBuild','布局换位','1','blue')
+ const back=button('yardView','查看新舱','','flat')
+ const buttons=`${button('yardBegin',place,'','wide')}<div class="twins">${back}${moreBtn}</div>`
+ const notes=!more?'<small>已达到 8 层 18 列，全艇共 144 格。</small>':d.resume&&!project?'<small>这张图纸还需更多相连空舱，可继续扩建或重新选图。</small>':''
+ return yardPlanBody(info+buttons+notes,floorPlan(),'绿色的「＋」是刚扩好的空舱，点任意一格就能建造。','yardFinished')
+}
+function extensionPlan(){
+ const d=desk,side=d.side
+ if(d.receipt)return yardResult(d)
+ const cols=s.left+s.right+4,slots=cols*s.decks
+ if(!side){
+  d.quote=null
+  return yardPlanBody(`<div class="yardDone"><strong>已建成 8 层 144 格</strong><span>两翼和下层都已扩至上限</span><small>空舱 ${opened().length} 格，可建造、换位或清理储物间。</small></div><div class="twins">${button('tabBuild','选图建造','0')}${button('tabBuild','布局换位','1','blue')}</div>`,floorPlan(),'最大船体 · 8 层 18 列')
+ }
+ const q=d.quote=expandQuote(s,side,d.n),floor=side==='floor'
+ const opts=[['left','向左加列'],['floor','向下加层'],['right','向右加列']]
+ const dir=opts.map(([k,title])=>{
+  const off=!yardLimit(k),support=k==='floor'?cols:s.decks
+  return tabBtn('growDir',off?title.slice(0,2)+'已满':title+'<em>每'+(k==='floor'?'层':'列')+' +'+support+' 格</em>',k,side===k,off)
+ }).join('')
+ const count=(floor?[1,2,3]:[1,2,3,4]).map(i=>tabBtn('growCount',i+(floor?' 层':' 列'),i,d.n===i,i>yardLimit(side))).join('')
+ const intro=`<div class="yardOverview"><b>现有 ${s.decks} 层 ${cols} 列 · ${slots} 格</b>${q.discount?'<span>首层或首列免费</span>':'<small>上限 144 格</small>'}</div>`
+ const choices=`<div class="splitRow yardDir">${dir}</div><div class="splitRow yardQty">${count}</div>`
+ const result=`<div class="yardTotals"><b>扩至 ${q.height} 层 ${q.width} 列</b><strong>${slots} → ${q.width*q.height} 格</strong></div>`
+ const bill=yardBill(q);d.lastBill=bill.key
+ const pay=`<div id="yardBill" aria-live="polite">${bill.html}</div>`
+ let note=''
+ const projected=d.resume&&roomToGrow(s,q,d.resume)
+ if(d.resume){
+  const title=plans[d.resume.id][0]
+  note=projected?'<small class="good">'+title+'能放入亮框，建造另需 '+projected.fee+' 金币。</small>':'<small class="warning">只扩船体。这块区域还放不下'+title+'，可换方向、改数量或分次扩建。</small>'
+ }
+ if(!storageOK)note+='<small class="warning">本机无法自动保存，扩建后请下载存档。</small>'
+ const pin=d.pin&&q.keys.includes(d.pin)?d.pin:''
+ const caption=d.resume?'绿色为新增空舱，原有房间和收益保留。':(pin?'已预选 '+yardAddress(pin,q)+'，点黄色按钮完成扩建。':'绿色「新」为扩建预览。可先点一格，选定建房位置。')
+ return yardPlanBody(intro+choices+result+note+pay,floorPlan(null,q),caption)
+}
 function handlePlot(el){
  let drag=null,raf=0
  function point(x,y){
@@ -7983,6 +8178,7 @@ function roomSheet(k){
 function doStudio(a,b,t){
  const d=desk,k=anchor(s,b),r=s.rooms[k],v=+b
  switch(a){
+  case 'yard':openStudio(2);break
   case 'build':openStudio();break
   case 'tabBuild':openStudio(v,'',{overview:d?.overview});break
   case 'panGrid':{
@@ -8019,8 +8215,9 @@ function doStudio(a,b,t){
   }
   case 'prepareExpand':{
    const resume={id:d.id,refit:d.refit},best=fitOut(s,resume)
-   if(!best){openStudio(1,'',{overview:d.overview,hint:'单次扩建无法放下此设施。可先调换位置来腾出 '+dims(sizes[d.id])+' 空间。'});break}
-   openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
+   if(!best){openStudio(2,'',{resume,overview:d.overview});break}
+   
+openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
    break
   }
   case 'nextSite':{
@@ -8049,18 +8246,76 @@ function doStudio(a,b,t){
   case 'clearMove':d.src=d.to=d.hint=d.empty='';d.error=false;d.added=[];showStudio(true);break
   case 'undoPlan':moveHistory(true);break
   case 'redoPlan':moveHistory(false);break
-  case 'growDir':d.side=b;d.n=1;if(d.resume){const max=b==='floor'?Math.min(floorLimit-s.decks,3):Math.min(wings-s[b],4);for(let n=1;n<=max;n++)if(roomToGrow(s,expandQuote(s,b,n),d.resume)){d.n=n;break}}showStudio();break
-  case 'growCount':d.n=v;showStudio(true);break
-  case 'commitGrow':{
-   const projected=d.resume&&roomToGrow(s,expandQuote(s,d.side,d.n),d.resume);if(d.resume&&!projected)throw Error('请先选择可放下设施的扩建方式')
-   const q=expand(s,d.side,d.n,t)
-   if(touring)setTour(false)
-   follow=-1;fit();commit('',true)
-   if(d.resume)openStudio(0,'',{...d.resume,overview:d.overview,to:projected.k,added:q.keys})
-   else openStudio(1,'',{overview:d.overview,added:q.keys,hint:'新增 '+q.count+' 格空舱。点亮色空格，再点「在此建造」。'})
+  case 'growDir':{
+   if(d?.tab!==2||d.receipt||!yardLimit(b))break
+   d.side=b;d.n=1;d.pin=''
+   if(d.resume)for(let n=1;n<=yardLimit(b);n++)if(roomToGrow(s,expandQuote(s,b,n),d.resume)){d.n=n;break}
+   showStudio();break
+  }
+  case 'growCount':{
+   if(d?.tab!==2||d.receipt||!Number.isInteger(v)||v<1||v>yardLimit(d.side))break
+   d.n=v;d.pin='';showStudio();break
+  }
+  case 'yardZoom':{
+   if(d?.tab!==2)break
+   d.magnify=!d.magnify;showStudio(true);break
+  }
+  case 'yardPin':{
+   if(d?.tab!==2||d.receipt||!d.quote?.keys.includes(b))break
+   d.pin=b;showStudio(true)
+   const bill=$('#yardBill'),el=$('#inner')
+   if(bill?.getBoundingClientRect&&bill.getBoundingClientRect().top<el.getBoundingClientRect().top+60)el.scrollTop=0
    break
   }
-  case 'room':active='room';arg=k;roomSheet(k);break
+  case 'yardCollect':{
+   if(d?.tab!==2||d.receipt||!yardCash())break
+   const bank=take(s,'',t)
+   commit('已收取 '+bank.money+' 金币'+(bank.power?'、'+bank.power+' 电力':''),true)
+   break
+  }
+  case 'commitGrow':{
+   if(active!=='studio'||d?.tab!==2||d.receipt||!yardLimit(d.side))break
+   const forecast=expandQuote(s,d.side,d.n)
+   if((b&&b!==yardToken(forecast))||!d.quote||yardToken(forecast)!==yardToken(d.quote)){showStudio();break}
+   const projected=d.resume&&roomToGrow(s,forecast,d.resume)
+   if(forecast.fee>s.coin){updateYardPayment();break}
+   const q=expand(s,d.side,d.n,t)
+   d.receipt=q;d.projected=projected;d.quote=null;d.added=q.keys
+   d.pin=(q.keys.includes(d.pin)?d.pin:'')||projected?.slots.find(k=>q.keys.includes(k))||q.keys[0]
+   if(touring)setTour(false)
+   follow=-1;fit();commit('',true)
+   if(!blocked)showStudio()
+   break
+  }
+  case 'yardMore':{
+   if(d?.tab!==2||!d.receipt)break
+   const best=d.resume&&fitOut(s,d.resume)
+   openStudio(2,'',{overview:d.overview,resume:d.resume,side:best?.side||yardDefault(d.side),n:best?.n||1})
+   break
+  }
+  case 'yardBegin':{
+   if(d?.tab!==2||!d.receipt)break
+   if(b&&!d.added.includes(b))break
+   const k=b||d.pin
+   if(!s.rooms[k]||s.rooms[k].id!==-1||s.rooms[k].part)break
+   if(d.resume){
+    const {id,refit}=d.resume
+    const target=b?bestSite(id,b,refit):d.projected?.k
+    if(target&&!plotQuote(s,target,id,refit).reason){
+     openStudio(0,k,{...d.resume,to:target,overview:d.overview,added:d.added});break
+    }
+   }
+   openStudio(0,k,{overview:d.overview,added:d.added});break
+  }
+  case 'yardView':{
+   if(d?.tab!==2||!d.receipt)break
+   closeSheet()
+   const [top,bot]=padding()
+   centerRoom(d.pin,Math.max(.65,Math.min(2.25,W/280,(H-top-bot)/152)))
+   toast(roomName(d.pin)+' · 点发光的空舱建造')
+   break
+  }
+case 'room':active='room';arg=k;roomSheet(k);break
   case 'hue':{
    const [key,n]=b.split('|'),prior=$('#inner').scrollTop
    colorRoom(s,key,+n);save();roomSheet(key);$('#inner').scrollTop=prior;break
@@ -8302,7 +8557,7 @@ function market(){
 }
 
 function dock(){
- sheet('船坞 · 涂装与改装','<p>现有 '+s.decks+' 层 '+Object.keys(s.rooms).length+' 格 · 上限 8 层 144 格</p>'+button('tabBuild','打开建造工坊 · 扩建飞艇','2','wide')+
+ sheet('船坞 · 涂装与改装','<p>现有 '+s.decks+' 层 '+Object.keys(s.rooms).length+' 格 · 上限 8 层 144 格</p>'+(recentYard().length?'<small>上次扩建'+yardLabel(s.lastYard,true)+'，新增 '+recentYard().length+' 格</small>':'')+button('tabBuild','扩建飞艇 · 加列或加层','2','wide')+
 
  `<div class="bar">天色 ${['自动','晴空','夜色'].map((name,i)=>button('light',name,i,s.light===i?'':'flat')).join('')}</div><div class="bar">飞艇名称</div><input id="rename" maxlength="8" aria-label="飞艇名称"><div class="bar">涂装 ${colors.map((c,i)=>`<button aria-label="涂装 ${i+1}" class="swatch ${s.paint===i?'active':''}" style="background:${c[1]}" data-a="paint" data-b="${i}"></button>`).join('')}</div><div class="bar">徽章 ${['星辰','弯月','爱心'].map((a,i)=>button('emblem',a,i,s.emblem===i?'':'flat')).join('')}</div>`+
  trimControls()+button('rename','保存外观','','wide blue'),'dock')
@@ -8310,7 +8565,7 @@ function dock(){
 }
 function book(){
  sheet('航行手册',button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
- '<p class="intro">点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
+ '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
  `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。</p><p>相邻指上下左右。点房间可换位、升级，五级后可改装专属内饰。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 10 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
   button('demoMode','看麦麦的一天 · 无需视频播放器','','wide blue')+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
@@ -8478,7 +8733,12 @@ function tick(){
 }
 if(phoneHost)showPhone();else{
 if(isFilm)startChapters();else{populate(s);icons();settle();save();hud()}
-if(recovered)toast(loaded?'已从备用存档恢复':'旧存档无法读取，已新建旅馆')
+if(!isFilm&&!blocked&&airParams?.get('expand')==='1'){
+  openStudio(2)
+  try{const u=new URL(location.href);u.searchParams.delete('expand');window.history?.replaceState(null,'',u.href)}catch{}
+ }
+ if(!isFilm&&s.lastYard&&now()>=s.lastYard.at&&now()-s.lastYard.at<90000)yardFlash(recentYard())
+ if(recovered)toast(loaded?'已从备用存档恢复':'旧存档无法读取，已新建旅馆')
 setInterval(tick,500);setInterval(()=>{if(!document.hidden)save()},4500)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(checkOwner()){lastFrame=performance.now();tick()}})
 window.addEventListener('pageshow',()=>{if(checkOwner())tick()})
