@@ -62,7 +62,10 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .map{position:relative;aspect-ratio:400/216;border-radius:12px;overflow:hidden;background:#81cdd7;border:2px solid var(--ink);margin-bottom:10px}
 .map svg{position:absolute;width:100%;height:100%}
 .map button{position:absolute;translate:-50% -50%;border:1.5px solid var(--ink);border-radius:7px;background:#fff3cc;padding:2px 5px;font-size:14px}
-.map button.here{background:#ffb942}
+.map{background:#8ec4c2;box-shadow:inset 0 0 26px #284f5561;border-color:#776147}
+ .map button{box-shadow:0 2px 0 #6449325c;white-space:nowrap;min-height:28px}
+ .map button.here{background:#ffca64}.map button.bound{background:#c35036;color:#fff4cf}
+ @media(max-width:366px){.map button{font-size:12px;padding:2px 4px;min-height:24px}}
 .chip{display:inline-block;background:#216674;color:var(--milk);padding:2px 7px;border-radius:7px;font-size:14px}
 .good{color:#16745e}
 .swatch{width:45px;height:42px;border-radius:12px;border:2px solid var(--ink)}
@@ -82,7 +85,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  #hint{width:94%;font-size:15px;max-width:410px;padding:8px 10px 10px}#hint small{font-size:13px}
  #overlay{place-items:end center}#inner{padding:13px 12px 20px}.row{gap:7px}
 }
-@media(max-height:580px){
+@media(max-height:580px) and (min-width:600px){
  :root{--top:6px;--bottom:4px}
  header{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
  #captain,.money{font-size:14px;padding:3px 7px 5px}#captain canvas,header canvas{width:28px!important;height:28px!important}
@@ -95,13 +98,128 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 }
 .floors{position:sticky;top:-15px;z-index:1;display:flex;gap:5px;padding:9px 0 12px;background:var(--milk)}
 .floors .btn{flex:1;min-width:0;font-size:14px;padding:7px 0}
+#scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#skyView{position:absolute;inset:0;width:100%;height:100%}
+#bodyLayer{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform}
+#bodyLayer canvas{display:block}
+.lookout{position:absolute;left:18px;bottom:calc(var(--bottom) + 12px);display:flex;gap:9px}
+.lookout #guests,.lookout button{position:static;display:flex;gap:5px;align-items:center;padding:6px 10px 8px;font-size:15px;height:47px}
+.lookout button:last-child{color:#155052;background:#e0f1d7;box-shadow:inset 0 2px #fffff0,inset 0 -3px #a8caa6,var(--shadow)}
+.lookout #guests{position:relative;left:auto;bottom:auto}
+.lookout .ready:after,#journal.ready:after{position:absolute;content:"";right:-4px;top:-4px;width:11px;height:11px;background:#e4653f;border:2px solid #fff3c9;border-radius:50%;box-shadow:0 1px 3px #0005}
+#journal{position:relative}
+#viewMode{position:absolute;inset:0;pointer-events:none}
+.tour header,.tour #destination,.tour footer,.tour .lookout{display:none}
+#viewTop{position:absolute;top:var(--top);left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right));display:flex;justify-content:space-between}
+.glass{background:rgba(23,55,62,.93);color:#fff2cf;box-shadow:0 2px 8px #122c3559,inset 0 1px #ffffff20;border:1px solid #f7d191ad;border-radius:17px}
+#viewTop button{font-size:15px;padding:9px 14px;min-height:44px}
+#watchPanel{position:absolute;bottom:var(--bottom);left:50%;translate:-50%;width:min(400px,94vw);min-height:70px;display:flex;align-items:center;justify-content:space-around;pointer-events:auto;overflow:hidden}
+#watchPanel button{font-size:34px;flex:0 0 46px;height:64px}
+#watchPanel button:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:16px}
+#watchTitle,#watchDetail{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#watchDetail{font-size:13px;color:#c5dfd6;font-weight:500}
+#using{position:absolute;height:3px;left:0;bottom:0;background:#ffc872;transition:width .33s linear}
+#navigator{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:var(--bottom);padding:3px;border-radius:11px}
+#navigator canvas{width:115px;height:52px}
+.tour .zoom{bottom:calc(var(--bottom) + 8px)}
+.tour .zoom button{color:var(--milk);background:#1b3c43e8;border:1px solid #f7d191ad;box-shadow:0 2px 4px #0003}
+@media(max-width:998px) and (min-height:581px), (max-width:599px){
+ .lookout{left:12px;bottom:calc(var(--bottom) + 186px)}
+ .lookout #guests,.lookout button{height:43px;padding:4px 9px 7px;gap:4px}
+}
+@media(max-width:790px){
+ .tour .zoom{bottom:calc(var(--bottom) + 84px);flex-direction:row;right:max(12px,env(safe-area-inset-right))}
+ #navigator{bottom:calc(var(--bottom) + 84px)}
+}
+@media(max-height:580px) and (min-width:600px){
+ .lookout{bottom:72px;left:max(9px,env(safe-area-inset-left))}
+ .lookout #guests,.lookout button{height:39px;font-size:14px;gap:4px;padding:3px 8px 5px}
+ #viewTop button{min-height:38px;padding:4px 12px}
+ #watchPanel{width:min(370px,50vw);min-height:56px}
+ #watchPanel button{height:53px}
+ #watchPanel button:nth-child(2){font-size:14px;gap:2px}
+ .tour .zoom,#navigator{bottom:calc(var(--bottom) + 4px)}
+}
+@media(max-width:670px) and (max-height:580px){
+ #navigator{bottom:65px}
+ .tour .zoom{bottom:66px}
+ #watchPanel{width:min(380px,92vw)}
+}
+@media(max-width:366px){
+ .lookout{gap:5px}
+ .lookout #guests,.lookout button{font-size:14px;padding:4px 8px 6px}
+ #watchPanel button:nth-child(2){font-size:14px}
+ #watchPanel button{flex-basis:38px}
+ #watchDetail{font-size:12px}
+ .money{font-size:14px;padding-right:5px}
+}
+@media(max-width:599px) and (max-height:760px){
+ :root{--top:max(7px,env(safe-area-inset-top));--bottom:max(6px,env(safe-area-inset-bottom))}
+ footer{gap:8px}#hint{font-size:14px;line-height:1.25;padding:6px 9px 8px}
+ #hint .mark{width:23px;height:23px;font-size:16px;line-height:19px}#hint small{font-size:12px}
+ nav button,nav button.pick{height:60px;font-size:14px}nav canvas{width:31px!important;height:31px!important}
+ .lookout,.zoom{bottom:calc(var(--bottom) + 144px)}.lookout{gap:6px}
+ .lookout button,.lookout #guests{font-size:14px;height:39px;padding:4px 7px 6px}
+ body:not(.tour) .zoom{flex-direction:row;gap:5px}
+ .zoom button{width:37px;height:38px;font-size:21px}
+ #destination{top:calc(var(--top) + 61px);font-size:14px}#toast{top:calc(var(--top) + 96px)}
+ #captain,.money{font-size:14px;padding:4px 7px 6px}.money{padding:2px 8px 4px 4px}
+ #captain canvas,header canvas{width:29px!important;height:29px!important}
+ .shipname{max-width:71px}
+}
+@media(max-width:358px){
+ .lookout{left:7px;gap:4px}.lookout button,.lookout #guests{padding:3px 6px 5px;gap:2px}.lookout #guests b{font-size:14px}
+ .lookout canvas{width:22px!important;height:22px!important}
+ .zoom{right:7px}body:not(.tour) .zoom{gap:3px}
+ .money{font-size:13px;gap:0;padding-right:4px}.money canvas{width:20px!important;height:20px!important}
+ #inner{padding:11px 10px 18px}.row{font-size:14px}.row .btn{min-width:65px;padding-inline:7px;font-size:14px}
+ .row small{font-size:12px}.row i canvas{max-width:53px;object-fit:contain}
+ #sheet h2{font-size:17px}#watchDetail{letter-spacing:-.3px}
+}
+@media(max-height:580px) and (max-width:599px){
+ #hint small{display:none}#hint{font-size:13px;padding:4px 8px 6px}
+ .lookout,.zoom{bottom:calc(var(--bottom) + 120px)}
+ .tour .zoom,#navigator{bottom:calc(var(--bottom) + 69px)}
+ #watchPanel{min-height:55px}#watchPanel button{height:54px}
+}
+@media(max-height:580px) and (min-width:600px) and (max-width:740px){
+ #destination{font-size:12px;padding:3px 6px 5px}
+ #captain .shipname{max-width:78px}.money{flex-direction:row;gap:5px;font-size:12px}
+}
+.balance{white-space:pre-line;font-variant-numeric:tabular-nums;font-size:15px}
+ .quickLook,.awards,.stamps{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0}
+ .quickLook .btn,.awards .btn{padding:7px 0 9px;font-size:14px;min-width:0}
+ .awards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .awards .btn.collected{opacity:1;background:#c7e2cb}
+ .awards small{font-size:12px}
+ .stamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px}
+ .scene{background:#fffbed;box-shadow:0 2px 2px #90572932,0 0 0 1px #dbc194;border-radius:9px;text-align:left;overflow:hidden;padding:5px 5px 8px;min-width:0}
+ .scene canvas{display:block;width:100%;border-radius:5px;margin-bottom:5px}
+ .scene.locked canvas{filter:grayscale(.95) sepia(.26);opacity:.68}
+ .scene b,.scene small{display:block;padding-left:4px;font-size:15px}
+ .scene small{font-size:13px;line-height:1.45}
+ .traveller b{font-size:15px;display:block}.traveller small{font-size:13px;font-variant-numeric:tabular-nums}
+ .traveller .btn{min-width:61px}.intro{margin-top:14px;font-size:14px;color:#665441}
+ .trims .btn{padding-inline:6px}
+ @media(max-width:400px){.traveller small{font-size:12px;letter-spacing:-.35px}.quickLook .btn{font-size:13px}.balance{font-size:14px}}
+ @media(max-width:359px){.traveller b{font-size:13px}.traveller small{font-size:11px}.traveller .btn{min-width:49px}.quickLook,.awards{gap:4px}.scene b,.awards b{font-size:13px}.scene small{font-size:11px}}
+.filterCabins{display:flex;gap:6px;margin-top:12px}
+ .filterCabins .btn{padding:7px 2px 9px;font-size:14px;flex:1}
+ @media(max-width:358px){.filterCabins .btn{font-size:13px}}
 </style></head>
 <body>
+<div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="bodyLayer"></div></div>
 <canvas id="view" aria-label="可拖动和缩放的飞艇，点舱位进行管理"></canvas>
 <header><button class="panel" id="captain" data-a="dock"><span class="avatar" data-icon="pilot"></span><div><div class="shipname"></div><div class="lv"><span id="level"></span><progress id="xp"></progress></div></div></button>
 <div class="resources"><button class="money panel" data-a="ledger"><span><i data-icon="coin"></i><b id="money"></b></span><span><i data-icon="bolt"></i><b id="energy"></b></span></button><button class="panel" id="journal" data-a="book" aria-label="航行手册与存档"><i data-icon="book"></i></button></div></header>
 <button id="destination" data-a="map"><i data-icon="pin"></i><span></span></button>
-<button class="panel" id="guests" data-a="ledger"><i data-icon="pilot" data-size="30"></i><b>旅客</b></button><div class="zoom"><button aria-label="放大" data-a="in">＋</button><button aria-label="全景" data-a="fit">◎</button><button aria-label="缩小" data-a="out">−</button></div>
+<div class="lookout"><button class="panel" id="guests" data-a="ledger"><i data-icon="pilot" data-size="30"></i><b>旅客</b></button><button class="panel" data-a="tour"><i data-icon="camera" data-size="26"></i>观景</button></div>
+<div id="viewMode" hidden>
+ <div id="viewTop"><button class="glass" data-a="leave">‹　返回经营</button><button class="glass" data-a="photo"><i data-icon="camera" data-size="23"></i> 拍照</button></div>
+ <button id="navigator" class="glass" aria-label="切换观景舱位"><canvas width="248" height="112" id="inset"></canvas></button>
+ <div id="watchPanel" class="glass"><button data-a="cycle" data-b="-1" aria-label="上一位旅客">‹</button><button data-a="ledger" aria-label="选择跟随的旅客"><b id="watchTitle"></b><span id="watchDetail"></span></button><button data-a="cycle" data-b="1" aria-label="下一位旅客">›</button><i id="using"></i></div>
+</div>
+<div class="zoom"><button aria-label="放大" data-a="in">＋</button><button aria-label="全景" data-a="fit">◎</button><button aria-label="缩小" data-a="out">−</button></div>
 <footer><button class="panel" id="hint" data-a="quest"><span class="mark">!</span><div><b></b><small></small></div></button>
 <nav><button data-a="build"><i data-icon="build"></i>建造</button><button data-a="map"><i data-icon="map"></i>航线</button><button class="pick" data-a="collect"><i data-icon="bank"></i>收取</button><button data-a="market"><i data-icon="market"></i>市场</button><button data-a="dock"><i data-icon="dock"></i>船坞</button></nav></footer>
 <div id="overlay" hidden><section role="dialog" aria-modal="true" aria-labelledby="title" class="panel" id="sheet"><h2><span id="title"></span><button id="close" data-a="close" aria-label="关闭">×</button></h2><div id="inner"></div></section></div>
@@ -268,7 +386,7 @@ function claim(s){
 }
 function valid(s){
  const ok=n=>Number.isSafeInteger(n)&&n>=0
- return s&&s.v===1&&[s.saved,s.coin,s.power,s.xp,s.done,s.left,s.right,s.served,s.visits,s.port,s.paint,s.emblem].every(ok)&&s.left<=5&&s.right<=5&&s.port<6&&s.paint<4&&s.emblem<3&&typeof s.name==='string'&&s.name.length<=16&&s.stats&&Object.keys(fresh(0).stats).every(k=>ok(s.stats[k]))&&Array.isArray(s.known)&&s.known.every(i=>ok(i)&&plans[i])&&s.known.includes(0)&&Array.isArray(s.visited)&&s.visited.includes(s.port)&&s.visited.every(i=>ok(i)&&places[i])&&Array.isArray(s.orders)&&s.orders.length===2&&s.orders.every(i=>ok(i)&&plans[i])&&(!s.wait||Array.isArray(s.wait)&&s.wait.length===2&&s.wait.every(ok))&&(!s.flight||[s.flight.to,s.flight.start,s.flight.end,s.flight.reward,s.flight.sec].every(ok)&&s.flight.to<6)&&s.rooms&&[2,3,4,5,6].includes(s.decks??2)&&Object.keys(s.rooms).length===(s.decks??2)*(4+s.left+s.right)&&Object.entries(s.rooms).every(([k,r])=>{let [x,y]=k.split(',').map(Number);return k===x+','+y&&Number.isInteger(x)&&x>=-s.left&&x<=3+s.right&&(Number.isInteger(y)&&y>=0&&y<(s.decks??2))&&Number.isInteger(r.id)&&r.id>=-2&&r.id<plans.length&&[r.lv,r.stock,r.due,r.until].every(ok)&&r.lv>=1&&r.lv<=5&&r.stock<=cap(r)&&Number.isFinite(r.last)})
+ return s&&s.v===1&&[s.saved,s.coin,s.power,s.xp,s.done,s.left,s.right,s.served,s.visits,s.port,s.paint,s.emblem].every(ok)&&s.left<=5&&s.right<=5&&s.port<6&&s.paint<4&&s.emblem<3&&typeof s.name==='string'&&s.name.length<=16&&s.stats&&Object.keys(fresh(0).stats).every(k=>ok(s.stats[k]))&&Array.isArray(s.known)&&s.known.every(i=>ok(i)&&plans[i])&&s.known.includes(0)&&Array.isArray(s.visited)&&s.visited.includes(s.port)&&s.visited.every(i=>ok(i)&&places[i])&&Array.isArray(s.orders)&&s.orders.length===2&&s.orders.every(i=>ok(i)&&plans[i])&&(s.wait==null||Array.isArray(s.wait)&&s.wait.length===2&&s.wait.every(ok))&&(s.flight==null||[s.flight.to,s.flight.start,s.flight.end,s.flight.reward,s.flight.sec].every(ok)&&s.flight.to<6&&s.flight.end>s.flight.start)&&s.rooms&&[2,3,4,5,6].includes(s.decks??2)&&Object.keys(s.rooms).length===(s.decks??2)*(4+s.left+s.right)&&Object.entries(s.rooms).every(([k,r])=>{let [x,y]=k.split(',').map(Number);return k===x+','+y&&Number.isInteger(x)&&x>=-s.left&&x<=3+s.right&&(Number.isInteger(y)&&y>=0&&y<(s.decks??2))&&Number.isInteger(r.id)&&r.id>=-2&&r.id<plans.length&&[r.lv,r.stock,r.due,r.until].every(ok)&&r.lv>=1&&r.lv<=5&&r.stock<=cap(r)&&Number.isFinite(r.last)})
 }
 
 // 原创像素绘图。所有场景和图标只用本地 Canvas。
@@ -311,8 +429,29 @@ function landmark(port,x,y){
   rect(-1,-106,2,84,d)
   for(let [a,r] of [[-24,11],[-70,8],[-92,3]]){ring(0,a,r,'#df8480',d);rect(-r,a-1,2*r,3,m)}
   poly(d,20,0,24,-65,37,-70,45,0);poly(m,26,0,24,-65,30,-57,36,0)
- }else if(port===1||port===4){
-  let c=port===1?'#d0745b':d
+ }else if(port===1){
+  // Distant ice cap, red observation tower and a tiled rooftop.
+  poly('#6694a1',-105,0,-48,-56,-41,-66,-25,-66,-19,-55,38,0)
+  poly('#ffeaca',-61,-43,-48,-56,-41,-66,-25,-66,-19,-55,-7,-44,-25,-54,-23,-47,-35,-56,-46,-49,-46,-55)
+  const c='#c87359'
+  for(let a of [-1,1]){
+   line(19*a,0,6*a,-48,c,4);line(6*a,-48,0,-88,c,2.8)
+   for(let i=0;i<7;i++)line(a*(17-2*i),-6-i*8,-a*(13.3-2*i),-14-i*8,c,.82)
+   line(5.2*a,-54,4.3*a,-61,h,2.75)
+   line(3*a,-67,2*a,-75,h,2.1)
+  }
+  rect(-11,-44,22,6,c);rect(-10,-43,20,2,h);rect(-5,-80,10,4,c);rect(-1,-103,2,21,c)
+  for(let i=0;i<4;i++)rect(-1,-101+6*i,2,3,h)
+  rect(33,-40,23,40,c)
+  for(let i=0;i<3;i++){
+   let j=-43+13*i
+   poly(d,45,j-6,62+i*2,j+3,57,j+5,30,j+5,26-i*2,j+3)
+   rect(35,j+6,19,2,h)
+  }
+  line(45,-58,45,-45,d,1.8);disk(45,-58,1.74,d)
+  for(let j=0;j<6;j++)disk(-32-j*7,-18+sin(j*2)*5,8,j%2?'#e3a2a1':'#f2b8a4')
+ }else if(port===4){
+  let c=d
   for(let a of [-1,1]){
    line(30*a,0,10*a,-43,c,6);line(10*a,-43,0,-92,c,4)
    for(let j=0;j<7;j++)line(a*(23-3*j),-9-j*9,-a*(20-3*j),-18-j*9,c,1)
@@ -321,6 +460,8 @@ function landmark(port,x,y){
  }else if(port===2){
   for(let i=-1;i<2;i++) {rect(i*19-7,-50,14,50,d);rect(i*19-6,-50,5,48,m)}
   oval(0,-52,38,5,d);rect(-35,-56,70,3,h)
+  for(let i=0;i<7;i++)disk(-26+i*8,-58,2.55,'#558878')
+  for(let x of [-48,47]){line(x,0,x,-30,d,3);for(let i=-3;i<=3;i++)line(x,-21,x+i*4,-38+Math.abs(i),d,1.4);oval(x,-39,13,2.1,h)}
  }else if(port===3){
   for(let i of [-1,1]){let b=i*28;poly('#e6b773',b-49,0,b,-59+i*7,b+49,0);poly('#be8364',b+7,0,b,-59+i*7,b+49,0)}
  }else for(let i=0;i<4;i++){let b=i*19-34;poly(h,b,0,b-16,-33-i*7,b+6,-22,b+16,0);poly(m,b+14,0,b+6,-22,b+28,-32)}
@@ -408,9 +549,16 @@ function pipe(x,y,w){
  box(x,y,w,5,grad(y,y+5,'#764731','#fdb56e','#a96031','#55302b'),2,timber)
  for(let X of [x+3,x+w-6])box(X,y-1,2.5,7,brass,.7,timber)
 }
-function salon(id){
+function cabColor(id,style=0){return (id===11?['#bc6e79','#8f7091','#71965b']:['#478f90','#54789e','#b5684b'])[style]}
+function styleAt(k){return (Math.abs(parseInt(k)*2+Number(k.split(',')[1]))%3)}
+function wallClock(x,y){
+ ring(x,y,4.1,brass,timber);disk(x,y,3.2,vanilla)
+ for(let j=0;j<12;j++)disk(x+cos(j*pi/6)*2.71,y+sin(j*pi/6)*2.71,.23,timber)
+ stroke(deep,.53,x-1.55,y-.6,x,y,x+1.14,y-1.68)
+}
+function salon(id,style=0){
  const walls=['#dda775','#c88a62','#508883','#6e5960','#b5855b','#73a48c','#ba8e68','#cda895','#9c705e','#639493','#69a6ab','#95ac81','#dea2a1','#3c5277','#4d999e']
- const w=walls[id]||'#8c8678'
+ const w=style?['','#a9af94','#b98b7b'][style]:walls[id]||'#8c8678'
  box(0,0,84,60,'#483e3a')
  box(1.6,2,80.8,54,grad(2,43,'#714e41',w,w),1)
  for(let x=4;x<82;x+=4.6)box(x,4,.6,41,'#fff6ce26')
@@ -437,13 +585,15 @@ function salon(id){
   for(let x of [11,52])glass(x,10,20,20,true)
   sprig(12,50);sprig(73,48,.8)
  }else if(id===0||id===11){
-  for(let x of [11,43]){glass(x+4,8,18,17,true);bed(x,44,id===11?'#cf8179':'#47928f')}
+  for(let x of [11,43]){glass(x+4,8,18,17,true);bed(x,44,cabColor(id,style));oval(x+4.1,36,4.45,5.8,'#fff5d9');for(let y of [48.7,50.1])oval(x+22,y,2.38,.79,style===0?'#cf8652':'#f3c683')}
+  wallClock(41,16)
   box(38.4,39,5.6,7,brass,.8,timber);box(38.9,40,4.6,2,timber,.2);disk(41,41,.5,cream)
   line(41,38,41,33,timber,.9);poly('#ffe4a1',38,35,39,31,43,31,44,35);haze(41,35,7,'#ffcd6580')
   if(id===11){sprig(10,48,1.45);for(let x=20;x<75;x+=12)oval(x,6,6,2,'#648356')}
   sprig(76,50,.78)
  }else if([1,3,12].includes(id)){
   shelf(6,9,31,18,1);glass(47,8,25,17,true)
+  if(id===1||id===12)for(let i=0;i<9;i++){let x=45+i*3.25;box(x,7,3.3,3.45,i%2?cream:[copper,jade,'#bf727b'][style],.99)}
   box(5,28,35,17,'#95553b',1,timber);box(4,27,37,4,vanilla,1,timber)
   for(let i=0;i<5;i++)box(7+i*6,32,4,11,'#c27648',.4,timber,.3)
   for(let x of [12,29]){
@@ -452,11 +602,11 @@ function salon(id){
   if(id===3){
    box(50,18,23,26,'#704335',2,timber)
    ring(61.5,29,9,deep,brass);disk(61.5,29,4,'#492c30');disk(61.5,29,2,'#edc159')
-   line(71,21,65,30,brass,1.3);sprig(47,50,.8)
+   line(71,21,65,30,brass,1.3);sprig(47,50,.8);box(51,40,21,2.7,brass,.4);for(let j=0;j<8;j++)box(52+j*2.37,40.5,1.4,1.63,timber)
   }else{
-   for(let x of [44,68])couch(x,47,9,'#b45042')
+   for(let x of [44,68])couch(x,47,9,['#b45042','#517977','#8d5e7a'][style])
    box(58,35,3,13,timber);oval(59,47,5,1,timber)
-   oval(59,36,11,3,'#7d462f');oval(59,35,11,2.6,vanilla)
+   oval(59,36,11,3,'#7d462f');box(49,35,20,4,['#c05e41','#58978a','#c78c70'][style],1);for(let m=0;m<5;m++)box(50+m*4,35,1,4,'#ffe9ca9c');oval(59,35,11,2.6,vanilla)
    oval(59,34,3,1,'#bc6d49');line(59,34,59,28,jade,.8);disk(58,29,1.7,copper);disk(60,28,1.6,'#ffcf67')
    for(let x of [10,23]){oval(x,28,4,.9,timber);box(x-2,24,4,3.4,vanilla,.8);box(x+2,24.8,1.6,1.5,brass,.5,cream);oval(x,24,1.8,.55,timber)}
    if(id===12){for(let i=0;i<4;i++){box(8+i*7,24,6,4,'#fff6d5',1);disk(11+i*7,24,1.7,'#bf484e')}}
@@ -467,53 +617,71 @@ function salon(id){
  }else if(id===4){
   for(let x of [6,31,56])shelf(x,9,22,35)
   couch(27,48,31,'#bd6447');sprig(13,49)
+  line(65,29,65,48,timber,1.2);oval(65,48,4,1,timber);poly('#ffc372',59,31,62,25,68,25,71,31);haze(65,32,10,'#ffdda89e')
  }else if(id===5||id===6){
   for(let x of [9,34,59])glass(x,9,15,16)
   if(id===5){
    for(let x of [16,65])box(x,36,3,14,timber)
-   box(12,31,60,11,jade,1,timber);box(13,36,58,1,vanilla);box(41,28,2,14,vanilla)
+   poly(timber,16,32,67,32,73,43,10,43);poly(jade,16,32,67,32,72,41,11,41);line(14,36,69,36,vanilla,.55)
+   line(42,27,42,42,deep,1.9);line(42,28,42,40,cream,.6);wallClock(42,13)
   }else for(let x of [21,58]){
-   box(x-12,40,24,6,'#ac5641',1);box(x-16,31,32,2,deep);for(let j of [-14,10])box(x+j,26,5,12,'#405569',1,deep)
+   box(x-12,40,24,6,'#ac5641',1);box(x-13,29,26,8,'#755342',1);for(let j=0;j<5;j++){ring(x-10+j*5,32,2.65,'#57717d',deep);disk(x-10+j*5,32,.68,cream)}
   }
  }else if(id===7||id===10||id===14){
   box(6,8,72,37,grad(8,44,'#bbdfd6','#4bb8bd','#356d87'),5,brass,1.4)
   for(let i=0;i<4;i++)poly('#fff7d63b',10+i*14,10,17+i*14,10,13+i*14,38,8+i*14,38)
-  if(id===7)for(let i=0;i<6;i++){oval(13+i*11,41,7,4,'#775f54');oval(13+i*11,40,6,2,'#ab8e70')}
-  if(id===10){curve('#ab4f41',7,17,17,52,12,32,42,68,37);curve('#ffae64',5,17,16,52,11,32,41,68,36)}
+  if(id===7){
+   for(let i=0;i<8;i++){oval(12+i*8.4,37,6,4,'#755c50');oval(12+i*8.4,36,5,2,'#ad9382')}
+   box(11,40,62,10,'#856248',4,timber);for(let j=0;j<15;j++)box(12+j*4,42,3.2,7,'#c08858',.7)
+   oval(42,41,31,4.65,vanilla);oval(42,41,30,3.94,'#69bab3');line(13,47,71,47,brass,1)
+  }
+  if(id===10){
+   for(let x of [11,20])line(x,19,x,46,deep,1)
+   for(let y=19;y<42;y+=4)line(11,y,20,y,vanilla,.8)
+   box(10,41,64,8,'#428c9b',3);oval(42,42,32,3.7,'#88d4d5');line(12,43,72,43,'#bbf0de',.71)
+   curve('#ab4f41',7,17,17,52,12,32,42,68,37);curve('#ffae64',5,17,16,52,11,32,41,68,36)}
   sprig(11,50,1.4);sprig(73,50,.93)
  }else if(id===8){
-  for(let i=0;i<28;i++)oval(9+i*17%67,10+i*29%34,2.5,1.8,[copper,brass,jade,deep][i%4]);line(41,4,41,50,vanilla,.9)
+  for(let i=0;i<36;i++){let x=10+i%7*10.36+2.27*sin(i*9.34),y=10+Math.floor(i/7)*7.2+1.96*cos(i*16.26);oval(x+.3,y+.59,2.5,1.77,'#704433a8');oval(x,y,2.55,1.68,[copper,brass,jade,deep][(i+Math.floor(i/7))%4]);disk(x-.5,y-.4,.51,'#ffffd888')}
+  line(41,4,41,50,vanilla,.9);box(23,46,39,4,'#915941',1,timber);box(24,45,37,3.3,'#e89f56',1)
  }else if(id===9){
-  for(let i=0;i<3;i++){let x=21+i*21;line(x,18,x,47,brass,2);oval(x,33,7,4,vanilla);disk(x+6,29,4,cream);line(x-5,34,x-7,40,cream,2);line(x+4,34,x+2,40,cream,2)}
+  for(let i=0;i<3;i++){let x=21+i*21;line(x,18,x,47,brass,2);if(i===1)continue;oval(x,33,7,4,vanilla);disk(x+6,29,4,cream);line(x-5,34,x-7,40,cream,2);line(x+4,34,x+2,40,cream,2);disk(x+7,28,.7,deep);box(x-3,29.8,6,2.3,copper,1)}
   for(let i=0;i<8;i++)poly(i%2?vanilla:copper,42,6,10+8*i,21,18+8*i,21)
   box(10,20,64,3,brass,1);box(10,45,64,4,copper,1)
  }else{
   for(let i=0;i<23;i++)disk(i*13%70+6,i*17%26+7,.7,cream)
   line(39,31,28,50,brass,3);line(39,31,48,50,brass,3);line(21,33,60,14,deep,11);line(21,33,60,14,brass,8);line(55,10,62,21,jade,5);framed(9,10)
  }
+ cabinet(id,style)
  if(id!==13){bulbs(10,9);bulbs(73,9)}
  if(moonlight&&id!==13){haze(13,17,22,'#ffbc4955');haze(72,17,22,'#ffbc4955')}
 }
 const tiles=new Map()
-function furniture(id,t){
+function furniture(id,t,k){
+ const style=k&&[0,1,11,12].includes(id)?styleAt(k):0
  const prev=g
  moonlight=twilight(s,t)>.55
- const key=id+(moonlight?100:0)
+ const key=id+(moonlight?100:0)+style*200
  if(!tiles.has(key)){
   const c=document.createElement('canvas');c.width=336;c.height=240
-  g=c.getContext('2d');g.scale(4,4);salon(id);g=prev;tiles.set(key,c)
+  g=c.getContext('2d',{willReadFrequently:true});g.scale(4,4);salon(id,style);g=prev;tiles.set(key,c)
  }
  g.drawImage(tiles.get(key),0,0,84.05,60.05)
 }
 function roomArt(id,t){furniture(id,t);movingParts(id,t)}
-function movingParts(id,t){
+function movingParts(id,t,active=true){
+ if(id===3){let a=t*2.5;for(let j of [0,pi]){let n=a+j;line(61.5+cos(n)*5.2,29+sin(n)*5.2,61.5+cos(n+.29)*5.2,29+sin(n+.29)*5.2,'#fcf8cb80',.64)}}
+ if(id===9&&!active){let y=34+sin(t*3)*2;oval(42,y,7,4,vanilla);disk(48,y-4,4,cream);disk(49,y-5,.66,deep);for(let a of [-1,1])line(42+a*4,y,42+a*4+2,y+6,cream,2);box(39,y-3,6,2,copper,1)}
+
  if(id===2)for(let x of [23,60]){
   for(let i=0;i<7;i++){let a=t*1.4+i*pi*2/7;line(x+cos(a)*2,33+sin(a)*2,x+cos(a+.6)*9,33+sin(a+.6)*9,deep,2.5)}
   ring(x,33,4,brass,deep)
  }
- if(id===5)disk(42+23*sin(t*3),30-8*Math.abs(cos(t*3)),1.5,light)
+ if(id===5&&active)disk(42+23*sin(t*4),34-9*Math.abs(cos(t*4)),1.45,light)
+ if(id===5&&!active)disk(30,36,1.5,light)
  if(id===7)for(let i=0;i<3;i++)curve('#fff7debb',1.4,18+22*i,29,10+22*i,23,26+22*i,22,18+22*i+sin(t*2+i)*4,14)
- if(id===14)for(let i=0;i<6;i++){let x=18+i*9+sin(.72*t+i)*5,y=15+i*9%22+cos(2*t+i)*2;oval(x,y,3.4,1.9,'#ffab61');poly(cream,x-2,y,x-5,y-2,x-5,y+2);disk(x+2,y-.3,.55,ink)}
+ if(id===14)minnows(t)
+ if(id===10||id===7)for(let i=0;i<3;i++)waveLine(15+i*19+sin(t*1.4+i)*2,41+i%2,9+cos(t*3+i))
 }
 // Small-scale walking frames share an atlas. At portrait zoom, draw the curves directly.
 let crewSheet
@@ -528,29 +696,206 @@ function human(x,y,i,time=0,z=1,dir=1,sleeping=false){
  }
  g.save();g.translate(x,y);g.scale(dir*z,z);g.drawImage(crewSheet.el,step*60,i*84,60,84,-10,-26,20,28);g.restore()
 }
-function portrait(x,y,i,time=0,scale=1,dir=1,sleeping=false){
- const top=['#ba5646','#388988','#eead46','#826f99','#87a568','#e38977','#59779c','#b96b37'][i%8]
- const skin=['#ffcf9b','#e2a37a','#ffdcad','#b97957'][i%4],hair=['#5f372a','#433944','#ae6537','#43302d','#72412e'][i%5]
+const shirts=['#ba5646','#388988','#e4a138','#87759d','#86a362','#d97871','#466b92','#b96b37','#3b9287','#97506c','#b27545','#498898']
+const complexions=['#ffcf9b','#e7aa7c','#ffdcad','#c18466','#f6b98b','#ffdab9','#bb7753','#ffd19a']
+const inkHair=['#60382b','#40333d','#ae6537','#43302d','#72412e','#373240','#8f5837','#453e51','#593838']
+const outfit=i=>shirts[i%12],skinOf=i=>complexions[(i+Math.floor(i/8))%8],hairOf=i=>inkHair[(i+Math.floor(i/4))%9]
+function limb(x,y,X,Y,i,b=2.25){
+ line(x,y,X,Y,outfit(i),b);disk(X,Y,b*.51,skinOf(i))
+}
+function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
+ const top=outfit(i),skin=skinOf(i),hair=hairOf(i),kind=Math.floor(i/3)%5
  let step=time?sin(time*10):0
- g.save();g.translate(x,y);g.scale(dir*scale,scale);g.lineCap='round'
- for(let a of [-1,1]){line(a*1.5,-5,a*(1.8+step*2),-1.5,deep,2);oval(a*(1.8+step*2)+.5,-1.15,2,1.15,'#4f3931')}
- g.translate(0,-Math.abs(step)*.9)
+ g.save();g.translate(x,y);g.scale(dir*z,z);g.lineCap='round'
+ if(pose?.sit){
+  for(let a of [-1,1]){
+   let r=3+a*1.7
+   stroke(deep,2.1,a*1.4,-5,r,-4,r+.4,-1.2)
+   oval(r+.7,-.8,1.8,1,'#493537')
+  }
+ }else if(!pose?.high){
+  for(let a of [-1,1]){
+   const u=a*(1.74+step*2.15),v=-1.2-Math.max(0,-a*step)*1.4
+   stroke(deep,2.05,a*1.5,-5,u*.77+.45,-3,u,v);oval(u+.44,v,1.99,1.16,'#4f3931')
+  }
+ }
+ g.translate(0,-Math.abs(step)*.82)
+ if(!pose?.held)limb(3.5,-8,3.9-step*2,-5.9,i)
  box(-4.4,-11,8.8,7.6,top,2,'#4a3438',.55)
  if(i%3===1)poly(top,-4,-7,-5,-3,5,-3,4,-7)
+ if(kind===1||kind===3){
+  box(-3.8,-6.2,7.6,1,kind===1?vanilla:'#fff8d383')
+  if(kind===1)box(-3.9,-4.7,7.8,.72,vanilla)
+ }
  stroke(vanilla,.9,-2,-10,1,-8,3,-10);disk(1,-6,.5,cream)
- line(-3.8,-9,-4+step*2.3,-5.7,top,2.4);disk(-4+step*2.3,-5.6,1.2,skin)
+ if(!pose?.held)limb(-3.8,-9,-4+step*2.3,-5.7,i,2.4)
+ if(step&&i%3!==0){box(-6,-10,3,6,'#895332',1,timber,.48);box(-6.2,-8,3.4,1.4,'#d8985a',.5)}
+ if(pose?.tilt){g.translate(0,-10);g.rotate(pose.tilt);g.translate(0,10)}
  oval(-.3,-14.6,6.1,5.7,hair)
  if(i%4===1){disk(-5,-13,3,hair);disk(-6,-11,2.4,hair)}
+ if(i%4===2)oval(-4.75,-13.6,2,4.65,hair)
+ if(i%3===1&&kind===2){disk(-4.6,-19.6,2.7,hair);disk(-3.7,-18.4,.9,cream)}
  oval(1,-14,5.1,4.7,skin)
  oval(-4.4,-13.3,1.2,1.5,skin)
  oval(-1.4,-17.3,4.5,2.4,hair);oval(-3.7,-15.4,1.6,2.9,hair);oval(3,-17.8,2.6,1.4,hair)
- if(sleeping){for(let a of [.2,4.1])curve(deep,.58,a-.77,-14,a-.48,-13.1,a+.42,-13.1,a+.77,-14)}else for(let a of [.2,4.1]){oval(a,-14,.65,1,deep);disk(a-.15,-14.5,.22,light)}
+ if(kind===1||kind===2){oval(-.9,-16.8,2,1.5,hair);oval(1.42,-17.2,1.95,1.42,hair)}
+ if(kind===3){oval(-3,-17,3,2,hair);oval(-.8,-17.42,1.9,1.76,hair);oval(1.62,-17.51,2,1.53,hair)}
+ if(sleeping||pose?.shut){for(let a of [.2,4.1])curve(deep,.58,a-.77,-14,a-.48,-13.1,a+.42,-13.1,a+.77,-14)}else for(let a of [.2,4.1]){oval(a,-14,.7,1.06,'#393038');disk(a-.15,-14.5,.26,light)}
  oval(-1.5,-12.3,1.1,.61,'#e58972');curve(timber,.45,1.1,-11.9,1.6,-11.1,2.4,-11.2,2.8,-11.9)
  if(sleeping){g.restore();return}
- if(i%3===0){oval(0,-19,5.4,2.7,cream);box(-5.4,-19,10.7,1.8,top,.6);oval(.6,-17.3,7,1.1,'#deab63')}
- if(i%3===2){oval(0,-19,5.9,2.7,top);oval(3,-17.7,4.4,1,top);disk(-2,-21,1.4,cream)}
+ if(!pose?.bare){
+  if(i%3===0){
+   oval(0,-19,5.4,2.7,cream);box(-5.4,-19,10.7,1.8,top,.6);oval(.6,-17.3,7,1.1,'#deab63')
+   if(kind===2)disk(-3,-18.9,1.4,copper)
+  }
+  if(i%3===2){
+   oval(0,-19,5.9,2.7,top);oval(3,-17.7,4.4,1,top);disk(-2,-21,1.4,cream)
+   if(kind%2)stroke(cream,.56,-4,-18.9,0,-18.1,4,-18.8)
+  }
+  if(i%3===1&&i%4!==0){disk(-3.2,-16.2,1.15,i%2?'#ff9870':cream);disk(-4.5,-16.9,1.24,i%2?'#ff9870':cream);disk(-3.9,-16.4,.59,gold)}
+ }
  if(i%5===1){for(let X of [.2,4.1]){g.beginPath();g.arc(X,-14,1.9,0,pi*2);g.lineWidth=.55;g.strokeStyle=deep;g.stroke()}}
  g.restore()
+}
+
+// Furnishings are painted once per room palette and time of day.
+function blossom(x,y,r,c){
+ for(let i=0;i<5;i++)disk(x+cos(i*1.257)*r*.7,y+sin(i*1.257)*r*.7,r*.55,c)
+ disk(x,y,r*.43,'#edb953')
+}
+function ivy(x,y,l,r=1){
+ curve('#466755',.71,x,y,x-1,y+6,x+1,y+l*.66,x,y+l)
+ for(let i=0;i<l/2;i++){
+  const a=i%2?1:-1
+  g.save();g.translate(x+a*1.25*r,y+1.9*i);g.rotate(-a*.65)
+  oval(0,0,.99*r,2*r,i%3?'#638358':'#90ac67');g.restore()
+ }
+}
+function lantern(x,y,c){
+ line(x,y-6,x,y-3,timber,.67);box(x-1.7,y-3.55,3.4,7.1,timber,.7)
+ oval(x,y,3.1,3.1,c);box(x-2.9,y-1.3,5.8,.52,'#ffedc4a8');box(x-2.9,y+.48,5.8,.56,'#903d2c85')
+ line(x,y+3.3,x,y+5.7,brass,1)
+ haze(x,y,6,'#ffce7138')
+}
+function kelp(x,y,h,c){
+ for(let i=-1;i<2;i++){
+  let tip=x+i*3.15
+  curve(c,1.6,x,y,x-3+i*2,y-h*.39,x+4+i*3,y-h*.63,tip,y-h*(i===0?1:.8))
+  disk(tip,y-h*(i===0?1:.8),.78,'#86be86')
+ }
+}
+function waveLine(x,y,sz){
+ curve('#fff8cf99',.4,x,y,x+sz*.4,y-1.33,x+sz*.69,y+1.2,x+sz,y)
+}
+function cabinet(id,style){
+ if(id===11){
+  for(let i=0;i<8;i++){
+   const x=11+i*9
+   ivy(x,5.8,3.5+3*(i%3),.79)
+   blossom(x,6.8,1.47,i%2?'#ffcfbb':'#f3a085')
+  }
+  for(let x of [9,75]){ivy(x,6,15);blossom(x,18,1.6,'#ffdaaa');blossom(x+1.5,14.5,1.33,'#f4a1a5')}
+  for(let x of [7,75])blossom(x,41,1.3,'#ffd5b5')
+ }else if(id===12){
+  // A patisserie case with sponge cakes, berries and a fluted glass top.
+  box(6,17.1,34,10.45,'#b5d8c2',1.45,timber,.8)
+  box(7,18,32,8.2,'#88b5b2')
+  for(let j=0;j<4;j++){
+   const x=9+j*7.5,y=21+j%2
+   box(x,y,5.97,4,'#ab6552',.72);box(x,y+1.88,6,1.2,cream);box(x-.14,y-.52,6.2,1.6,j%2?'#f5a88e':vanilla,.7)
+   disk(x+3,y-1,1.08,j%2?'#984953':'#d1423f');oval(x+4.3,y-1.3,1.02,.47,'#699857')
+  }
+  for(let x of [10,24,34])poly('#fff9dc56',x,18,x+3,18,x-1,26,x-4,26)
+  box(7,26,32,1.1,brass);line(23,17.5,23,26,timber,.51)
+  for(let j=0;j<4;j++)blossom(48+j*6,8,1.5,j%2?'#f4b6a6':vanilla)
+ }else if(id===3){
+  // A brass horn on the counter and two small spotlights.
+  box(9,22,14,5,'#7c4932',1,deep,.6);box(9,22,14,1,brass)
+  ring(13,24.7,1.35,brass)
+  curve(brass,1.77,20,22,23,17,17,17,19,13)
+  poly('#ba7538',19,17,16,16,10,15,10,9,15,10,20,12)
+  oval(10.62,11.73,3.27,4.1,'#f5c669');oval(10.69,11.7,2.1,3.18,'#935632')
+  for(let j=0;j<9;j++)disk(41+3.62*j,7+2.6*sin(j*pi/8),.91,j%2?'#ffc578':'#f9ead0')
+ }else if(id===2){
+  for(let x of [17,42,67]){
+   ring(x,14,4.65,brass,timber);disk(x,14,3.43,vanilla);line(x,14,x+1.5,12,deep,.86);disk(x,14,.81,timber)
+  }
+  for(let j=0;j<3;j++)disk(42,28+j*4,1.5,[jade,'#ffd162','#d75a42'][j])
+ }else if(id===7){
+  const col=moonlight?'#345d72':'#90bdac'
+  poly(col,7,28,18,17,31,23,41,16,55,26,70,15,77,23,77,33,7,33)
+  poly('#537e79',7,25,23,31,46,25,61,29,77,20,77,34,7,34)
+  for(let j=0;j<8;j++){
+   const x=11+j*9
+   poly('#3c6b61',x-4,34,x,23+j%3*2,x+4,34)
+  }
+  for(let side of [0,1]){
+   const x=side?70:14
+   ivy(x,5,8,1.08)
+   lantern(x,15,'#eb8161')
+   for(let i=0;i<6;i++)blossom(x+(i-2)*2.2,10+sin(i*4)*3,1.84,i%2?'#ffdbca':'#eda3a4')
+  }
+ }else if(id===10){
+  for(let j=0;j<7;j++){
+   const x=25+7*j
+   line(x,8,x,11+j%2,timber,.56)
+   poly([cream,copper,jade,'#fccc6d'][j%4],x-3.3,10,x+3.3,10,x,14+j%2)
+  }
+  ring(64,22,6,copper,timber);disk(64,22,3.44,'#66b7bd')
+  for(let i=0;i<4;i++){
+   const a=i*pi/2
+   line(64+cos(a)*4,22+sin(a)*4,64+cos(a)*5.36,22+sin(a)*5.36,vanilla,1.85)
+  }
+  for(let i=0;i<5;i++)waveLine(14+i*11,43,8)
+ }else if(id===14){
+  for(let j=0;j<6;j++){
+   let x=10+11*j
+   poly('#d1fbea2e',x,9,x+6,9,x-2,36,x-6,36)
+   waveLine(x,12,10)
+  }
+  for(let j=0;j<24;j++)oval(10+j*2.7,42+sin(j)*.86,1.9,1.23,['#80a191','#d5b48a','#ae8573','#6a8282'][j%4])
+  for(let x of [12,23,57,70])kelp(x,42,x%2?9:14,'#368f78')
+  for(let side of [-1,1]){
+   let x=42+25*side
+   for(let a of [-1,1]){stroke('#f28b68',1.7,x,42,x,36,x+4*a,34,x+4*a,31);line(x,37,x,32,'#ffb799',1.24)}
+  }
+  box(9,45,66,2,brass,1,timber,.6)
+  for(let i=0;i<6;i++)disk(11+i*12.23,46,.53,deep)
+ }else if(id===6){
+  for(let j=0;j<4;j++)box(6+j*18.6,26,15,1.15,j%2?'#e18e64':jade)
+  ring(42,12,4.4,timber,brass);line(39,12,45,12,vanilla,1.22)
+  for(let x of [40,44])box(x-.54,10.4,1.08,3.2,vanilla)
+ }else if(id===9){
+  for(let j=0;j<10;j++)disk(12+j*6.6,21.4,.8,'#ffdd85')
+  for(let j=0;j<5;j++)disk(21+j*10.5,47,1,cream)
+  g.save();g.translate(42,8);g.scale(.45,.45);stamp(0,0,0,'#ffd77f');g.restore()
+ }else if(id===13){
+  for(let j=0;j<6;j++){
+   let x=20+j*8,y=9+2.7*sin(j*1.26)
+   if(j)line(x-8,9+2.7*sin((j-1)*1.26),x,y,'#ffedcd77',.51)
+   disk(x,y,.79,'#fff6c8')
+  }
+  for(let i=0;i<4;i++){
+   const dx=i*9
+   line(23+dx,28-dx*.49,27+dx,36-dx*.49,'#e8b675',1.27)
+  }
+  ring(38.8,32,3.94,brass,timber);disk(38.8,32,1.44,jade)
+ }
+}
+function minnows(t){
+ for(let i=0;i<5;i++){
+  const dir=i%2?1:-1,spd=.38+t*.46
+  const x=18+11.5*i+sin(spd+i)*5.6,y=16+(i*11)%15+cos(1.8*t+i)*1.75
+  g.save();g.translate(x,y);g.scale(dir,1)
+  const f=['#f29256','#f6ce68','#7ad6dc'][i%3]
+  poly(f,-2.6,0,-5.3,-1.78-sin(t*5+i)*.61,-5.3,1.6+cos(t*5+i)*.5)
+  oval(0,0,3.44,1.9,f);line(-1,-1.3,-1,1.3,vanilla,.81)
+  disk(1.66,-.24,.5,deep);g.restore()
+ }
+ for(let j=0;j<4;j++){
+  const a=(t*.34+j*.25)%1;let x=51+sin(a*9+j)*1.78
+  oval(x,37-a*23,.75,.81,'#c7f4e8b8')
+ }
 }
 
 // Harbour panorama. All coordinates are logical drawing units.
@@ -769,6 +1114,13 @@ function icon(name,t=0){
   block(-13,-16,25,7,cream);rect(-14,-10,29,3,ink);rect(-10,-13,20,2,teal);ring(0,-12,4,gold)
  }
  if(name==='book'){block(-13,-15,26,31,teal);rect(-10,-13,2,26,gold);rect(-6,8,16,3,cream);stamp(2,-3,0,cream)}
+ if(name==='camera'){
+  box(-10,-14,15,9,'#744737',2,ink,1.7)
+  box(-17,-10,34,23,'#b96943',4,ink,1.7);box(-16,-9,32,7,'#f2ca8d',2)
+  box(-13,-7,6,4,cream,1,timber,.9)
+  ring(2,1,11,brass,deep);ring(2,1,8.5,'#3f8090',vanilla);disk(2,1,5.6,'#255066');disk(.5,-1.5,2.3,light)
+  disk(12,-6.5,1.5,copper)
+ }
  if(name==='pin'){poly(ink,-12,0,0,17,12,0);ring(0,-5,13,red);poly(red,-10,0,0,14,10,0);disk(0,-5,6,cream)}
  g.restore()
 }
@@ -784,6 +1136,59 @@ function screw(x,y,t,r=1){
 function trim(x,y,r){
  ring(x,y,r,'#d9a661','#77492f');ring(x,y,r-1.4,grad(y-r,y+r,'#193442','#79b3ba'),deep)
  curve('#e0f8e9',.8,x-r*.54,y,x-r*.48,y-r*.42,x-r*.37,y-r*.47,x,y-r*.61)
+}
+function festival(l,r,h,s){
+ const m=(l+r)/2
+ if(s.trims&1)for(let side of [-1,1]){
+  const start=side<0?l-18:r+18,end=m+side*Math.min(190,(r-l)*.36)
+  const length=Math.abs(start-end),n=Math.max(5,Math.round(length/17))
+  const X=a=>start+(end-start)*a,Y=a=>-57+14*Math.sin(pi*a)+a*6
+  line(start,-8,start,-61,deep,1.3);ring(start,-62,2.7,brass,timber)
+  line(end,Y(1),end,-8,deep,1.2)
+  for(let j=0;j<n;j++){
+   const a=j/n,b=(j+1)/n
+   line(X(a),Y(a),X(b),Y(b),timber,1.05)
+   const col=['#c35842','#eaa749','#307d83','#f5df9e','#bf5d44','#5a9992'][j%6]
+   poly('#66393484',X(a),Y(a)+1,X(b),Y(b)+1,X(a*.48+b*.52)+1,Y(b)+12)
+   poly(col,X(a)+side,Y(a),X(b)-side,Y(b),X(a*.48+b*.52)+2,Y(b)+11.2)
+   line(X(a)+side*2,Y(a)+1,X(b)-side*2,Y(b)+1,'#fff5cdb0',.75)
+  }
+ }
+ if(s.trims&2){
+  const span=r-l-100,n=Math.max(2,Math.round(span/111))
+  let width=span/n
+  for(let j=0;j<n;j++){
+   const a=l+50+width*j
+   const Y=f=>h+17+14*sin(f*pi)
+   for(let i=0;i<10;i++){
+    const x=a+width*i/10,y=Y(i/10)
+    line(x,y,x+width/10,Y((i+1)/10),deep,1.06)
+    line(x,y,x,y+2,brass,1.5)
+    haze(x,y+4,8,i%2?'#ffc9679e':'#ffd687bd')
+    oval(x,y+4,2.25,2.8,i%2?'#ffd372':'#fff2b3');disk(x-.5,y+3.3,1.13,light)
+   }
+  }
+  for(let x=l+9;x<r-6;x+=12){
+   disk(x,-17,1.6,cream);haze(x,-17,4.5,'#ffdb84a8')
+  }
+ }
+}
+function goldenWings(m){
+ for(let side of [1,-1]){
+  g.save();g.translate(m,-106);g.scale(side,1)
+  for(let i=0;i<5;i++){
+   const y=7-i*5,top=y-13-i*2.5,w=49+i*8
+   g.beginPath();g.moveTo(8,y+12);g.quadraticCurveTo(w-11,y+17,w,top);g.quadraticCurveTo(w-12,top+11,13,y-8);g.closePath()
+   g.fillStyle=grad(top,y+12,'#fff9d1','#efb543','#a65e30');g.fill();g.strokeStyle='#673f2d';g.lineWidth=1.2;g.stroke()
+   curve(cream,1,19,y+2,w-25,y+4,w-14,y,w-6,top+7)
+  }
+  for(let i=0;i<3;i++){
+   const x=52+i*10,y=11-i*5
+   g.save();g.translate(x,y);g.scale(.32,.32);stamp(0,0,0,'#fff2ab');g.restore()
+  }
+  g.restore()
+ }
+ ring(m,-106,27,'#fbcc70','#6e4127');ring(m,-106,25,timber,vanilla)
 }
 function paintHull(l,r,s){
  let m=(l+r)/2,h=s.decks*60,w=(r-l)/2+78,C=colors[s.paint]
@@ -831,6 +1236,7 @@ function paintHull(l,r,s){
   poly('#895535',x,Y,x+i*(37-6*j),Y-5,x+i*(30-6*j),Y+1,x,Y+5)
   poly(cream,x,Y,x+i*(35-6*j),Y-4,x+i*(29-6*j),Y,x,Y+3)
  }
+ if(s.trims&4)goldenWings(m)
  ring(m,-106,23,brass,timber);ring(m,-106,20,'#215464',vanilla)
  for(let i=0;i<24;i++)disk(m+17*cos(i*pi/12),-106+17*sin(i*pi/12),.62,'#f1c884')
  g.save();g.translate(m,-106);g.scale(1.55,1.55);stamp(0,0,s.emblem,'#ffdc8e');g.restore()
@@ -872,6 +1278,7 @@ function paintHull(l,r,s){
   oval(x,h+30,31,9,deep);oval(x,h+29,29,7.7,paint)
   line(x-19,h+26,x+17,h+26,vanilla,1.2);for(let j=0;j<4;j++)box(x+3+j*3,h+30,1.3,4,deep)
  }
+ festival(l,r,h,s)
  // Lit promenade above long cabins
  if(r-l>=588)for(let side of [-1,1]){
   let X=m+side*(r-l)*.23
@@ -902,22 +1309,28 @@ function paintHull(l,r,s){
 }
 let bodyCache=null
 function hull(l,r,t,s){
- const z=Math.min(3,Math.max(1.5,Math.ceil(scale*d))),key=[l,r,s.decks,s.emblem,s.paint,z,twilight(s,t)>.55,...Object.entries(s.rooms).map(([k,a])=>k+':'+(a.due?-1:a.id))].join()
+ const z=Math.min(Math.floor(4090/(r-l+212)*10)/10,3.8,Math.max(1.5,scale*d<2.15?2:Math.ceil(scale*d))),key=[l,r,s.decks,s.emblem,s.paint,s.trims,z,twilight(s,t)>.55,...Object.entries(s.rooms).map(([k,a])=>k+':'+(a.due?-1:a.id))].join()
  if(!crewSheet){
   const el=document.createElement('canvas');el.width=420;el.height=4032
-  crewSheet={el,ctx:el.getContext('2d'),drawn:new Set()}
+  crewSheet={el,ctx:el.getContext('2d',{willReadFrequently:true}),drawn:new Set()}
  }
  if(bodyCache?.key!==key){
   const current=g,c=document.createElement('canvas')
-  c.width=(r-l+212)*z;c.height=(s.decks*60+226)*z
+  c.width=Math.ceil((r-l+212)*z);c.height=Math.ceil((s.decks*60+226)*z)
   g=c.getContext('2d');g.scale(z,z);g.translate(118-l,176);paintHull(l,r,s)
   for(const [k,a] of Object.entries(s.rooms)){
-   g.save();g.translate(leftOf(k),floorOf(k)-54);furniture(a.due?-1:a.id,t);g.restore()
+   g.save();g.translate(leftOf(k),floorOf(k)-54);furniture(a.due?-1:a.id,t,k);g.restore()
   }
   paintStairs(s);g=current
-  bodyCache={key,c}
+  if(separateLayers){
+   c.style.width=(r-l+212)*z+'px';c.style.height=(s.decks*60+226)*z+'px'
+   $('#bodyLayer').replaceChildren(c)
+   if(bodyCache){bodyCache.c.width=1;bodyCache.c.height=1}
+  }
+  bodyCache={key,c,x:l-118,w:r-l+212,h:s.decks*60+226}
  }
- g.drawImage(bodyCache.c,l-118,-176,r-l+212,s.decks*60+226)
+ if(separateLayers)$('#bodyLayer').style.transform='translate3d('+(ox+(l-118)*scale)+'px,'+(oy-176*scale)+'px,0) scale('+(scale/z)+')'
+ else g.drawImage(bodyCache.c,l-118,-176,r-l+212,s.decks*60+226)
  screw(l-99,-106,t,1.06);screw(l-84,s.decks*30,t,1.12)
  for(let x of [l+26,r-26])screw(x-28,s.decks*60+30,t+1,.74)
 }
@@ -931,85 +1344,12 @@ const floorOf=k=>Number(k.split(',')[1])*60+54
 const leftOf=k=>parseInt(k)*84
 function populate(s){
  let n=Math.min(48,5+Object.values(s.rooms).filter(r=>!r.due&&(r.id===0||r.id===11)).length*2)
- if(!Array.isArray(s.guests)||s.guests.length>48||!s.guests.every((p,i)=>p&&p.i===i&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Array.isArray(p.needs)&&p.needs.length===3&&p.needs.every(Number.isFinite)&&['choose','walk','queue','enter','use','exit','stroll'].includes(p.mode)&&(!p.key||s.rooms[p.key])))s.guests=[]
- while(s.guests.length<n){
-  let i=s.guests.length
-  s.guests.push({i,x:i<9?22+(i*53)%297:-84*s.left+15+(i*101)%(84*(4+s.left+s.right)-30),y:i<2?54:i<6?114:i<9?-6:54+60*(i%s.decks),dir:1,mode:'choose',timer:0,needs:[[95,36,60],[25,95,55],[28,34,95],[52,89,20],[84,64,53],[41,51,81],[87,63,45]][i%7].slice()})
+ if(!Array.isArray(s.guests)||s.guests.length>48)s.guests=[]
+ n=Math.max(n,s.guests.length)
+ for(let i=0;i<n;i++){
+  if(validActor(s,s.guests[i],i))continue
+  s.guests[i]={i,x:i<9?22+(i*53)%297:-84*s.left+15+(i*101)%(84*(4+s.left+s.right)-30),y:i<2?54:i<6?114:i<9?-6:54+60*(i%s.decks),dir:1,mode:'choose',timer:0,needs:[[95,36,60],[25,95,55],[28,34,95],[52,89,20],[84,64,53],[41,51,81],[87,63,45]][i%7].slice()}
  }
-}
-function stairs(s){
- const xs=[]
- for(let x=1-s.left;x<4+s.right;x++)if(Math.abs(x%2)===1)xs.push(x*84)
- return xs
-}
-function nearestLift(s,p){
- return stairs(s).reduce((a,b)=>Math.abs(p.x-b)*1.1+Math.abs(p.goal-b)<Math.abs(p.x-a)*1.1+Math.abs(p.goal-a)?b:a)
-}
-function go(p,k,id){
- p.key=k;p.id=id;p.mode='walk';p.goal=leftOf(k)+40;p.floor=floorOf(k);p.timer=0
-}
-function choose(s,p){
- const options=Object.entries(s.rooms).filter(([k,r])=>r.id>=0&&!r.due&&r.id!==2).map(([k,r])=>{
-  let id=r.id
-  const crowd=s.guests.filter(other=>other.key===k&&other.mode!=='exit').length
-  return {k,id,score:p.needs[need(id)]-Math.max(0,crowd-capacity(id)+1)*12-(p.prev===k?30:0)-Math.abs(leftOf(k)+42-p.x)*.014-Math.abs(floorOf(k)-p.y)*.018+((p.i+1)*(id+3)+s.happy+id*7)%11}
- }).sort((a,b)=>b.score-a.score)
- if(options.length&&options[0].score>41){go(p,options[0].k,options[0].id);return}
- p.mode='stroll';p.key=null;p.floor=p.y;p.goal=Math.max(-s.left*84+10,Math.min(326+s.right*84,p.x+(p.dir>0?-70:70)));p.timer=2.8
-}
-function walk(p,target,ds){
- const delta=target-p.x
- if(Math.abs(delta)<=ds){p.x=target;return true}
- p.dir=Math.sign(delta);p.x+=p.dir*ds;return false
-}
-function sim(s,dt){
- s.happy??=0
- for(let p of s.guests){
-  const ds=(23+p.i%5*2)*dt
-  p.needs=p.needs.map((v,i)=>Math.min(100,v+dt*(1.3+((p.i+i*2)%4)*.23)))
-  if(p.key&&(!s.rooms[p.key]||s.rooms[p.key].due||s.rooms[p.key].id!==p.id)){
-   p.key=null;p.mode='choose'
-  }
-  if(p.mode==='choose')choose(s,p)
-  if(p.mode==='stroll'){p.timer-=dt;if(walk(p,p.goal,ds)||p.timer<=0)p.mode='choose';continue}
-  if(p.mode==='walk'){
-   if(p.y!==p.floor){
-    const lift=p.lift??nearestLift(s,p)
-    p.lift=lift
-    if(walk(p,lift,ds)){
-     const dy=p.floor-p.y
-     p.y+=Math.sign(dy)*Math.min(49*dt,Math.abs(dy))
-     if(p.y===p.floor)p.lift=null
-    }
-   }else if(walk(p,p.goal,ds)){p.mode='queue';p.timer=0}
-  }else if(p.mode==='queue'){
-   p.timer+=dt
-   const busy=s.guests.filter(q=>q.key===p.key&&['enter','use'].includes(q.mode))
-   const ahead=s.guests.filter(q=>q.key===p.key&&q.mode==='queue'&&q.timer>p.timer).length
-   walk(p,Math.max(-84*s.left+10,p.goal-14-ahead*14),ds)
-   if(busy.length<capacity(p.id)&&!ahead){
-    p.slot=busy.some(q=>q.slot===0)?1:0
-    p.goal=leftOf(p.key)+([0,11].includes(p.id)?25+30*p.slot:[1,12].includes(p.id)?47+25*p.slot:p.id===5?11+p.slot*60:capacity(p.id)>1?21+37*p.slot:41)
-    p.mode='enter'
-   }
-  }else if(p.mode==='enter'){
-   if(walk(p,p.goal,ds)){p.mode='use';p.timer=duration[p.id];p.initial=p.needs[need(p.id)]}
-  }else if(p.mode==='use'){
-   p.timer-=dt;p.needs[need(p.id)]=Math.max(0,p.timer/duration[p.id]*(p.initial??86))
-   if(p.timer<=0){
-    const r=s.rooms[p.key],tip=3+r.lv+Math.floor(p.id/2)
-    s.coin+=tip;s.happy++;p.earned=tip;p.prev=p.key;p.mode='exit';p.timer=1.8
-    p.goal=leftOf(p.key)+(p.x-leftOf(p.key)>42?12:72)
-   }
-  }else if(p.mode==='exit'){
-   p.timer-=dt
-   if(walk(p,p.goal,ds)){p.mode='choose';p.key=null}
-  }
- }
-}
-function guestText(p){
- if(p.mode==='stroll'||!p.key)return '散步中'
- return ({walk:'前往',enter:'进入',queue:'排队等候 · ',use:acts[p.id]+' · ',exit:'离开'})[p.mode]+plans[p.id][0]
 }
 function paintStairs(s){
  for(let x of stairs(s)){
@@ -1021,84 +1361,861 @@ function paintStairs(s){
   rect(x-4,-6,1,s.decks*60+2,ink);rect(x+3,-6,1,s.decks*60+2,ink)
  }
  }
-function drawPeople(s,t){
- for(let p of [...s.guests].sort((a,b)=>(b.mode==='use')-(a.mode==='use'))){
-  let {x,y,i,id,mode,slot}=p
-  if(ox+(x+23)*scale<0||ox+(x-23)*scale>W||oy+(y+4)*scale<0||oy+(y-62)*scale>H)continue
-  const climbing=mode==="walk"&&p.lift===x&&y!==p.floor
-  if(mode!=='use'){
-   oval(x,y-1,7,1.8,'#41284277')
-   if(climbing){x+=sin(t*7+i)*.65;line(x-3,y-9,x-4,y-13+sin(t*7)*3,'#ffd398',1.65)}
-   human(x,y,i,mode==='queue'?0:t+i,1.05,p.dir)
-   if(mode==='exit'&&p.timer>0){g.fillStyle=light;g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('+'+p.earned,x,y-31+p.timer*4)}
-   if(mode==='queue'){box(x-5,y-28,10,5,vanilla,2,timber,.6);for(let j=-1;j<=1;j++)disk(x+j*2.5,y-25.5,.67,timber)}
+
+// Every traveller is an actor, including the two guests who come down from the roof.
+const visitNames=['小禾','南乔','青岚','麦子','安娜','迟迟','阿夏','栗子']
+const tripOf=(s,i)=>i<48?s.guests[i]:s.visitors?.[i-48]
+const manifest=s=>s.visitors?.some(Boolean)?s.guests.concat(s.visitors.filter(Boolean)):s.guests
+const aliasFor=p=>p.i<48?people[p.i]:visitNames[p.look-48]
+const visitLook=(s,i)=>48+i+2*((s.turns?.[i]||0)%4)
+const waitingX=(s,i)=>Math.round(168+42*(s.right-s.left)+(i?1:-1)*Math.min(150,84*(4+s.left+s.right)*.28))
+const arrivedAt=k=>Number(k.split(',')[1])*60+54
+const atFloor=p=>Math.abs((p.y+6)/60-Math.round((p.y+6)/60))<.00001
+const onLadder=p=>p.x===p.lift&&p.y!==p.floor&&['walk','return','landing'].includes(p.mode)
+const openTo=(s,id)=>Object.keys(s.rooms).filter(k=>s.rooms[k].id===id&&!s.rooms[k].due)
+const slotX=(id,n)=>id===0||id===11?25+31*n:id===1||id===12?47+25*n:id===5?11+61*n:id===13?15:id===10?16:id===3?29:id===14?28:capacity(id)>1?21+37*n:42
+const localDishes=['鲜肉小笼','樱花饭团','椰香鸡饭','香料豆饭','香煎可丽饼','海湾烤虾']
+const memoryIDs=[0,1,4,5,3,6,7,8,9,10,11,12,13,14]
+const pagesCount=s=>memoryIDs.filter(i=>s.album?.[i]).length
+const badges=[[3,'海风彩旗',150],[8,'萤火灯串',360],[14,'金色飞翼',800]]
+const badgesReady=s=>badges.filter(([n],i)=>pagesCount(s)>=n&&!((s.prizes||0)&(1<<i))).length
+function stampTrip(s,p){
+ if(!memoryIDs.includes(p.id))return
+ s.album??={}
+ let page=s.album[p.id]
+ if(page)page.count++
+ else s.album[p.id]={look:p.look??p.i,port:p.id===1&&Number.isInteger(p.dish)&&places[p.dish]?p.dish:s.port,count:1}
+}
+function getBadge(s,i){
+ if(!Number.isInteger(i)||!badges[i]||pagesCount(s)<badges[i][0]||((s.prizes||0)&(1<<i)))throw Error('暂时无法领取这枚纪念章')
+ s.prizes=(s.prizes||0)|(1<<i)
+ s.trims=(s.trims||0)|(1<<i)
+ s.coin+=badges[i][2];s.xp+=20
+}
+function spawnRequest(s,i,t){
+ if((i!==0&&i!==1)||s.wait?.[i]>t||s.visitors?.[i])throw Error('这位访客还在旅途中')
+ const id=s.orders[i],x=waitingX(s,i)
+ const p={i:48+i,look:visitLook(s,i),x,y:-6,mode:'choose',timer:0,dir:i?-1:1,needs:[30,30,30]}
+ p.needs[need(id)]=98
+ if(!sendVisitor(s,p,id))throw Error('需要先建好'+plans[id][0])
+ const reward=serve(s,i,t)
+ s.visitors??=[null,null];s.visitors[i]=p
+ return reward
+}
+function sendVisitor(s,p,id){
+ let choices=openTo(s,id)
+ if(!choices.length)return false
+ const list=manifest(s),score=k=>Math.abs(leftOf(k)+42-p.x)+Math.abs(floorOf(k)-p.y)*.75+list.filter(o=>o.key===k&&o.mode!=='exit').length*170
+ go(p,choices.sort((a,b)=>score(a)-score(b))[0],id)
+ return true
+}
+function headBack(s,p){
+ p.mode='return';p.key=null;p.timer=0
+ if(atFloor(p))p.lift=null
+ p.floor=-6;p.goal=waitingX(s,p.i-48)
+}
+function finishVisit(s,p){
+ const n=p.i-48
+ s.visitors[n]=null;s.turns??=[0,0];s.turns[n]++
+}
+function stairs(s){
+ const xs=[]
+ for(let x=1-s.left;x<4+s.right;x++)if(Math.abs(x%2)===1)xs.push(x*84)
+ return xs
+}
+function nearestLift(s,p){
+ const xs=stairs(s)
+ const people=manifest(s)
+ let best=xs[0],distance=Infinity
+ for(const x of xs){
+  const cost=Math.abs(p.x-x)*1.1+Math.abs(p.goal-x)+people.filter(q=>q!==p&&q.lift===x).length*9
+  if(cost<distance){best=x;distance=cost}
+ }
+ return best
+}
+function go(p,k,id){
+ if(atFloor(p))p.lift=null
+ p.key=k;p.id=id;p.mode='walk';p.goal=leftOf(k)+40;p.floor=floorOf(k);p.timer=0
+}
+function choose(s,p,list){
+ let best=41,key='',id=-1
+ const reserved=Object.create(null)
+ for(const other of list)if(other.key&&other.mode!=='exit')reserved[other.key]=(reserved[other.key]||0)+1
+ for(const k in s.rooms){
+  let r=s.rooms[k],n=r.id
+  if(n<0||r.due||n===2)continue
+  const crowd=reserved[k]||0
+  if(crowd>=capacity(n)+2)continue
+  const taste=((p.i+1)*(n+3)+s.happy+n*7)%11
+  const score=p.needs[need(n)]-Math.max(0,crowd-capacity(n)+1)*14-(p.prev===k?31:0)-Math.abs(leftOf(k)+42-p.x)*.023-Math.abs(floorOf(k)-p.y)*.024+tonePreference(p,n)+taste
+  if(score>best){best=score;key=k;id=n}
+ }
+ if(key){go(p,key,id);return}
+ p.mode='stroll';p.key=null;p.floor=p.y;p.goal=Math.max(-s.left*84+10,Math.min(326+s.right*84,p.x+(p.dir>0?-70:70)));p.timer=2.8
+}
+function tonePreference(p,id){
+ if(p.prev&&p.id===id)return -6
+ if(need(id)===2&&((p.i*3+1)%11)===(id%11))return 5
+ return 0
+}
+function walk(p,target,ds){
+ const delta=target-p.x
+ if(Math.abs(delta)<=ds){p.x=target;return true}
+ p.dir=Math.sign(delta);p.x+=p.dir*ds;return false
+}
+function travel(s,p,ds,dt){
+ if(p.y===p.floor){p.lift=null;return walk(p,p.goal,ds)}
+ if(p.lift==null)p.lift=atFloor(p)?nearestLift(s,p):p.x
+ if(!walk(p,p.lift,ds))return false
+ const dy=p.floor-p.y
+ p.y+=Math.sign(dy)*Math.min(44*dt,Math.abs(dy))
+ if(p.y===p.floor)p.lift=null
+ return false
+}
+function redirect(s,p){
+ p.key=null
+ if(!atFloor(p)){
+  // If an occupied/destination cabin is moved in mid-climb, finish the current flight first.
+  const u=(p.y+6)/60
+  p.floor=(p.floor<p.y?Math.floor(u):Math.ceil(u))*60-6
+  p.mode='landing';p.lift=p.x;p.goal=p.x;return
+ }
+ p.lift=null
+ if(p.i<48)p.mode='choose'
+ else if(!sendVisitor(s,p,p.id))headBack(s,p)
+}
+function lineUp(id,n){
+ const marks=id===0||id===11?[41,9,73,24,57]:
+  id===1||id===12?[27,11,42,57,72]:
+  id===5?[29,54,42,12,72]:
+  id===6||id===7?[40,74,9,23,57]:
+  id===13||id===14||id===3?[66,49,12,29,40]:[19,68,8,52,40]
+ return marks[Math.min(n,4)]
+}
+function sim(s,dt){
+ s.happy??=0
+ const list=manifest(s)
+ for(let p of list){
+  const ds=(23+p.i%5*2)*dt
+  for(let i=0;i<3;i++)p.needs[i]=Math.min(100,p.needs[i]+dt*(1.3+((p.i+i*2)%4)*.23))
+  if(p.key&&(!s.rooms[p.key]||s.rooms[p.key].due||s.rooms[p.key].id!==p.id))redirect(s,p)
+  if(p.mode==='landing'){if(travel(s,p,ds,dt))redirect(s,p);continue}
+  if(p.mode==='return'){
+   p.goal=waitingX(s,p.i-48)
+   if(travel(s,p,ds,dt))finishVisit(s,p)
    continue
   }
-  let a=t*3+i,b=sin(a),c=Math.round(3*b)
-  if(id===0||id===11){
-   g.save();g.translate(x+10,y-20);g.rotate(-pi/2);human(0,0,i,0,1,1,true);g.restore()
-   box(x-1,y-25+b*.5,14,14,id===0?'#529a9a':'#d68083',2,timber);box(x,y-24+b*.5,2,12,cream,1)
-   for(let j=0;j<2;j++)line(x+5+j*4,y-24+b*.5,x+5+j*4,y-12,'#fff9e044',.6)
-   g.font='bold 9px sans-serif';g.fillStyle=light;g.fillText('z',x-11,y-28+c);g.fillText('Z',x-5,y-33+c)
-  }else if(id===1||id===12){
-   let dir=slot?-1:1
-   human(x,y-7+(b>.65?1:0),i,0,1,dir)
-   oval(x+dir*3,y-6,2.3,1.3,deep)
-   oval(x+dir*8,y-17,4.4,1.6,light);oval(x+dir*8,y-18,3,1.2,id===1?'#d07834':'#e59695');disk(x+dir*9,y-19,1.2,id===1?'#81a557':red)
-   let reach=(b+1)*.5,X=x+dir*(10-6*reach),Y=y-19-3*reach
-   line(x+dir*4,y-13,X,Y,wood,1.2);disk(x+dir*4,y-13,1.4,'#f4c092');disk(X,Y,1.5,b>.7?cream:red)
-   if(b>.64)oval(x+dir*3,y-18,.82,1.05,wood)
-   line(x+dir*9,y-22,x+dir*(9+b),y-25,light)
-  }else if(id===14){
-   human(x+4*b,y,i,0,1,b>0?1:-1);disk(x+6,y-22+c,2,'#ffedbd')
-  }else if(id===4){
-   human(x,y-5,i);block(x-8,y-17,8,10,teal);block(x,y-17,9,10,red);rect(x,y-16,Math.round(3+3*b),8,cream)
-  }else if(id===6){
-   human(x,y,i);rect(x-9,y-19+c,18,2,ink);for(let j of [-10,7])block(x+j,y-22+c,4,8,'#738496')
-  }else if(id===5){
-   human(x,y,i,0,1,slot?-1:1);disk(x+(slot?-6:6),y-12+c,3,red)
-  }else if(id===7||id===10){
-   human(x,y-2+c,i);rect(x-8,y-10,17,9,'#69c9d9');rect(x-7,y-10,13,2,light)
-  }else if(id===8||id===9)human(x,y-12+c*3,i,t)
-  else {human(x,y-2+Math.round(2*b),i);if(id===3){rect(x+7,y-26+c,2,7,light);disk(x+6,y-19+c,2,light)}}
+  if(p.mode==='choose')choose(s,p,list)
+  if(p.mode==='stroll'){
+   p.timer-=dt
+   if(walk(p,p.goal,ds)||p.timer<=0)p.mode='choose'
+   continue
+  }
+  if(p.mode==='walk'){
+   if(travel(s,p,ds,dt)){p.mode='queue';p.timer=0}
+  }else if(p.mode==='queue'){
+   p.timer+=dt
+   let occupied=0,ahead=0
+   for(const q of list){
+    if(q===p||q.key!==p.key)continue
+    if(q.mode==='enter'||q.mode==='use')occupied|=1<<q.slot
+    if(q.mode==='queue'&&(q.timer>p.timer||q.timer===p.timer&&q.i<p.i))ahead++
+   }
+   let slot=occupied&1?1:0
+   if(!(occupied&(1<<slot))&&slot<capacity(p.id)&&!ahead){
+    p.slot=slot;p.goal=leftOf(p.key)+slotX(p.id,p.slot);p.mode='enter'
+   }else{
+    const x=leftOf(p.key)+lineUp(p.id,ahead)
+    if(walk(p,x,ds))p.dir=x>leftOf(p.key)+42?-1:1
+    if(p.timer>10&&p.i<48&&openTo(s,p.id).length>1){p.prev=p.key;p.key=null;p.mode='choose'}
+   }
+  }else if(p.mode==='enter'){
+   if(walk(p,p.goal,ds)){p.mode='use';p.timer=duration[p.id];p.initial=p.needs[need(p.id)];if(p.id===1)p.dish=s.port;else delete p.dish}
+  }else if(p.mode==='use'){
+   p.timer-=dt;p.needs[need(p.id)]=Math.max(0,p.timer/duration[p.id]*(p.initial??86))
+   if(p.timer<=0){
+    const r=s.rooms[p.key],tip=3+r.lv+Math.floor(p.id/2)
+    s.coin+=tip;s.happy++;stampTrip(s,p);p.earned=tip;p.prev=p.key;p.mode='exit';p.timer=1.8
+    p.goal=leftOf(p.key)+(p.x-leftOf(p.key)>42?12:72)
+   }
+  }else if(p.mode==='exit'){
+   p.timer-=dt
+   if(walk(p,p.goal,ds)){
+    if(p.i>=48)headBack(s,p)
+    else{p.mode='choose';p.key=null}
+   }
+  }
+ }
+}
+function guestText(p){
+ if(p.mode==='return')return '返回甲板'
+ if(p.mode==='landing')return '前往下一层'
+ if(p.mode==='stroll'||!p.key)return '散步中'
+ if(p.mode==='use'&&p.id===1&&Number.isInteger(p.dish)&&localDishes[p.dish])return '吃饭 · '+localDishes[p.dish]
+ const verb={walk:'前往',enter:'进入',queue:'排队等候 · ',use:acts[p.id]+' · ',exit:'离开'}
+ return (verb[p.mode]||'前往')+plans[p.id][0]
+}
+function validActor(s,p,i,visiting=false){
+ const num=Number.isFinite
+ if(!p||p.i!==i||p.initial!=null&&!num(p.initial)||p.earned!=null&&!Number.isSafeInteger(p.earned)||!num(p.x)||!num(p.y)||!num(p.timer)||![-1,1].includes(p.dir)||!Array.isArray(p.needs)||p.needs.length!==3||!p.needs.every(num))return false
+ if(p.x < -s.left*84-12||p.x>348+s.right*84||p.y < -6.1||p.y>60*(s.decks??2)-5)return false
+ if(p.lift!=null&&!stairs(s).includes(p.lift))return false
+ if(!visiting&&p.look!=null&&p.look!==i)return false
+ if(visiting&&(!Number.isInteger(p.look)||p.look<48||p.look>=48+visitNames.length))return false
+ if(p.mode==='return'||p.mode==='landing')return (p.mode!=='return'||visiting)&&num(p.goal)&&num(p.floor)&&Number.isInteger(p.id)&&!!plans[p.id]
+ if(p.mode==='choose'||p.mode==='stroll')return !visiting&&(p.mode==='choose'||num(p.goal))
+ return ['walk','queue','enter','use','exit'].includes(p.mode)&&typeof p.key==='string'&&Object.prototype.hasOwnProperty.call(s.rooms,p.key)&&num(p.goal)&&num(p.floor)&&Number.isInteger(p.id)&&!!plans[p.id]&&(!['enter','use'].includes(p.mode)||(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<capacity(p.id)))
+}
+function normalise(s){
+ s.decks??=2
+ if(s.wait!=null&&!Array.isArray(s.wait))delete s.wait
+ if(s.flight!=null&&!s.flight)delete s.flight
+ if(![0,1,2].includes(s.light))s.light=0
+ if(!Number.isSafeInteger(s.happy)||s.happy<0)s.happy=0
+ if(s.visitors!=null&&(!Array.isArray(s.visitors)||s.visitors.length!==2||!s.visitors.every((p,i)=>p==null||validActor(s,p,i+48,true))))delete s.visitors
+ if(s.turns!=null&&(!Array.isArray(s.turns)||s.turns.length!==2||!s.turns.every(n=>Number.isSafeInteger(n)&&n>=0)))delete s.turns
+ if(s.album!=null&&(!s.album||typeof s.album!=='object'||Array.isArray(s.album)||!Object.entries(s.album).every(([k,p])=>memoryIDs.includes(Number(k))&&p&&[p.look,p.port,p.count].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.look<56&&places[p.port])))delete s.album
+ for(const k of ['prizes','trims'])if(s[k]!=null&&(!Number.isInteger(s[k])||s[k]<0||s[k]>7))delete s[k]
+ return s
+}
+
+// Movement is simulated in ship coordinates. Only the small offsets inside a seat are visual.
+const clamp01=v=>Math.min(1,Math.max(0,v))
+function ease(v){v=clamp01(v);return v*v*(3-2*v)}
+function locationInCabin(p,t){
+ let x=p.x,y=p.y
+ if(p.mode!=='use')return {x,y,progress:0,settled:0}
+ const seconds=duration[p.id]-p.timer,progress=clamp01(seconds/duration[p.id])
+ const settled=ease(Math.min(seconds,p.timer)/.54),u=t*3+(p.look??p.i),b=sin(u)
+ let X=x,Y=y
+ switch(p.id){
+  case 0:case 11:Y-=18;break
+  case 1:case 12:Y-=9.8+.21*b;break
+  case 3:Y-=4+Math.abs(sin(t*3.6))*2.1;break
+  case 4:Y-=6;break
+  case 5:X+=1.6*sin(t*4);Y-=Math.abs(cos(t*4));break
+  case 6:Y-=1.1*(1-b);break
+  case 7:Y-=7.3+.85*sin(.66*u);break
+  case 8:{
+   const n=(.5-.5*cos(progress*pi*2))*9,move=(Math.floor(n)+ease(n%1))/9
+   X+=sin(move*11)*6;Y-=3+25*move;break
+  }
+  case 9:Y-=13+2.2*sin(t*3);break
+  case 10:{
+   const phase=progress*2%1
+   if(phase<.3){Y-=32*ease(phase/.3)}
+   else if(phase<.73){
+    const a=ease((phase-.3)/.43)
+    X+=52*a;Y+=-32+20*ease(a)+sin(a*pi*2.25)*1.5
+   }else{
+    X+=52*(1-ease((phase-.73)/.27));Y-=10+.85*b
+   }
+   break
+  }
+  case 13:Y-=3+b*.33;break
+  case 14:X+=6*sin(.43*u);Y-=1;break
+ }
+ return {x:x+(X-x)*settled,y:y+(Y-y)*settled,settled,progress}
+}
+function ladderClimb(x,y,p,t){
+ const i=p.look??p.i,a=sin((y+6)*pi/6),dir=p.dir||1
+ g.save();g.translate(x+a*.66,y)
+ for(let side of [-1,1]){
+  const knee=side*a,foot=-1.5+2.15*knee
+  line(side*1.2,-5,side*2.5,foot,deep,2.3);oval(side*2.5,foot,1.8,1.2,timber)
+ }
+ portrait(0,0,i,0,1,dir,false,{high:true,held:true,tilt:.07*a})
+ for(let side of [-1,1]){
+  const grip=-10-3.5*a*side
+  stroke(outfit(i),2.2,3*side,-8,5*side,-7.5,4.4*side,grip)
+  disk(4.4*side,grip,1.24,skinOf(i))
+ }
+ g.restore()
+}
+function sleepInBed(x,y,i,id,pose,t,key){
+ const u=pose.settled,breath=.55*sin(t*1.9+i)
+ g.save();g.translate(x+10*u,y-2*u+breath*.4)
+ g.rotate(-pi*.5*u);portrait(0,0,i,0,1,1,u>.5);g.restore()
+ if(u<.35)return
+ const c=cabColor(id,styleAt(key))
+ g.save();g.translate(x-2,y-6+breath);g.globalAlpha=ease((u-.31)*1.8)
+ box(0,-1,15,14,c,2,timber);box(.6,-.4,2.8,12.8,vanilla,.7)
+ for(let j=0;j<3;j++)line(4.8+j*4,-.2,5+j*4,12,'#ffe4a366',.5)
+ box(1.1,10.1,13,2,'#3e2b501a',.8)
+ if(id===11){disk(9,5,2.2,'#ffe398');disk(10,4,2.1,c)}
+ g.restore()
+ if(u>.9)for(let j=0;j<2;j++){
+  const f=(t*.53+i*.24+j*.5)%1
+  g.globalAlpha=sin(f*pi)
+  g.fillStyle=light;g.font='bold '+(5+5*f)+'px sans-serif';g.textAlign='center'
+  g.fillText('z',x-7+f*6,y-8-13*f)
+  g.globalAlpha=1
+ }
+}
+function dining(x,y,i,id,slot,t,dish){
+ const dir=slot?-1:1,a=(t*.54+i*.37)%1
+ const lift=ease((a-.07)/.36)*(1-ease((a-.64)/.33))
+ const eat=a>.39&&a<.68
+ g.save();g.translate(x,y);g.scale(dir,1)
+ portrait(0,0,i,0,1,1,false,{sit:true,held:true,shut:eat,tilt:lift*.1})
+ limb(-3.5,-8,-2,-5.5,i)
+ g.save();g.translate(-.45,3.4)
+ oval(8,-10.8,4.5,1.5,'#975a35');oval(8,-11.25,4.5,1.35,vanilla)
+ if(id===1){
+  if(dish===1){
+   for(let j=0;j<2;j++){
+    const f=6.45+3.2*j
+    poly('#fff6dc',f-2,-11.8,f,-15.56,f+2,-11.8);box(f-.86,-13.05,1.72,1.85,'#294b45',.2);disk(f,-14,.58,'#ee8b7b')
+   }
+  }else if(dish===4){
+   oval(8,-12,3.4,.91,brass);oval(8,-12.5,3.2,.8,cream);oval(8,-13,2.95,.7,'#da923b');disk(9.7,-13.6,.88,'#c04d3f');disk(8.1,-13.92,.84,'#624059')
+  }else if(dish===5){
+   for(let j=0;j<2;j++){const f=6.48+j*3.05;curve(copper,1.45,f+1,-12.35,f-2,-11.5,f-2,-15,f+1,-13.8);poly('#ed8841',f+.4,-14,f+1.5,-15.18,f+1.8,-13.36)}
+  }else if(dish===2||dish===3){
+   oval(8,-12,3,1.45,dish===2?'#ffedc3':'#e9b457');disk(6.65,-13.2,1.43,dish===2?'#c5844a':'#733e2e');disk(9.6,-13,.81,'#678d50');disk(8.6,-13.66,.55,'#df6443')
+  }else{
+   oval(8,-11.9,3.7,1.32,'#c88646')
+   for(let j=0;j<2;j++){const f=6.45+3*j;oval(f,-12.9,1.6,1.16,'#fff2cf');poly(cream,f-1,-13.34,f,-14.72,f+1,-13.34);line(f,-13.9,f+.5,-13.3,brass,.42)}
+  }
+  const steam=(t*.85+i*.5)%1
+  g.globalAlpha=sin(steam*pi)*.73
+  curve(cream,.55,8,-15-steam*4,7,-17-steam*4,11,-17-steam*4,9,-20-steam*4)
+  g.globalAlpha=1
+ }else{
+  box(5.6,-15,5.2,3.7,'#ea8f7b',.6);box(5.6,-13.2,5.2,.85,vanilla)
+  oval(8.2,-15,2.8,.82,'#fffae5');disk(8.6,-16,1.03,'#cb534c')
+ }
+ g.restore()
+ const X=7.55-5.05*lift,Y=-9.05-2.55*lift-1.2*sin(lift*pi),hx=5.35+.54*sin(lift*pi),hy=-6.3-3.3*lift
+ limb(2.1,-8,hx,hy,i)
+ line(hx,hy,X,Y,'#92704c',1.13);oval(X,Y,1.15,.78,'#c5d7cc')
+ if(a<.45)disk(X,Y-.6,1.05,id===1?'#ef972f':'#ea7466')
+ if(eat)oval(2.15,-11.6,.84,.62,timber)
+ g.restore()
+}
+function readBook(x,y,i,t){
+ const v=(t*.33+i*.25)%1,leaf=ease((v-.5)/.43)
+ g.save();g.translate(x,y)
+ portrait(0,0,i,0,1,1,false,{sit:true,held:true,tilt:.08+.025*sin(t*2)})
+ poly('#25655d',-7,-11,1,-9.35,9,-11,9,-3,1,-1.5,-7,-3)
+ poly(vanilla,-6.5,-10.65,1,-9.4,8.6,-10.7,8.45,-4,1,-2.71,-6.4,-4)
+ for(let j=0;j<3;j++){
+  line(-5,-9+j*1.44,-.26,-8.2+j*1.44,'#b19870',.44)
+  line(2,-8.2+j*1.44,7,-9+j*1.44,'#b19870',.44)
+ }
+ let n=7.5*cos(leaf*pi),r=2.7*sin(leaf*pi)
+ poly('#fffbea',1,-9.5,1+n,-10.7-r,1+n,-4-r,1,-2.72)
+ line(1,-9.35,1,-2.53,'#c09269',.6)
+ disk(-6,-5.2,1.4,skinOf(i));disk(8,-5.2,1.4,skinOf(i));g.restore()
+}
+function exercise(x,y,i,t){
+ const n=.5+.5*sin(t*2.6+i),h=-10-13*ease(n)
+ g.save();g.translate(x,y)
+ portrait(0,0,i,0,1,1,false,{held:true,shut:n>.94,tilt:-n*.08})
+ for(let a of [-1,1]){
+  const X=8.9*a
+  stroke(outfit(i),2.55,a*3,-8,a*(7.4+2*cos(n*2)),-6-8*n,X,h)
+  box(X-1,h-4.35,2,8.7,'#d8c193',.57,deep,.37)
+  for(let m of [-1,1]){box(X-3.4,h+m*3.8-1.3,6.8,2.6,'#486475',.68,deep,.54);line(X-2,h+m*3.8-.5,X+2,h+m*3.8-.5,'#99b7b8',.55)}
+  disk(X,h,1.47,skinOf(i))
+ }
+ g.restore()
+}
+function play(x,y,p,t,pose){
+ const i=p.look??p.i,id=p.id,slot=p.slot
+ const b=sin(t*3+i),n=cos(t*2.7+i),u=pose.settled
+ if(id===0||id===11){sleepInBed(x,y,i,id,pose,t,p.key);return}
+ if(u<.54){human(x,y,i,t,.99,p.dir);return}
+ if(id===1||id===12){dining(x,y,i,id,slot,t,p.dish??s.port);return}
+ if(id===4){readBook(x,y,i,t);return}
+ if(id===6){exercise(x,y,i,t);return}
+ if(id===5){
+  const dir=slot?-1:1
+  const bounce=Math.pow(Math.max(0,sin(t*4)*(-dir)),4)
+  portrait(x,y,i,0,1,dir,false,{held:true,tilt:bounce*.11})
+  limb(x+dir*2,y-9,x+dir*6,y-12-bounce*3,i)
+  line(x+dir*6,y-12-bounce*3,x+dir*8,y-15-bounce*4,timber,1.5)
+  oval(x+dir*8,y-16-bounce*4,2.34,3.3,'#963f31');oval(x+dir*8,y-17-bounce*4,2.05,2.94,'#e57554')
+ }else if(id===7){
+  g.save();g.beginPath();g.rect(x-11,y-24,22,20);g.clip();portrait(x,y,i,0,1,slot?-1:1,false,{shut:true,sit:true,bare:true});g.restore()
+  oval(x,y-19.6,4.6,1.3,vanilla);box(x-4.2,y-21,8.4,1.65,light,1)
+  oval(x,y-6,10,2.2,'#e8fbe4');box(x-8,y-6,16,5.4,'#69bab3',3)
+  for(let j=0;j<3;j++)oval(x-7+j*7+b,y-4+j*.95,2.7,.43,'#bbebd8')
+  for(let a of [-1,1])disk(x+a*5,y-6.5,1.29,skinOf(i))
+ }else if(id===8){
+  g.save();g.translate(x,y)
+  const swing=sin(pose.progress*18*pi)
+  line(0,-5,leftOf(p.key)+41-x,3+floorOf(p.key)-54-y,'#f5ce8c',.65)
+  portrait(0,0,i,0,1,b>0?1:-1,false,{held:true,high:true,tilt:-.08})
+  for(let a of [-1,1]){
+   const t=a*swing
+   stroke(deep,2,a,-4,5*a,-4+t*1.4,4*a,-1+t*2);oval(4*a,-1+t*2,1.7,1,wood)
+   limb(3*a,-8,6.7*a,-11+t*5,i)
+  }
+  box(-4,-6,8,1.8,'#d89038',.7)
+  g.restore()
+ }else if(id===9){
+  portrait(x,y,i,0,.94,1,false,{sit:true,held:true,tilt:b*.06});limb(x+2,y-7,x+5,y-8,i)
+  for(let a of [-1,1])line(x+4*a,y,x+4*a+1,y+5,vanilla,2)
+  oval(x,y-1,7.4,3.8,cream);box(x-3,y-5,6,2.2,copper,1)
+  oval(x+6,y-5,2.8,4.6,vanilla);oval(x+8,y-7,3.7,2.56,vanilla);disk(x+8,y-7.5,.6,deep)
+  line(x+6,y-7,x+4,y-4,brass,.81)
+ }else if(id===10){
+  const stage=pose.progress*2%1,swim=stage>.73
+  portrait(x,y,i,0,.83,swim?-1:1,false,{sit:true,bare:true,tilt:swim?.23:-.22,held:true})
+  for(let a of [-1,1])limb(x+a*2.9,y-7,x+6*a,y-(swim?6+2*a*b:11+a*b),i,1.87)
+  oval(x,y-3,9,2.7,'#d75b39');oval(x,y-4,9,2,'#f9ab52');oval(x,y-4,4.7,1.7,'#c5573e')
+  if(swim){for(let j=-1;j<=1;j++)oval(x+6*j,y-2+.9*sin(t*5+j),3.4,.92,light)
+   if(stage<.87)for(let j=0;j<6;j++){const h=(stage-.73)/.14;disk(x+(j-3)*h*4,y-3-sin(h*pi)*(7+j%3*2),1.15-.5*h,'#ecffec')}
+  }
+ }else if(id===13){
+  portrait(x,y,i,0,1,1,false,{tilt:.22,held:true})
+  limb(x+3,y-7,x+6,y-12,i);line(x+3,y-14,x+9,y-17,deep,3.4)
+  if(b>.1){g.save();g.translate(x+37,y-44);g.scale(.34,.34);stamp(0,0,0,'#ffed9f');g.restore()}
+ }else if(id===14){
+  portrait(x,y,i,0,1,1,false,{tilt:-.09,held:true})
+  limb(x+2,y-8,x+7,y-13-3*b,i)
+  for(let j=0;j<3;j++){let v=(t*.38+j/3)%1;g.globalAlpha=sin(v*pi);ring(x+10+sin(v*6)*1.6,y-10-v*21,1.5,'#87c6c7',light)}
+  g.globalAlpha=1
+ }else if(id===3){
+  const sway=sin(t*3.6)
+  portrait(x,y,i,t,1,1,false,{held:true,shut:sway>.65,tilt:.18*sway})
+  for(let a of [-1,1])limb(x+3.6*a,y-8,x+7*a,y-10+5*a*sway,i)
+  const note=(t*.6+i*.7)%1,X=x+10+3*b,Y=y-19-note*15
+  g.globalAlpha=sin(note*pi);line(X,Y,X,Y-5,cream,1.2);oval(X-1,Y,1.8,1.27,cream);line(X,Y-5,X+2.7,Y-4,cream,1.2);g.globalAlpha=1
+ }else{
+  portrait(x,y,i,0,1,1,false,{held:true,tilt:n*.12})
+  limb(x+3,y-9,x+6,y-10-2*b,i);box(x+3,y-15-b*2,7,6,deep,1);ring(x+8,y-12-b*2,2.1,'#96cfc3',vanilla)
+ }
+}
+// Update each small drawing in its own tile to avoid copying a large atlas on each brush stroke.
+let scenes=[]
+function actionFrame(x,y,p,t,loc){
+ if(scale>1.65||scale*d>2.6||s.guests.length<20||!separateLayers||loc.settled<.99||p.id===8||p.id===10)return play(x,y,p,t,loc)
+ if(!scenes[p.i]){
+  const c=document.createElement('canvas');c.width=168;c.height=120
+  scenes[p.i]={c,brush:c.getContext('2d',{willReadFrequently:true})}
+ }
+ const a=scenes[p.i],xx=leftOf(p.key),yy=floorOf(p.key)-54
+ const rate=[6,11,6,12,7,15,11,7,14,11,14,6,11,8,8][p.id]
+ const key=[p.key,p.look,p.slot,p.id,p.dish,Math.floor(t*rate+p.i*.37)].join('/')
+ if(a.key!==key){
+  const old=g;g=a.brush
+  g.clearRect(0,0,168,120);g.save()
+  g.setTransform(2,0,0,2,-xx*2,-yy*2)
+  g.lineCap='round';g.lineJoin='round'
+  play(x,y,p,t,loc)
+  g.restore();g=old;a.key=key
+ }
+ g.drawImage(a.c,xx,yy,84,60)
+}
+function drawPeople(s,t,quiet=false){
+ const list=manifest(s).slice()
+ const weight=p=>p.i===follow?4:p.mode==='use'?0:p.mode==='queue'?1:2
+ list.sort((a,b)=>weight(a)-weight(b))
+ for(let p of list){
+  let i=p.look??p.i,mode=p.mode
+  if(ox+(p.x+70)*scale<0||ox+(p.x-24)*scale>W||oy+(p.y+4)*scale<0||oy+(p.y-64)*scale>H)continue
+  const loc=locationInCabin(p,t),x=loc.x,y=loc.y
+  hit(x-9,y-23,18,25,'person',p.i)
+  if(mode==='use'){actionFrame(x,y,p,t,loc);continue}
+  if(onLadder(p)){ladderClimb(x,y,p,t);continue}
+  oval(x,y-1,7,1.77,'#41284261')
+  const blink=(t+i*.73)%4.5<.13
+  const a=mode==='queue'?0:t+i
+  if(scale>2.45)portrait(x,y,i,a,1.05,p.dir,false,{shut:blink})
+  else human(x,y,i,a,1.05,p.dir)
+  if(quiet)continue
+  if(mode==='exit'&&p.timer>0){
+   g.save();g.globalAlpha=clamp01(p.timer);g.font='bold 9px sans-serif';g.textAlign='center'
+   g.fillStyle=wood;g.fillText('+'+p.earned,x,y-32+p.timer*4)
+   g.fillStyle=light;g.fillText('+'+p.earned,x,y-33+p.timer*4);g.restore()
+  }
+  if(mode==='queue'){
+   box(x-5,y-28,10,5,vanilla,2,timber,.6)
+   for(let j=-1;j<=1;j++)disk(x+j*2.5,y-25.7-.47*sin(t*4+j*2),.69,timber)
+  }
  }
 }
 
-const $=q=>document.querySelector(q),view=$('#view'),ctx=view.getContext('2d',{alpha:false})
-const bg=document.createElement('canvas')
-const saveKey='cloud-inn.v1',now=()=>Date.now(),secs=end=>Math.max(0,Math.ceil((end-now())/1000))
-let messageTimer,storageOK=true,recovered=false,loaded=false,prev=null,blocked=false,keepOld=false
-function toast(msg){
- const a=$('#toast');a.textContent=msg;a.className='show';clearTimeout(messageTimer);messageTimer=setTimeout(()=>a.className='',2550)
+// An uncluttered passenger camera with a map of the decks.
+function setTour(on){
+ if(on===touring)return
+ if(on)oldView={zoom,dx,dy}
+ else{
+  if(oldView){zoom=oldView.zoom;dx=oldView.dx;dy=oldView.dy}
+  oldView=null;follow=-1
+ }
+ touring=on;document.body.classList.toggle('tour',on)
+ $('#viewMode').hidden=!on
+ pointer.clear()
+}
+function watch(i){
+ const p=tripOf(s,i)
+ if(!p){toast('这位访客已经离艇');return}
+ const starting=!touring||follow<0
+ setTour(true)
+ follow=i;snapTo=true;closeSheet()
+ if(starting)zoom=(W<660?Math.min(3.5,W/110):Math.min(4.85,W/190))/baseScale
+ watchHUD()
+}
+function nextPerson(step){
+ const list=manifest(s)
+ const i=list.findIndex(p=>p.i===follow)
+ const j=i<0?(step===1?0:list.length-1):(i+step+list.length)%list.length
+ watch(list[j].i)
+}
+function lookAround(){
+ const all=manifest(s)
+ let p=all.find(p=>p.mode==='use'&&[1,4,12,5].includes(p.id))||all.find(p=>p.mode==='use')||all[0]
+ if(p)watch(p.i)
+}
+function centerRoom(k,z=null){
+ if(!s.rooms[k])return
+ follow=-1
+ const factor=z??Math.min(W/115,H/97,4.6)
+ zoom=factor/baseScale
+ dx=(168+(s.right-s.left)*42-leftOf(k)-52)*factor
+ dy=((s.decks-2)*30-floorOf(k)+24)*factor
+ if(touring)watchHUD()
+}
+function roomTour(k){
+ setTour(true);centerRoom(k);closeSheet()
+}
+function statusOf(p){
+ if(onLadder(p))return (p.floor>p.y?'下楼':'上楼')+' · '+(p.key?plans[p.id][0]:'甲板')
+ return guestText(p)
+}
+function needsText(p){return '饥饿 '+Math.floor(p.needs[0])+'　困倦 '+Math.floor(p.needs[1])+'　玩心 '+Math.floor(p.needs[2])}
+function watchHUD(){
+ if(!touring)return
+ let p=tripOf(s,follow)
+ if(!p&&follow!==-1){follow=-1;toast('访客回到了甲板，旅途结束')}
+ const title=$('#watchTitle'),detail=$('#watchDetail'),progress=$('#using')
+ if(p){
+  const level=atFloor(p)&&p.y>-6?' · '+Math.round((p.y+6)/60)+' 层':''
+  title.textContent=aliasFor(p)+'　'+statusOf(p)+level
+  detail.textContent=needsText(p)
+  progress.style.width=p.mode==='use'?(100*clamp01(1-p.timer/duration[p.id])).toFixed(1)+'%':'0%'
+ }else{
+  title.textContent='自由观景 · '+(s.flight?'飞往'+place(s.flight.to):place(s.port))
+  detail.textContent='点小人跟随，点小地图换舱'
+  progress.style.width='0%'
+ }
+ updateInset()
+}
+function updateInset(){
+ const el=$('#inset'),c=el.getContext('2d'),w=el.width,h=el.height
+ if(!w||!h||!scale)return
+ const cw=(w-16)/(4+s.left+s.right),ch=(h-16)/s.decks
+ c.clearRect(0,0,w,h)
+ const px=x=>8+(s.left+x/84)*cw,py=y=>8+y/60*ch
+ for(const k in s.rooms){
+  const r=s.rooms[k],x=px(leftOf(k)),y=py(floorOf(k)-54)
+  c.fillStyle=r.due?'#b07144':r.id<0?'#5e7c7b':r.id===2?'#7eb19c':['#eba778','#a8d1ce','#e9c890'][need(r.id)]
+  c.fillRect(x+1.75,y+1.8,cw-3.5,ch-3.6)
+ }
+ const p=tripOf(s,follow),x=p?p.x:(W*.5-ox)/scale,y=p?p.y-13:((H-10)*.5-oy)/scale
+ const ax=px(x),ay=py(y)
+ const vw=Math.min(w-7,Math.max(21,W/(84*scale)*cw)),vh=Math.min(h-7,Math.max(16,(H-165)/(60*scale)*ch))
+ c.lineWidth=3;c.strokeStyle='#fff7de';c.strokeRect(Math.max(3,Math.min(w-3-vw,ax-vw/2)),Math.max(3,Math.min(h-3-vh,ay-vh/2)),vw,vh)
+ c.fillStyle='#eb5537';c.beginPath();c.arc(Math.max(7,Math.min(w-7,ax)),Math.max(8,Math.min(h-8,ay)),7,0,Math.PI*2);c.fill();c.stroke()
+}
+function jumpFromMap(e){
+ if(!touring)return
+ const c=$('#inset'),bounds=c.getBoundingClientRect()
+ const u=e.detail===0?.5:(e.clientX-bounds.left)/bounds.width,v=e.detail===0?.5:(e.clientY-bounds.top)/bounds.height
+ const col=Math.floor(Math.max(0,Math.min(.999,(u*c.width-8)/(c.width-16)))*(4+s.left+s.right))-s.left
+ const row=Math.floor(Math.max(0,Math.min(.999,(v*c.height-8)/(c.height-16)))*s.decks)
+ centerRoom(col+','+row,Math.max(Math.min(2.36,W/132),scale))
+}
+function tapWorld(x,y,duration){
+ const all=[...targets].reverse()
+ const hit=all.find(u=>u.a!=='person'&&x>=u.x&&x<u.x+u.w&&y>=u.y&&y<u.y+u.h)
+ if(scale<.57&&(!hit||hit.a!=='guest')&&hit){
+  const key=hit.b
+  centerRoom(key,touring?2.38:1.38)
+  if(!touring)toast('已放大，再点舱位即可管理')
+  return
+ }
+ const allow=touring||duration>420
+ let actor=null,near=Infinity
+ if(allow||scale>=1.45){
+  for(const u of all){
+   if(u.a!=='person')continue
+   const d=Math.hypot((x-u.x-u.w/2)*1.2,(y-u.y-u.h/2))
+   if(d<near&&d<=(allow?Math.max(11,17/scale):9)){actor=u.b;near=d}
+  }
+ }
+ if(actor!=null&&(allow||hit?.a==='room')){watch(+actor);return}
+ if(touring){
+  if(hit?.a==='room')centerRoom(hit.b,Math.max(scale,Math.min(3.2,W/115)))
+  else{follow=-1;watchHUD()}
+  return
+ }
+ if(hit)run(hit.a,String(hit.b))
+}
+function renderCamera(p,m,ext,t,dt){
+ const {x,y}=locationInCabin(p,t)
+ const bias=p.mode==='use'&&p.key?(leftOf(p.key)+42-x)*.36:0
+ const mx=(m-10-x-bias)*scale,my=(18-y+ext/2)*scale
+ const a=snapTo?1:1-Math.exp(-dt*9)
+ dx+=(mx-dx)*a;dy+=(my-dy)*a;snapTo=false
+}
+function takePicture(){
+ const card=document.createElement('canvas')
+ card.width=view.width;card.height=view.height
+ const gc=card.getContext('2d')
+ if(separateLayers&&bodyCache){
+  gc.drawImage(bg,0,0,card.width,card.height)
+  gc.setTransform(d*scale,0,0,d*scale,ox*d,oy*d)
+  gc.drawImage(bodyCache.c,bodyCache.x,-176,bodyCache.w,bodyCache.h);gc.resetTransform()
+ }
+ gc.drawImage(view,0,0)
+ gc.scale(d,d)
+ const traveller=tripOf(s,follow)
+ const title=traveller?aliasFor(traveller)+'的旅程　·　'+guestText(traveller):'云上旅馆　·　'+s.name+'　/　'+(s.flight?'飞往'+place(s.flight.to):place(s.port))
+ gc.font='bold 15px sans-serif'
+ const w=Math.min(W-32,Math.ceil(gc.measureText(title).width+34))
+ gc.fillStyle='#183a42ec'
+ gc.beginPath();if(gc.roundRect)gc.roundRect(16,H-58,w,39,13);else gc.rect(16,H-58,w,39);gc.fill()
+ gc.fillStyle=vanilla;gc.fillText(title,32,H-33,w-31)
+ const id=now()
+ sheet('旅行明信片','<div id="postcard">正在冲印…</div>','camera')
+ const pane=$('#postcard')
+ function show(url){
+  card.width=card.height=1
+  if(!pane.isConnected){if(url.startsWith('blob:'))URL.revokeObjectURL(url);return}
+  const img=document.createElement('img')
+  img.alt='飞艇实景'
+  img.style.cssText='display:block;width:100%;max-height:56vh;object-fit:contain;-webkit-touch-callout:default;border-radius:9px;user-select:auto;-webkit-user-select:auto'
+  img.src=url
+  const a=document.createElement('a');a.href=url;a.download='旅行明信片-'+id+'.png'
+  a.className='btn wide';a.textContent='下载图片';a.style.cssText='display:block;text-align:center;text-decoration:none'
+  const note=document.createElement('small');note.textContent='长按画面保存到手机，或使用下方下载。'
+  pane.replaceChildren(img,note,a)
+  if(url.startsWith('blob:'))pictureURL=url
+ }
+ if(card.toBlob)card.toBlob(b=>show(b?URL.createObjectURL(b):card.toDataURL('image/png')),'image/png')
+ else show(card.toDataURL('image/png'))
+}
+let pictureURL=null
+function releasePicture(){
+ if(!pictureURL)return
+ const url=pictureURL;pictureURL=null
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+
+// The manifest is live. Only update text while the captain is choosing a guest.
+const albumTitle=()=> '旅途相册　'+pagesCount(s)+' / '+memoryIDs.length+(badgesReady(s)?'　·　可领奖':'')
+const albumLink=()=>button('album',albumTitle(),'','wide albumLink'+(badgesReady(s)?'':' flat'))
+const roster=()=>[...(s.visitors||[]).filter(Boolean),...s.guests]
+const snapList=()=>roster().map(p=>p.i+'-'+(p.look??p.i)).join(',')
+const matches=(p,n)=>n===3?onLadder(p):p.mode==='use'&&need(p.id)===n
+let rosterID=''
+function ledger(){
+ const list=roster()
+ rosterID=snapList()
+ sheet('旅客与收入',`<div class="balance"></div>`+albumLink()+
+ '<div class="quickLook">'+['用餐','休息','娱乐','上下楼'].map((label,n)=>button('spot',label,n,'flat')).join('')+'</div>'+
+ '<small>点上方的活动，跟着旅客看一看。加建客房可容纳最多 48 名住客，另可接待 2 名甲板访客。</small>'+
+ list.map(p=>`<div class="row traveller" data-actor="${p.i}"><i data-person="${p.look??p.i}"></i><div><b></b><small></small></div>${button('follow','跟随',p.i,p.i>=48?'':'flat')}</div>`).join(''),'pilot')
+ document.querySelectorAll('[data-person]').forEach(a=>{
+  const c=document.createElement('canvas');c.width=76;c.height=96;c.style.width='38px';c.style.height='48px'
+  g=c.getContext('2d');g.scale(4,4);g.lineCap='round';g.lineJoin='round';portrait(9.5,23,+a.dataset.person);a.append(c)
+ })
+ ledgerTick()
+}
+function ledgerTick(){
+ if(rosterID!==snapList()){
+  const pane=$('#inner'),y=pane.scrollTop
+  ledger();pane.scrollTop=y;return
+ }
+ $('.balance').textContent=s.coin.toLocaleString('en-US')+' 金币　'+s.power+' 电力　'+s.xp+' 经验\n营业 '+s.visits+' 人次　心愿 '+s.served+' 次　消费 '+(s.happy||0)+' 次'
+ const list=roster()
+ document.querySelectorAll('.quickLook button').forEach((el,i)=>{
+  const n=list.filter(p=>matches(p,i)).length
+  el.disabled=!n;el.textContent=['用餐','休息','娱乐','上下楼'][i]+' '+n
+ })
+ document.querySelectorAll('[data-actor]').forEach(el=>{
+  const p=tripOf(s,+el.dataset.actor)
+  el.querySelector('b').textContent=(p.i>=48?'访客 ':'')+aliasFor(p)+' · '+statusOf(p)
+  el.querySelector('small').textContent=needsText(p)
+ })
+}
+function watchActivity(i){
+ const list=roster().filter(p=>matches(p,i)).sort((a,b)=>b.timer-a.timer)
+ const p=list.find(p=>p.i!==follow)||list[0]
+ if(!p)return toast('这项活动刚刚结束，稍后再来吧')
+ watch(p.i)
+}
+const memoryTitles=['云端午睡','热腾腾的午餐','','一张老唱片','窗边一页书','小球飞过网','举起一对哑铃','蒸汽里的花香','爬上岩壁','绕着灯光转','追着浪花跑','花香入梦','柠檬蛋糕','南十字星','和小鱼打招呼']
+function pictureFor(el){
+ const id=+el.dataset.scene,page=s.album?.[id],c=document.createElement('canvas')
+ c.width=420;c.height=300
+ g=c.getContext('2d');g.scale(5,5);g.lineCap='round';g.lineJoin='round'
+ const t=id===6?2.95:2.8+id*.18
+ roomArt(id,t)
+ if(page){
+  const p={i:page.look,dish:page.port,dir:1,mode:'use',key:'0,0',timer:duration[id]*(id===10?.72:.52),id,slot:0,x:slotX(id,0),y:54}
+  const pos=locationInCabin(p,t)
+  play(pos.x,pos.y,p,t,pos)
+ }
+ el.prepend(c)
+}
+function albumSheet(){
+ const tabs=badges.map(([n,title,award],i)=>{
+  const own=s.prizes&(1<<i),ready=!own&&pagesCount(s)>=n
+  return button('badge','<b>'+title+'</b><small>'+(own?'已收下':ready?'领 '+award+' 金币':n+' 张解锁')+'</small>',i,own?'collected':ready?'':'flat',!ready)
+ }).join('')
+ const scenes=memoryIDs.map(id=>{
+  const page=s.album?.[id],r=plans[id],first=page&&(page.look<48?people[page.look]:visitNames[page.look-48])
+  const note=page?first+' · '+place(page.port)+'　×'+page.count:own(s,id)?'等待第一位旅客':s.known.includes(id)||r[4]<0?'可建造':place(r[4])+' · 市场'
+  return '<button class="scene'+(page?'':' locked')+'" data-scene="'+id+'" data-a="visitScene" data-b="'+id+'"><b>'+(page?id===1?localDishes[page.port]:memoryTitles[id]:r[0])+'</b><small>'+note+'</small></button>'
+ }).join('')
+ sheet('旅途相册 · '+pagesCount(s)+' / 14','<small>旅客完成活动，就会留下第一位体验者的纪念插画。点画面可走近看，集齐插画可领取飞艇装饰。</small><div class="awards">'+tabs+'</div><div class="stamps">'+scenes+'</div>'+button('ledger','查看旅客名册','','wide blue'),'camera')
+ document.querySelectorAll('[data-scene]').forEach(pictureFor)
+}
+function visitScene(id){
+ const list=roster().filter(p=>p.key&&p.id===id&&s.rooms[p.key]?.id===id&&!s.rooms[p.key].due)
+ const p=list.find(p=>p.mode==='use')||list[0]
+ if(p){watch(p.i);return}
+ const k=openTo(s,id)[0]
+ if(k){roomTour(k);return}
+ if(s.known.includes(id)){run('build');return}
+ const port=plans[id][4]
+ if(port<0)return toast('请先建造'+plans[id][0])
+ run(port===s.port&&!s.flight?'market':'route',String(port))
+}
+function albumTick(){
+ const name=albumTitle()
+ document.querySelectorAll('.albumLink').forEach(a=>{a.classList.toggle('flat',!badgesReady(s));if(a.textContent!==name)a.textContent=name})
+ if(active==='album'&&document.querySelectorAll('[data-scene]:not(.locked)').length!==pagesCount(s)){
+  const el=$('#inner'),y=el.scrollTop
+  albumSheet();el.scrollTop=y
+ }
+}
+function trimControls(){
+ if(!s.prizes)return '<small>在旅客名册中收集旅途插画，解锁彩旗、灯串和金色飞翼。</small>'
+ return '<div class="bar trims">装饰 '+badges.map(([n,t],i)=>(s.prizes&(1<<i))?button('toggleTrim',t,i,s.trims&(1<<i)?'':'flat'):'').join('')+'</div>'
+}
+
+// Do not let an older background tab take ownership of a newer save.
+let lastPrimary=null
+function conflict(){
+ if(blocked)return
+ blocked=true;pendingSave=null;active=''
+ sheet('其他窗口已有新进度','<p>已暂停这个窗口的自动存档，避免覆盖另一份进度。可先下载这里的存档，再重新载入。</p>'+button('export','下载本窗口存档','','wide flat')+button('reload','载入最新进度','','wide'),'book')
+}
+function checkOwner(){
+ if(blocked)return false
+ try{if(localStorage.getItem(saveKey)!==lastPrimary){conflict();return false}}catch{}
+ return true
 }
 function load(){
- for(let key of [saveKey,saveKey+'.bak',saveKey+'.before84']){
-  try{const raw=localStorage.getItem(key);if(!raw)continue
+ for(let key of [saveKey,saveKey+'.bak',saveKey+'.manual',saveKey+'.beforeRestore',saveKey+'.before84']){
+  try{
+   const raw=localStorage.getItem(key)
+   if(key===saveKey)lastPrimary=raw
+   if(!raw)continue
    const a=JSON.parse(raw)
-   if(valid(a)){prev=raw;loaded=true;keepOld=(a.decks??2)<=4;a.decks??=2;a.light??=0;return a}
+   if(valid(a)){
+    prev=raw;loaded=true;keepOld=(a.decks??2)<=4
+    return normalise(a)
+   }
    recovered=true
   }catch{recovered=true}
  }
  return fresh(now())
 }
-let s=load()
 function save(){
- if(blocked)return
+ if(!checkOwner())return false
  try{
-  if(keepOld&&prev){try{if(!localStorage.getItem(saveKey+'.before84'))localStorage.setItem(saveKey+'.before84',prev);keepOld=false}catch{}}
-  s.saved=now();const next=JSON.stringify(s)
-  if(prev)localStorage.setItem(saveKey+'.bak',prev)
-  localStorage.setItem(saveKey,next);prev=next;storageOK=true
- }catch{if(storageOK)toast('本地存储不可用，请在手册中导出存档');storageOK=false}
+  if(keepOld&&prev){
+   try{if(!localStorage.getItem(saveKey+'.before84'))localStorage.setItem(saveKey+'.before84',prev);keepOld=false}catch{}
+  }
+  if(lastPrimary&&!prev&&recovered&&!localStorage.getItem(saveKey+'.unreadable'))localStorage.setItem(saveKey+'.unreadable',lastPrimary)
+  s.saved=now()
+  const next=JSON.stringify(s)
+  localStorage.setItem(saveKey,next)
+  lastPrimary=next
+  try{if(prev&&prev!==next)localStorage.setItem(saveKey+'.bak',prev)}catch{}
+  prev=next;storageOK=true;return true
+ }catch{if(storageOK)toast('无法写入存档，请从航行手册下载备份');storageOK=false;return false}
 }
-window.addEventListener('storage',e=>{
- if(e.key===saveKey&&e.newValue!==prev&&e.newValue&&localStorage.getItem(saveKey)===e.newValue){blocked=true;toast('另一个标签页已存档，请刷新后继续')}
-})
+function readSlot(slot){
+ try{
+  const p=JSON.parse(localStorage.getItem(saveKey+slot))
+  if(valid(p))return p
+ }catch{}
+ return null
+}
+function summaryLine(p){
+ const time=new Date(p.saved)
+ const date=Number.isFinite(time.getTime())?time.toLocaleString('zh-CN',{hour12:false}):''
+ return date+'<br>'+(p.decks??2)+' 层 '+Object.keys(p.rooms).length+' 舱 · '+p.coin+' 金币 · '+place(p.port)
+}
+function checkpointMenu(){
+ const p=readSlot('.manual'),before=readSlot('.beforeRestore')
+ sheet('本机备份','<p>在改建或出发前留一份进度。自动存档不会覆盖这里的手动备份。</p><small>当前旅馆</small><p>'+summaryLine(s)+'</p>'+
+ button('checkpoint',p?'更新手动备份':'创建手动备份','','wide')+
+ (p?row('手动备份',summaryLine(p),button('previewSlot','载入','.manual','flat')):'')+
+ (before?row('上次恢复前',summaryLine(before),button('previewSlot','载入','.beforeRestore','flat')):'')+
+ '<small class="intro">仅保存在当前浏览器。切换设备或清理浏览记录前，可下载存档文件。</small>'+
+ button('export','下载当前存档','','wide flat')+button('book','返回航行手册','','wide blue'),'book')
+}
+function makeCheckpoint(confirm=false){
+ if(!confirm&&readSlot('.manual')){
+  sheet('更新手动备份','将用现在的旅馆替换原有手动备份。'+button('confirmSlot','确认更新','','wide')+button('slots','保留原备份','','wide flat'));return
+ }
+ if(!save())return
+ try{
+  localStorage.setItem(saveKey+'.manual',prev)
+  if(localStorage.getItem(saveKey+'.manual')!==prev)throw Error()
+ }catch{toast('本机备份未能写入，请下载存档');return}
+ checkpointMenu();toast('已保存手动备份')
+}
+function previewSave(a){
+ if(!valid(a))throw Error('这份备份不可用')
+ normalise(a);populate(a)
+ pendingSave=a;active=''
+ sheet('恢复存档','<p>要用以下存档替换当前进度吗？</p><p>'+summaryLine(a)+'</p>'+button('restore','确认恢复','','wide')+button('close','取消','','wide flat'))
+}
+function restoreGame(){
+ if(!pendingSave)return
+ if(!checkOwner())return
+ const previous=s,replacement=pendingSave
+ try{
+  localStorage.setItem(saveKey+'.beforeRestore',JSON.stringify(s))
+ }catch{
+  if(storageOK){toast('暂时无法保留恢复前的进度，请下载备份后重试');return}
+ }
+ if(touring)setTour(false)
+ s=replacement;pendingSave=null;populate(s);follow=-1;fit();puffs=[]
+ advance(s,now())
+ if(!save()&&blocked){s=previous;return}
+ hud();closeSheet();toast(storageOK?'已载入存档':'已在内存中载入，请下载存档以免丢失')
+}
+window.addEventListener('storage',e=>{if(e.key===saveKey||e.key===null)checkOwner()})
+
+const $=q=>document.querySelector(q),view=$('#view'),ctx=view.getContext('2d',{alpha:true})
+const bg=$('#skyView')||document.createElement('canvas')
+const saveKey='cloud-inn.v1',now=()=>Date.now(),secs=end=>Math.max(0,Math.ceil((end-now())/1000))
+let messageTimer,storageOK=true,recovered=false,loaded=false,prev=null,blocked=false,keepOld=false
+function toast(msg){
+ const a=$('#toast');a.textContent=msg;a.className='show';clearTimeout(messageTimer);messageTimer=setTimeout(()=>a.className='',2550)
+}
+let s=load()
 function settle(){
  let was=s.flight
  const finished=Object.keys(s.rooms).filter(k=>s.rooms[k].due&&s.rooms[k].due<=now())
  if(advance(s,now())){
   for(let k of finished)puffs.push({k,born:now(),kind:'done'})
+  if(finished.length&&['build','browse','move'].includes(active)&&!$('#overlay').hidden){
+   const el=$('#inner'),y=el.scrollTop
+   if(active==='move')run(active,arg);else buildSheet('',active==='browse'?arg:'')
+   el.scrollTop=y
+  }
   if(was&&!s.flight)toast('抵达'+places[s.port][0]+'！  运费 +'+was.reward+' 金币')
   save();hud()
  }
@@ -1117,7 +2234,9 @@ function icons(){
  })
 }
 function hud(){
- $('#guests b').textContent=follow>=0&&s.guests[follow]?people[follow]+' · '+guestText(s.guests[follow]):'旅客 '+s.guests.length
+ $('#guests b').textContent='旅客 '+manifest(s).length
+ $('#guests').classList.toggle('ready',!!badgesReady(s));$('#journal').classList.toggle('ready',!!badgesReady(s))
+ if(touring)watchHUD()
  let l=rank(s);$('.shipname').textContent=s.name;$('#level').textContent='Lv.'+l
  $('#xp').max=(2*l-1)*40;$('#xp').value=s.xp-(l-1)**2*40
  $('#money').textContent=s.coin.toLocaleString('en-US');$('#energy').textContent=s.power
@@ -1128,19 +2247,30 @@ function hud(){
  $('#destination span').textContent=s.flight?'飞往 '+places[s.flight.to][0]+' · '+secs(s.flight.end)+' 秒':places[s.port][0]+' · 已靠港'
 }
 let puffs=[]
+let touring=false,oldView=null,snapTo=false
+const separateLayers=typeof document.getElementById==='function'&&!!document.getElementById('bodyLayer')
 let baseScale=1,W,H,d,zoom=0,dx=0,dy=0,scale=1,ox,oy,targets=[],pointer=new Map(),gesture,lastFrame=0,lastSky=-1
+const lowWide=()=>H<=580&&W>=600
+function padding(){
+ if(lowWide())return [53,67]
+ if(W<=599&&H<=760)return [101,H<=580?169:194]
+ return [W<=660?122:76,W<660?194:190]
+}
+let rescale=false
 function resize(){
+ if(zoom&&zoom!==1)rescale=true
  W=view.clientWidth;H=view.clientHeight;d=Math.min(devicePixelRatio||1,2.5,Math.sqrt(4100000/(W*H)))
  view.width=Math.round(W*d);view.height=Math.round(H*d)
  bg.width=Math.round(W*Math.min(d,1.45));bg.height=Math.round(H*Math.min(d,1.45));lastSky=-1
  ctx.imageSmoothingEnabled=true
- pointer.clear()
+ pointer.clear();if(touring)snapTo=true
 }
 window.addEventListener('resize',resize);resize()
-function fit(){dx=dy=0;zoom=1}
+function fit(){dx=dy=0;zoom=1;rescale=false}
 function adjust(f,x=W/2,y=H/2){
+ if(!zoom||!baseScale)return
  const z=Math.max(.78,Math.min(5.6/baseScale,zoom*f)),u=z/zoom
- const cy=(H+(H<=580?-14:W<660?-68:-114))/2
+ const [top,bot]=padding(),cy=(H+(touring?-12:top-bot))/2
  dx=(dx+W/2-x)*u+x-W/2;dy=(dy+cy-y)*u+y-cy;zoom=z
 }
 function hit(x,y,w,h,a,b){targets.push({x,y,w,h,a,b})}
@@ -1148,55 +2278,68 @@ function label(x,y,txt){
  let w=txt.length*8+10
  block(x-w/2,y-8,w,16,cream);g.font='bold 11px sans-serif';g.fillStyle=ink;g.textAlign='center';g.fillText(txt,x,y+4)
 }
+let dotCache
+function smallPayment(x,y,power){
+ if(!dotCache){
+  const old=g,c=document.createElement('canvas');c.width=96;c.height=48
+  g=c.getContext('2d');g.scale(3,3)
+  ring(8,8,5.8,'#ffc454',timber);ring(8,8,3.6,'#eea636',light);rect(7.2,6,1.6,4,light)
+  ring(24,8,5.8,'#a2e0da',timber);bolt(24,8,.43)
+  g=old;dotCache=c
+ }
+ g.drawImage(dotCache,power?48:0,0,48,48,x-8,y-8,16,16)
+}
 function frame(ms){
  requestAnimationFrame(frame)
- if(ms-lastFrame<1000/32||document.hidden)return
- if(!blocked)sim(s,Math.min(.12,(ms-lastFrame)/1000))
+ if(ms-lastFrame<(separateLayers&&!$('#overlay').hidden?65:1000/34)||document.hidden||blocked)return
+ const dt=Math.min(.24,(ms-lastFrame)/1000)
+ if(!blocked){let rem=dt;while(rem>.05){sim(s,.05);rem-=.05}sim(s,rem)}
  lastFrame=ms
  const t=ms/1000,l=-s.left*84,r=336+s.right*84,m=(r+l)/2,n=r-l+216,ext=(s.decks-2)*60
  if(lastSky<0||ms-lastSky>(s.flight?165:290)){
   const unit=W<660?1.2:1.6
-  g=bg.getContext('2d');g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
+  g=bg.getContext('2d',{willReadFrequently:true});g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
   sky(W/unit,H/unit,t,s);g.restore();lastSky=ms
  }
- ctx.drawImage(bg,0,0,view.width,view.height)
- let top=H<=580?52:W<660?122:76,bot=H<=580?66:190
+ if(separateLayers)ctx.clearRect(0,0,view.width,view.height)
+ else ctx.drawImage(bg,0,0,view.width,view.height)
+ const [top,bot]=padding()
  baseScale=Math.max(.16,Math.min(W/(n+10),(H-top-bot)/(356+ext),3.1))
- if(!zoom)zoom=W<660&&H>580?Math.min(2.8,Math.max(1,.91/baseScale)):1
+ if(rescale){zoom=Math.max(.78,Math.min(5.6,scale)/baseScale);rescale=false}
+ if(!zoom)zoom=W<660&&!lowWide()?Math.min(2.8,Math.max(1,Math.min(.94,(H-top-bot)/(339+ext))/baseScale)):1
  scale=baseScale*zoom
- if(follow>=0&&s.guests[follow]){let p=s.guests[follow];dx=(m-p.x-10)*scale;dy=(18-p.y+ext/2)*scale}
- dx=Math.max(-n*scale*.46,Math.min(n*scale*.46,dx));dy=Math.max(-(156+ext/2)*scale,Math.min((156+ext/2)*scale,dy))
+ if(follow>=0&&tripOf(s,follow))renderCamera(tripOf(s,follow),m,ext,t,dt)
+ dx=Math.max(-n*scale*.46,Math.min(n*scale*.46,dx));dy=Math.max(-(172+ext/2)*scale,Math.min((172+ext/2)*scale,dy))
  ox=W/2-m*scale+dx+10*scale
- oy=(H+top-bot)/2+dy-ext*scale/2+sin(t*1.4)*2*scale
+ oy=(H+(touring?-12:top-bot))/2+dy-ext*scale/2+sin(t*1.4)*2*scale
  g=ctx;g.save();g.setTransform(d*scale,0,0,d*scale,ox*d,oy*d);g.lineCap='round';g.lineJoin='round'
  targets=[]
  hull(l,r,t,s)
  let bubbles=[]
+ const busy=new Set(manifest(s).filter(p=>p.mode==='use').map(p=>p.key))
  for(let [k,a] of Object.entries(s.rooms)){
   const [i,j]=k.split(',').map(Number),x=i*84,y=j*60
   if(ox+(x+88)*scale<0||ox+(x-4)*scale>W||oy+(y+61)*scale<0||oy+(y-18)*scale>H)continue
   hit(x,y,84,60,'room',k)
   g.save();g.translate(x,y)
-  if(!a.due)movingParts(a.id,t)
+  if(!a.due)movingParts(a.id,t,busy.has(k))
   if(a.due){
    for(let j=0;j<6;j++)poly(j%2?ink:gold,j*12+7,42,j*12+19,42,j*12+13,51,j*12+1,51)
    const pct=Math.max(0,1-(a.due-now())/(a.id<0?3000:a.lv>1?4000:5000))
    block(10,35,64,6,wood);rect(11,36,Math.floor(62*pct),4,'#77de82')
    label(42,23,secs(a.due)+'s')
-  }else if(a.id===-1){
+  }else if(!touring&&a.id===-1){
    ring(42,31,15,teal);rect(33,29,19,5,light);rect(40,22,5,19,light)
-  }else if(a.id>=0){
-
-
+  }else if(!touring&&a.id>=0){
    if(a.stock)bubbles.push([x+42,y+8+sin(3*t+i)*1.25,a.id===2?'bolt':'coin',k])
    if(a.until>now())bolt(72,16,.77)
    for(let j=1;j<a.lv;j++)rect(j*5,6,4,3,'#ffdb33')
   }
   g.restore()
  }
- drawPeople(s,t)
+ drawPeople(s,t,touring)
  puffs=puffs.filter(p=>now()-p.born<1050)
- for(let p of puffs){
+ for(let p of touring?[]:puffs){
   let u=(now()-p.born)/1050,X=leftOf(p.k)+42,Y=floorOf(p.k)-34-28*u
   g.save();g.globalAlpha=1-u*u
   if(puffs.length>18&&p.kind!=='done'){disk(X,Y,3,p.kind==='cash'?gold:teal);g.restore();continue}
@@ -1212,21 +2355,17 @@ function frame(ms){
  const z=Math.min(.94,Math.max(.61,.89/scale))
  const dense=bubbles.length>14&&scale<1.55
  for(let [x,y,what,k] of bubbles){
-  if(dense){x+=24;ring(x,y,5.8,what==='bolt'?'#a2e0da':'#ffc454',timber);if(what==='bolt')bolt(x,y,.43);else {ring(x,y,3.6,'#eea636',light);rect(x-.8,y-2,1.6,4,light)}}
+  if(dense){x+=24;smallPayment(x,y,what==='bolt')}
   else bubble(x,y,what,z)
   const w=dense?11:16*z
   hit(x-w,y-w,w*2,w*2,'one',k)
  }
  for(let i=0;i<2;i++){
-  let x=Math.round(m+(i?1:-1)*Math.min(150,(r-l)*.28)),y=-43+Math.round(sin(3*t+i)*2)
-  const wait=(s.wait?.[i]||0)-now()
-  if(wait<=0)human(x,-6,6+i,0,1.1,i?-1:1)
-  else if(wait>15500||wait<2500){
-   const f=wait>15500?(18000-wait)/2500:wait/2500
-   const ladder=stairs(s).reduce((a,b)=>Math.abs(x-b)<Math.abs(x-a)?b:a)
-   human(x+Math.min(1,f*1.5)*(ladder-x),-6+Math.max(0,f*3-2)*60,6+i,t,1.1,Math.sign(ladder-x)*(wait>15500?1:-1))
-  }
-  if(!(s.wait?.[i]>now())){bubble(x,y,'!',z);hit(x-19*z,y-19*z,38*z,38*z+18,'guest',i)}
+  if(s.visitors?.[i]||s.wait?.[i]>now())continue
+  let x=waitingX(s,i),y=-43+sin(3*t+i)*1.5
+  human(x,-6,visitLook(s,i),0,1.1,i?-1:1)
+  if(touring)continue
+  bubble(x,y,'!',z);hit(x-20*z,y-19*z,40*z,19*z+36,'guest',i)
  }
  g.restore()
 }
@@ -1235,30 +2374,28 @@ function track(){
  return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,dist:Math.hypot(a.x-b.x,a.y-b.y)}:a
 }
 view.onpointerdown=e=>{
- follow=-1
+ if(e.pointerType==='mouse'&&e.button!==0)return
  view.setPointerCapture(e.pointerId)
  pointer.set(e.pointerId,{x:e.clientX,y:e.clientY})
- gesture={...track(),startX:e.clientX,startY:e.clientY,moved:pointer.size>1}
+ gesture={...track(),startTime:e.timeStamp,startX:e.clientX,startY:e.clientY,moved:pointer.size>1}
 }
 view.onpointermove=e=>{
  if(!pointer.has(e.pointerId))return
  pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});let p=track()
  if(Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>(e.pointerType==='touch'?9:5))gesture.moved=true
- if(gesture.moved){if(gesture.dist&&p.dist)adjust(p.dist/gesture.dist,p.x,p.y);dx+=p.x-gesture.x;dy+=p.y-gesture.y}
+ if(gesture.moved){
+  follow=-1
+  if(gesture.dist&&p.dist)adjust(p.dist/gesture.dist,gesture.x,gesture.y)
+  dx+=p.x-gesture.x;dy+=p.y-gesture.y
+ }
  Object.assign(gesture,p)
 }
-view.onpointerup=view.onpointercancel=e=>{
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
  if(!pointer.delete(e.pointerId))return
  if(pointer.size){gesture={...track(),moved:true};return}
  if(gesture.moved||e.type!=='pointerup'||Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>9)return
  let x=(e.clientX-ox)/scale,y=(e.clientY-oy)/scale
- let a=[...targets].reverse().find(u=>x>=u.x&&x<u.x+u.w&&y>=u.y&&y<u.y+u.h)
- if(a&&scale<.57&&a.a!=='guest'){
-  let target=1.38
-  zoom=target/baseScale;dx=((336+(s.right-s.left)*84)/2-x-10)*target;dy=((s.decks-2)*30-y)*target
-  toast('已放大，再点一下舱位即可管理');return
- }
- if(a)run(a.a,String(a.b))
+ tapWorld(x,y,e.timeStamp-gesture.startTime)
 }
 view.onwheel=e=>{e.preventDefault();adjust(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)}
 function button(a,title,b='',cls='',off=false){
@@ -1275,27 +2412,47 @@ const opened=()=>Object.keys(s.rooms).filter(k=>s.rooms[k].id===-1&&!s.rooms[k].
 const comboText=id=>'搭配 '+plans[id][5].map(n=>plans[n][0]).join('、')+'，各增收 30%'
 let active='',arg=''
 function sheet(title,body,ic='book'){
+ releasePicture()
  $('#title').innerHTML=iconHTML(ic,30)+title
  $('#inner').innerHTML=body;$('#overlay').hidden=false;$('#inner').scrollTop=0;icons()
 }
-function closeSheet(){$('#overlay').hidden=true;active='';arg=''}
+function closeSheet(){if(blocked)return;releasePicture();$('#overlay').hidden=true;active='';arg='';pendingSave=null;$('#inner').replaceChildren()}
+const patronsAt=k=>manifest(s).filter(p=>p.key===k&&['use','queue','enter'].includes(p.mode))
+const seatCount=(list,id)=>'在用 '+list.filter(p=>p.mode==='use').length+' / '+capacity(id)+' 位 · 排队 '+list.filter(p=>p.mode==='queue').length+' 人'
+const activityButton=list=>list.length?'跟随 '+aliasFor(list[0])+' · '+guestText(list[0]):'走近看看 · 观景'
+function roomTick(k){
+ const busy=$('#busy')
+ if(!busy||!s.rooms[k])return
+ const list=patronsAt(k),r=s.rooms[k]
+ const price=$('#stockValue'),payment=$('[data-a="one"]'),activity=$('[data-a="meet"]')
+ if(price)price.textContent=r.stock
+ if(payment)payment.textContent='收取 '+yieldFor(s,k)*r.stock+' '+(r.id===2?'电力':'金币')
+ if(activity){
+  activity.textContent=activityButton(list)
+  activity.classList.toggle('blue',!!list.length)
+  activity.classList.toggle('flat',!list.length)
+ }
+ busy.textContent=seatCount(list,r.id)
+}
 function roomSheet(k){
  const r=s.rooms[k],id=r.id
  if(r.due)return sheet(roomName(k),'施工中，剩余 '+sec(r.due)+'。完工后自动开放。','build')
  if(id===-2)return sheet('清理储物间',row(roomName(k),'清理需 3 秒，完成后可自由建造。','',thumb(-2))+button('clear','清理 · 55 金币',k,'wide'),'build')
  if(id===-1)return buildSheet(k)
  const nextIncome=yieldFor({...s,rooms:{...s.rooms,[k]:{...r,lv:r.lv+1}}},k)
+ const patrons=patronsAt(k)
  const p=plans[id],unit=id===2?'电力':'金币',bonus=combo(s,k)
  let time=r.until>now()?Math.min((period(r)-(now()-r.last))/2,r.until-now()):0
  sheet(p[0]+' · Lv.'+r.lv,
- row(roomName(k),`每 ${p[3]} 秒 +${yieldFor(s,k)} ${unit} · 已存 ${r.stock}/${cap(r)}`,'',thumb(id))+
+ row(roomName(k),`每 ${p[3]} 秒 +${yieldFor(s,k)} ${unit} · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}`,'',thumb(id))+
  `<p class="${bonus?'good':''}">${bonus?'搭配生效 · ':''}${comboText(id)}</p>`+
- (id===2?'':'<small>在用 '+s.guests.filter(p=>p.key===k&&p.mode==='use').length+' / '+capacity(id)+' 位 · 排队 '+s.guests.filter(p=>p.key===k&&p.mode==='queue').length+' 人</small>')+
+ (id===1?'<p class="good">今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</p>':'')+
+ ('<small id="busy" '+(id===2?'hidden':'')+'>'+seatCount(patrons,id)+'</small>')+
  (r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<p>下一轮收益还需 '+sec(r.last+period(r)-time)+'</p>')+
  (r.lv<5?'<small>升至 Lv.'+(r.lv+1)+' 后，每轮 '+nextIncome+' '+unit+'，最多积存 '+(cap(r)+1)+' 轮。</small>':'')+
  button('upgrade',r.lv>=5?'已满级':'升级 · '+r.lv*90+' 金币（4 秒）',k,'wide blue',r.lv>=5)+
  button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍速度 45 秒 · 10 电力',k,'wide flat',r.until>now())+
- button('move','与其他舱位交换位置',k,'wide flat')+
+ button('meet',activityButton(patrons),k,patrons.length?'wide blue':'wide flat')+button('move','与其他舱位交换位置',k,'wide flat')+
  button('remove','拆除设施',k,'wide flat',id===0&&Object.values(s.rooms).filter(a=>a.id===0).length===1),'build')
 }
 function levels(){
@@ -1305,39 +2462,56 @@ function levels(){
 function sortedRooms(){
  return Object.keys(s.rooms).sort((a,b)=>a.split(',')[1]-b.split(',')[1]||parseInt(a)-parseInt(b))
 }
-function buildSheet(k){
+function buildSheet(k,filter=''){
  if(!k){
-  const all=sortedRooms()
-  return sheet('选择舱位',`<p>空舱可直接建造。相邻的配套设施能增加收益，点房间可查看搭配。</p>`+
-  (!opened().length&&all.length<84?button('dock','前往船坞扩建','','wide'):'')+levels()+all.map(key=>{
-   let r=s.rooms[key];return row(roomName(key),r.due?'施工中':r.id===-2?'储物间':r.id===-1?'空舱':plans[r.id][0],button('room',r.id===-1?'建造':r.id===-2?'清理':'管理',key,r.id===-1?'':'flat'),thumb(r.id))
-  }).join(''),'build')
+  const all=sortedRooms(),open=opened(),store=all.filter(k=>s.rooms[k].id===-2&&!s.rooms[k].due)
+  const list=filter==='empty'?open:filter==='store'?store:all
+  const choices=[['','全部 '+all.length],['empty','空舱 '+open.length],['store','储物间 '+store.length]]
+  const filters='<div class="filterCabins">'+choices.map(([n,label])=>button('browse',label,n,n===filter?'':'flat')).join('')+'</div>'
+  return sheet('选择舱位','<small>空舱可直接建造。点设施可升级、调换位置或进入观景模式。</small>'+filters+
+  (!open.length&&all.length<84?button('dock','前往船坞扩建','','wide'):'')+(!filter?levels():'')+
+  (list.length?list.map(key=>{
+   let r=s.rooms[key],title=r.due?'施工中 · '+sec(r.due):r.id===-2?'储物间':r.id===-1?'空舱':plans[r.id][0]+' · Lv.'+r.lv
+   return row(roomName(key),title,button('room',r.due?'查看':r.id===-1?'建造':r.id===-2?'清理':'管理',key,r.id===-1&&!r.due?'':'flat'),thumb(r.id))
+  }).join(''):'<p class="intro">'+(filter==='empty'?'暂无空舱。可先清理储物间，或到船坞扩建。':'储物间已经全部清理好了。')+'</p>'),'build')
  }
  sheet(roomName(k)+' · 建造',`<small>施工需 5 秒，完工后自动接待旅客。</small>`+s.known.map(id=>{
   let p=plans[id];return row(p[0],p[3]+' 秒产 '+p[2]+(id===2?' 电力':' 金币')+'<br>'+comboText(id),button('work',p[1]+' 金币',k+'|'+id),thumb(id))
  }).join('')+button('market','去市场找更多图纸','','wide blue'),'build')
 }
 function guestSheet(i){
- let id=s.orders[i],wait=s.wait?.[i]
+ const p=s.visitors?.[i],id=s.orders[i],wait=s.wait?.[i]
+ if(p)return sheet('甲板访客',row(aliasFor(p),guestText(p),button('follow','跟随',p.i),thumb(p.id)),'pilot')
  if(wait>now())return sheet('甲板心愿','下一位旅客将在 '+sec(wait)+' 后到来。','pilot')
- sheet('甲板心愿',row(['小禾','阿杉','青岚','麦子','安娜'][(s.served+i)%5]+' 的心愿','想'+plans[id][6]+'。','',thumb(id))+
+ sheet('甲板心愿',row(visitNames[visitLook(s,i)-48]+' 的心愿','想'+plans[id][6]+'。','',thumb(id))+
  `<p>小费 ${30+id*3} 金币 · 经验 +8</p>`+
- (own(s,id)?button('serve','带客人前往'+plans[id][0],i,'wide'):button('build','先建造'+plans[id][0],'','wide')),'pilot')
+ (own(s,id)?button('serve','带客人前往'+plans[id][0],i,'wide')+button('walkWith','接待并跟随这位访客',i,'wide blue'):button('build','先建造'+plans[id][0],'','wide')+button('replaceOrder','换个心愿',i,'wide flat')),'pilot')
 }
+// Map labels are spaced independently of the trip distances.
+const coords=[[292,82],[358,52],[270,141],[136,102],[63,49],[351,182]]
+function controlY(a,b){return Math.max(18,Math.min(a[1],b[1])-31)}
 function chart(){
  const f=s.flight,here=s.port
- let pins=places.map(([n,x,y],i)=>`<button class="${i===here?'here':''}" style="left:${x/4}%;top:${y/2.16}%" data-a="route" data-b="${i}">${n}</button>`).join('')
- return `<div class="map"><svg viewBox="0 0 400 216"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#d8ffff" opacity=".6"/></pattern></defs><rect width="400" height="216" fill="url(#grid)"/><path fill="#e5d89b" stroke="#709e81" stroke-width="3" d="M18 71L40 52L36 33L71 17L89 37L108 33L136 12L227 9L243 24L305 13L348 26L320 47L325 76L301 95L278 99L292 128L272 127L251 103L219 123L202 90L182 86L172 104L137 80L105 62L81 70L58 54L45 72ZM50 85L90 74L142 89L159 120L142 154L118 181L99 166L90 128L49 119L36 100ZM301 168L345 145L374 170L362 200L327 189L300 194ZM255 139L307 133L320 143L283 146Z"/>
- ${places.map((p,i)=>i===here?'':`<path d="M${places[here][1]} ${places[here][2]}Q${(p[1]+places[here][1])/2} ${Math.min(p[2],places[here][2])-28} ${p[1]} ${p[2]}" fill="none" stroke="${f?.to===i?red:ink}" stroke-width="${f?.to===i?3:1.25}" stroke-dasharray="4 3"/>`).join('')}<g id="airship-pin"><ellipse cx="0" cy="0" rx="13" ry="6" stroke="#233950" stroke-width="2" fill="#ffb54b"/><path d="M-10 0L-17 -6V6Z M-6 6H6L4 10H-4Z" fill="#d95439" stroke="#233950"/><path d="M-8 -2H7" stroke="#fff6bd" stroke-width="2"/></g></svg>${pins}</div>`
+ const pins=coords.map(([x,y],i)=>`<button class="${i===here?'here':i===f?.to?'bound':''}" style="left:${x/4}%;top:${y/2.16}%" data-a="route" data-b="${i}">${place(i)}</button>`).join('')
+ const A=coords[here]
+ const paths=coords.map((B,i)=>i===here||f&&i!==f.to?'':`<path d="M${A.join(' ')}Q${(A[0]+B[0])/2} ${controlY(A,B)} ${B.join(' ')}" fill="none" stroke="${f?'#bb5035':'#467775'}" stroke-width="${f?3:1.6}" stroke-dasharray="5 3"/>`).join('')
+ return `<div class="map"><svg viewBox="0 0 400 216"><defs><pattern id="grid" width="25" height="24" patternUnits="userSpaceOnUse"><path d="M25 0H0V24" fill="none" stroke="#d9f1e3" opacity=".65"/></pattern>
+ <path id="coast" d="M14 71L25 52 41 58 51 44 68 37 62 23 91 6 100 15 96 34 112 29 125 17 182 9 210 15 235 9 253 20 293 12 332 20 341 29 321 41 300 41 311 60 298 67 309 75 295 94 277 103 284 114 274 125 263 112 255 123 267 141 256 138 242 108 230 99 212 116 205 134 191 117 186 100 156 94 181 114 159 125 142 95 120 91 113 79 102 71 87 70 92 81 75 68 65 59 40 73Z M35 85L55 77 93 81 104 91 131 92 155 131 167 130 149 151 133 161 121 192 106 204 96 190 89 171 83 144 52 135 28 140 21 112Z M320 156L336 150 345 161 356 147 373 166 380 180 368 200 343 194 332 181 305 188 298 170Z M258 146L284 151 304 148 283 156 270 153Z M329 64L346 47 343 59 332 71 322 71Z M145 183L151 169 154 178 150 188Z M38 29L47 35 40 45 30 40Z M301 114L314 108 322 121 311 129Z"/></defs>
+ <rect width="400" height="216" fill="url(#grid)"/><use href="#coast" fill="#9dbaa4" transform="translate(0 4)" stroke="#6d9c93" stroke-width="2"/><use href="#coast" fill="#e8d9a4" stroke="#fff2c5" stroke-width="2"/>
+ <path fill="#8caf87" d="M89 49L100 38 110 42 146 36 165 24 139 27 126 23 91 40ZM172 80L182 66 198 77 208 66 223 82 230 74 249 91Z M44 91L82 92 98 103 64 102 47 111Z M127 159L112 139 115 124 102 128 102 161 120 174ZM256 32L269 24 285 35 301 28 316 35Z"/>
+ <path fill="#fcf3cb" d="M177 72L182 66 188 70 184 69 182 72 181 70ZM203 72L208 66 214 73 208 70Z"/>
+ <g stroke="#fff2bf" fill="none" opacity=".84"><circle cx="35" cy="179" r="18"/><path d="M10 179H60M35 154V204M19 163L51 195M19 195L51 163"/></g>
+ <path d="M35 157L41 192 35 188 29 192Z" fill="#b25642" stroke="#fff4ca"/><path d="M35 157V188L29 192Z" fill="#ffdd90"/>
+ ${paths}<g id="airship-pin"><ellipse cx="0" cy="0" rx="14" ry="6" stroke="#51463d" stroke-width="1.5" fill="#f5c16f"/><path d="M-11 0L-18 -6V6Z M-7 6H7L5 10H-5Z" fill="#b64e37" stroke="#51463d"/><path d="M-11 -1H12" stroke="#b95a3b" stroke-width="3"/><circle cx="1" cy="-1" r="3" fill="#21505b" stroke="#fff4bf"/></g></svg>${pins}</div>`
 }
 function updateMap(){
  const marker=$('#airship-pin')
  if(!marker)return
- const f=s.flight,A=places[s.port],B=f?places[f.to]:A
+ const f=s.flight,A=coords[s.port],B=f?coords[f.to]:A
  const u=f?Math.min(1,Math.max(0,(now()-f.start)/(f.end-f.start))):0
- const x=A[1]+(B[1]-A[1])*u
- const y=A[2]*(1-u)**2+2*(1-u)*u*(Math.min(A[2],B[2])-28)+B[2]*u*u
- marker.setAttribute('transform','translate('+x+' '+(y-23)+') scale('+(A[1]>B[1]?-1:1)+' 1)')
+ const x=A[0]+(B[0]-A[0])*u
+ const y=f?A[1]*(1-u)**2+2*(1-u)*u*controlY(A,B)+B[1]*u*u:A[1]
+ marker.setAttribute('transform','translate('+x+' '+Math.max(11,y-27)+') scale('+(A[0]>B[0]?-1:1)+' 1)')
 }
 function mapSheet(){
  const f=s.flight
@@ -1359,17 +2533,12 @@ function dock(){
  sheet('船坞 · 改装与扩建',`<p>现有 ${s.decks} 层 ${Object.keys(s.rooms).length} 舱 · 上限 6 层 84 舱</p><small>新增楼层配备客房和餐厅。向左扩建赠客房，向右扩建赠餐厅。其余舱位可自由布置或清理。</small><p></p>`+
  ['left','right'].map((side,i)=>row((i?'右':'左')+'侧扩建',s[side]+' / 5',button('grow',s[side]===5?'已完成':extension(s)+' 金币',side,'',s[side]===5))).join('')+
  `<div class="row"><div>增建一层<small>现有 ${s.decks} 层 · 每层 ${4+s.left+s.right} 间</small></div>${button('floor',s.decks===6?'已完成':450*(s.decks-1)+' 金币','','',s.decks===6)}</div><div class="bar">天色 ${['自动','晴空','夜色'].map((name,i)=>button('light',name,i,s.light===i?'':'flat')).join('')}</div><div class="bar">飞艇名称</div><input id="rename" maxlength="8" aria-label="飞艇名称"><div class="bar">涂装 ${colors.map((c,i)=>`<button aria-label="涂装 ${i+1}" class="swatch ${s.paint===i?'active':''}" style="background:${c[1]}" data-a="paint" data-b="${i}"></button>`).join('')}</div><div class="bar">徽章 ${['星辰','弯月','爱心'].map((a,i)=>button('emblem',a,i,s.emblem===i?'':'flat')).join('')}</div>`+
- button('rename','保存外观','','wide blue'),'dock')
+ trimControls()+button('rename','保存外观','','wide blue'),'dock')
  $('#rename').value=s.name
 }
-function ledger(){
- sheet('旅客与收入',`<p>${s.coin} 金币 · ${s.power} 电力 · ${s.xp} 经验<br>营业 ${s.visits} 人次 · 心愿 ${s.served} 次 · 旅客消费 ${s.happy||0} 次</p><small>营业可定时收款，风力机舱产电。旅客每次活动结束另付小费，自动入账。增加客房能接待更多旅客，最多 48 人。</small>`+
- s.guests.map(p=>row(people[p.i]+' · '+guestText(p),'饥饿 '+Math.floor(p.needs[0])+'　困倦 '+Math.floor(p.needs[1])+'　玩心 '+Math.floor(p.needs[2]),button('follow','跟随',p.i,'flat'),`<i data-person="${p.i}"></i>`)).join(''),'pilot')
- document.querySelectorAll('[data-person]').forEach(a=>{let c=document.createElement('canvas');c.width=32;c.height=43;g=c.getContext('2d');human(16,42,+a.dataset.person,0,2);a.append(c)})
-}
 function book(){
- sheet('航行手册',button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+
- lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
+ sheet('航行手册',albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
+ '<p class="intro">点「观景」跟随旅客，点左右箭头换人。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
  `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。</p><p>相邻指上下左右。点房间可以交换位置。离线期间航行、施工和营业继续，收益最多积存 6 至 10 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
 }
@@ -1382,20 +2551,39 @@ function collect(key){
 }
 function run(a,b=''){
  try{
-  if(blocked)throw Error('其他标签页有新进度，请刷新此页')
-  settle()
+  if(a==='reload'&&blocked){location.reload();return}
+  if(a!=='export'&&!checkOwner())return
+  if(!blocked)settle()
   let t=now(),v=Number(b),[k,j]=b.split('|'),r=s.rooms[k]
   switch(a){
    case 'in':adjust(1.25);return
-   case 'out':follow=-1;adjust(.8);return
-   case 'fit':follow=-1;fit();return
-   case 'follow':follow=v;hud();zoom=Math.max(1.6,(W<660?2.65:3.8)/baseScale);closeSheet();toast('跟随 '+people[v]+' · 拖动退出');return
+   case 'out':adjust(.8);return
+   case 'fit':follow=-1;fit();if(touring)watchHUD();return
+   case 'tour':lookAround();return
+   case 'leave':setTour(false);hud();return
+   case 'follow':watch(v);return
+   case 'cycle':nextPerson(v);return
+   case 'meet':{const p=patronsAt(k)[0];if(p)watch(p.i);else roomTour(k);return}
    case 'close':closeSheet();return
    case 'ledger':ledger();break
+   case 'spot':watchActivity(v);return
+   case 'album':albumSheet();break
+   case 'visitScene':visitScene(v);return
+   case 'badge':{
+    getBadge(s,v);commit('获得'+badges[v][1]+'！ 可在船坞切换 · 金币 +'+badges[v][2]+' · 经验 +20',true)
+    albumSheet();return
+   }
+   case 'toggleTrim':{
+    if(!(s.prizes&(1<<v)))return
+    const el=$('#inner'),pos=el.scrollTop,name=$('#rename').value
+    s.trims^=1<<v;save();dock();$('#rename').value=name;el.scrollTop=pos
+    return
+   }
    case 'map':mapSheet();break
    case 'market':market();break
    case 'room':roomSheet(b);break
    case 'build':buildSheet();break
+   case 'browse':buildSheet('',b);break
    case 'deck':{
     const inner=$('#inner'),target=[...inner.querySelectorAll('.row button[data-b]')].find(el=>Number(el.dataset.b.split('|').pop().split(',')[1])===v)
     if(!target)return toast('这一层暂时没有可调换的舱位')
@@ -1403,12 +2591,16 @@ function run(a,b=''){
     return
    }
    case 'guest':guestSheet(v);break
-   case 'serve':{
-    if(s.wait?.[v]>t)throw Error('请稍候')
-    const p=s.guests.find(p=>p.mode!=='use'&&p.mode!=='enter'&&p.mode!=='exit')
-    let id=s.orders[v]
-    if(p&&own(s,id))go(p,Object.keys(s.rooms).find(key=>s.rooms[key].id===id&&!s.rooms[key].due),id)
-    const tip=serve(s,v,t);commit('心愿达成！ 金币 +'+tip+' · 经验 +8');return
+   case 'serve':case 'walkWith':{
+    const tip=spawnRequest(s,v,t)
+    commit('已接待 '+aliasFor(s.visitors[v])+' · 金币 +'+tip+' · 经验 +8')
+    if(a==='walkWith')run('follow',String(48+v))
+    return
+   }
+   case 'replaceOrder':{
+    const other=Object.values(s.rooms).find(r=>r.id>=0&&!r.due&&!s.orders.includes(r.id))||Object.values(s.rooms).find(r=>r.id>=0&&!r.due&&r.id!==s.orders[v])
+    if(!other)throw Error('请先建一间设施')
+    s.orders[v]=other.id;save();guestSheet(v);return
    }
    case 'quest':{
     let [title,body,test]=quest(s)
@@ -1438,40 +2630,31 @@ function run(a,b=''){
    case 'depart':s.flight=voyage(s,v,t);commit('下一站 · '+place(v));return
    case 'buy':learn(s,v);commit('获得图纸 · '+plans[v][0]);return
    case 'dock':dock();break
-   case 'floor':addFloor(s,t);follow=-1;fit();commit('新楼层已开放');return
-   case 'grow':grow(s,b,t);follow=-1;fit();commit('扩建完成！新增一列舱位');return
+   case 'floor':addFloor(s,t);if(touring)setTour(false);follow=-1;fit();commit('新楼层已开放');return
+   case 'grow':grow(s,b,t);if(touring)setTour(false);follow=-1;fit();commit('扩建完成！新增一列舱位');return
    case 'light':case 'paint':case 'emblem':{
-    const name=$('#rename').value;s[a]=v;save();dock();$('#rename').value=name;return
+    const el=$('#inner'),pos=el.scrollTop,name=$('#rename').value;s[a]=v;save();dock();$('#rename').value=name;el.scrollTop=pos;return
    }
    case 'rename':s.name=$('#rename').value.trim()||'白鸥号';commit('外观已保存');return
    case 'book':book();break
-   case 'photo':{
-    closeSheet()
-    const card=document.createElement('canvas')
-    card.width=view.width;card.height=view.height
-    const gc=card.getContext('2d')
-    gc.drawImage(view,0,0)
-    gc.scale(d,d)
-    gc.fillStyle='#253953e6';gc.fillRect(12,H-54,Math.min(322,W-24),40)
-    gc.fillStyle=cream;gc.font='bold 16px sans-serif';gc.fillText('云上旅馆   ·   '+s.name+'    /    '+(s.flight?'飞往'+place(s.flight.to):place(s.port)),24,H-28,W-52)
-    let a=document.createElement('a');a.href=card.toDataURL('image/png');a.download='旅行明信片-'+t+'.png'
-    sheet('旅行明信片','<img alt="飞艇实景" style="display:block;width:100%;max-height:56vh;object-fit:contain;-webkit-touch-callout:default" src="'+a.href+'"><small>长按画面可保存到手机。也可以使用下方下载。</small>','map')
-    a.className='btn wide';a.textContent='下载图片';a.style.cssText='display:block;text-align:center;text-decoration:none';$('#inner').append(a);return
-   }
+   case 'photo':takePicture();break
    case 'export':{
     save();let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='云上旅馆-'+t+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);return
    }
+   case 'slots':pendingSave=null;checkpointMenu();break
+   case 'checkpoint':case 'confirmSlot':makeCheckpoint(a==='confirmSlot');return
+   case 'previewSlot':pendingSave=null;previewSave(readSlot(b));return
    case 'import':{
+    pendingSave=null
     let input=$('#file');input.value=''
     input.onchange=async()=>{try{let file=input.files[0];if(!file)return;if(file.size>100000)throw Error()
       const a=JSON.parse(await file.text());if(!valid(a))throw Error()
-      a.decks??=2;a.light??=0;populate(a);a.happy=Number.isSafeInteger(a.happy)?a.happy:0
-      pendingSave=a;sheet('恢复存档','要用这份存档替换当前进度吗？存档内有 '+a.coin+' 金币。'+button('restore','确认恢复','','wide')+button('close','取消','','wide flat'))
+      previewSave(a)
      }catch{toast('无法识别存档，现有进度已保留')}}
     input.click();return
    }
-   case 'reset':pendingSave=fresh(t);sheet('重新开始','将替换当前全部进度。建议先导出存档。'+button('restore','确认重新开始','','wide danger')+button('close','取消','','wide flat'));return
-   case 'restore':if(pendingSave){s=pendingSave;populate(s);follow=-1;fit();settle();commit('已载入');pendingSave=null}return
+   case 'reset':active='';pendingSave=fresh(t);sheet('重新开始','将替换当前全部进度。建议先导出存档。'+button('restore','确认重新开始','','wide danger')+button('close','取消','','wide flat'));return
+   case 'restore':restoreGame();return
   }
   active=a;arg=b
  }catch(e){toast(e.message)}
@@ -1481,7 +2664,20 @@ document.addEventListener('click',e=>{
  if(b)run(b.dataset.a,b.dataset.b||'')
  else if(e.target===$('#overlay'))closeSheet()
 })
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()})
+$('#navigator').addEventListener('click',jumpFromMap)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('#overlay').hidden)closeSheet()
+  else if(touring)run('leave')
+  return
+ }
+ if(!$('#overlay').hidden||e.target?.tagName==='INPUT')return
+ if(touring&&e.key==='ArrowLeft')run('cycle','-1')
+ if(touring&&e.key==='ArrowRight')run('cycle','1')
+ if(e.key==='+'||e.key==='=')run('in')
+ if(e.key==='-')run('out')
+ if(e.key==='0')run('fit')
+})
 function tick(){
  if(document.hidden||blocked)return
  settle();hud();populate(s);updateMap()
@@ -1491,15 +2687,20 @@ function tick(){
   if(!n)refresh=true
   a.textContent=n
  })
- if(refresh&&active)run(active,arg)
- if(active==='ledger'){
-  let sc=$('#inner').scrollTop;ledger();$('#inner').scrollTop=sc
+ if($('#overlay').hidden)return
+ if(refresh&&['room','map','market','guest','route','build','browse'].includes(active)){
+  const el=$('#inner'),y=el.scrollTop
+  run(active,arg);el.scrollTop=y
  }
+ if(active==='room')roomTick(arg)
+ if(active==='ledger')ledgerTick()
+ if(['ledger','book','album'].includes(active))albumTick()
 }
 populate(s);icons();settle();save();hud()
 if(recovered)toast(loaded?'已从备用存档恢复':'旧存档无法读取，已新建旅馆')
 setInterval(tick,500);setInterval(()=>{if(!document.hidden)save()},4500)
-document.addEventListener('visibilitychange',()=>document.hidden?save():tick())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(checkOwner()){lastFrame=performance.now();tick()}})
+window.addEventListener('pageshow',()=>{if(checkOwner())tick()})
 window.addEventListener('pagehide',save)
 requestAnimationFrame(frame)
 </script></body></html>
