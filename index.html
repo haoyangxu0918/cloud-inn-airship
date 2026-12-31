@@ -41,7 +41,7 @@ nav button.pick{height:84px;width:96px;background:#ffcc54;box-shadow:inset 0 3px
 #toast{left:50%;top:calc(var(--top) + 70px);translate:-50% 0;opacity:0;background:#223653f2;color:#fff6cb;padding:8px 16px;max-width:94%;width:max-content;border-radius:13px;transition:opacity .22s;text-align:center;z-index:10}
 #toast.show{opacity:1}
 #overlay{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:#14293e73;z-index:4;padding:var(--top) 10px var(--bottom)}
-[hidden]{display:none!important}
+[hidden],#tracked.off{display:none!important}
 #sheet{width:min(470px,100%);max-height:calc(100dvh - var(--top) - var(--bottom));min-height:0;overflow:hidden;display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:19px}
 #sheet h2{margin:0;background:#30686d;border-bottom:2px solid var(--ink);color:var(--milk);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px 7px 16px;font-size:20px;box-shadow:inset 0 3px #5294a0}
 #sheet h2 span{display:flex;align-items:center;gap:8px}
@@ -85,8 +85,8 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  #hint{width:94%;font-size:15px;max-width:410px;padding:8px 10px 10px}#hint small{font-size:13px}
  #overlay{place-items:end center}#inner{padding:13px 12px 20px}.row{gap:7px}
 }
-@media(max-height:580px) and (min-width:600px){
- :root{--top:6px;--bottom:4px}
+@media(max-height:580px) and (min-width:520px){
+ :root{--top:max(6px,env(safe-area-inset-top));--bottom:max(4px,env(safe-area-inset-bottom))}
  header{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
  #captain,.money{font-size:14px;padding:3px 7px 5px}#captain canvas,header canvas{width:28px!important;height:28px!important}
  #guests{left:max(10px,env(safe-area-inset-left));bottom:72px;padding:4px}
@@ -110,6 +110,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 #journal{position:relative}
 #viewMode{position:absolute;inset:0;pointer-events:none}
 .tour header,.tour #destination,.tour footer,.tour .lookout{display:none}
+#tracked{position:absolute;left:0;top:0;filter:drop-shadow(0 1px 1px #381e1670);pointer-events:none;will-change:transform}
 #viewTop{position:absolute;top:var(--top);left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right));display:flex;justify-content:space-between}
 .glass{background:rgba(23,55,62,.93);color:#fff2cf;box-shadow:0 2px 8px #122c3559,inset 0 1px #ffffff20;border:1px solid #f7d191ad;border-radius:17px}
 #viewTop button{font-size:15px;padding:9px 14px;min-height:44px}
@@ -131,7 +132,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  .tour .zoom{bottom:calc(var(--bottom) + 84px);flex-direction:row;right:max(12px,env(safe-area-inset-right))}
  #navigator{bottom:calc(var(--bottom) + 84px)}
 }
-@media(max-height:580px) and (min-width:600px){
+@media(max-height:580px) and (min-width:520px){
  .lookout{bottom:72px;left:max(9px,env(safe-area-inset-left))}
  .lookout #guests,.lookout button{height:39px;font-size:14px;gap:4px;padding:3px 8px 5px}
  #viewTop button{min-height:38px;padding:4px 12px}
@@ -141,8 +142,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  .tour .zoom,#navigator{bottom:calc(var(--bottom) + 4px)}
 }
 @media(max-width:670px) and (max-height:580px){
- #navigator{bottom:65px}
- .tour .zoom{bottom:66px}
+ #navigator,.tour .zoom{bottom:calc(var(--bottom) + 62px)}
  #watchPanel{width:min(380px,92vw)}
 }
 @media(max-width:366px){
@@ -153,7 +153,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  #watchDetail{font-size:12px}
  .money{font-size:14px;padding-right:5px}
 }
-@media(max-width:599px) and (max-height:760px){
+@media(max-width:519px) and (max-height:760px),(min-width:520px) and (max-width:599px) and (min-height:581px) and (max-height:760px){
  :root{--top:max(7px,env(safe-area-inset-top));--bottom:max(6px,env(safe-area-inset-bottom))}
  footer{gap:8px}#hint{font-size:14px;line-height:1.25;padding:6px 9px 8px}
  #hint .mark{width:23px;height:23px;font-size:16px;line-height:19px}#hint small{font-size:12px}
@@ -176,15 +176,42 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  .row small{font-size:12px}.row i canvas{max-width:53px;object-fit:contain}
  #sheet h2{font-size:17px}#watchDetail{letter-spacing:-.3px}
 }
-@media(max-height:580px) and (max-width:599px){
+@media(max-height:580px) and (max-width:519px){
  #hint small{display:none}#hint{font-size:13px;padding:4px 8px 6px}
  .lookout,.zoom{bottom:calc(var(--bottom) + 120px)}
  .tour .zoom,#navigator{bottom:calc(var(--bottom) + 69px)}
  #watchPanel{min-height:55px}#watchPanel button{height:54px}
 }
-@media(max-height:580px) and (min-width:600px) and (max-width:740px){
+@media(max-height:580px) and (min-width:520px) and (max-width:740px){
  #destination{font-size:12px;padding:3px 6px 5px}
  #captain .shipname{max-width:78px}.money{flex-direction:row;gap:5px;font-size:12px}
+}
+@media(max-height:580px) and (min-width:520px){
+ .lookout{flex-direction:column;align-items:flex-start;gap:6px;bottom:calc(var(--bottom) + 65px)}
+ .lookout #guests,.lookout button{height:37px;padding:3px 6px 5px}
+ .lookout #guests b{font-size:14px}
+ #destination{top:var(--top)}
+ #captain .shipname{display:block}
+ .money{align-items:center}
+ .zoom{bottom:calc(var(--bottom) + 8px)}
+ #hint{min-height:48px}
+ #overlay{place-items:center}
+}
+@media(max-height:580px) and (min-width:520px) and (max-width:660px){
+ nav{width:auto;gap:5px;padding-inline:0}
+ nav button,nav button.pick{width:min(51px,9.1vw);height:51px}
+ .resources{gap:4px}
+ .money,.money span{gap:1px}
+ #journal{padding:3px 4px 5px}
+ .money canvas{height:18px!important;width:18px!important}
+ #destination span{margin-left:2px}
+ #destination canvas{height:18px!important;width:18px!important}
+ #hint{width:108px}
+ #navigator canvas{width:96px;height:44px}
+}
+@media(max-height:580px) and (min-width:671px) and (max-width:790px){
+ .tour .zoom{flex-direction:column}
+ #navigator canvas{width:94px;height:44px}
 }
 .balance{white-space:pre-line;font-variant-numeric:tabular-nums;font-size:15px}
  .quickLook,.awards,.stamps{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0}
@@ -215,6 +242,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 <button id="destination" data-a="map"><i data-icon="pin"></i><span></span></button>
 <div class="lookout"><button class="panel" id="guests" data-a="ledger"><i data-icon="pilot" data-size="30"></i><b>旅客</b></button><button class="panel" data-a="tour"><i data-icon="camera" data-size="26"></i>观景</button></div>
 <div id="viewMode" hidden>
+ <svg id="tracked" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" class="off"><path d="M2 2H16L9 12Z" fill="#ef853b" stroke="#613e2f" stroke-linejoin="round" stroke-width="3.6"/><path d="M2 2H16L9 12Z" fill="#ffbd49" stroke="#fff8df" stroke-linejoin="round" stroke-width="1.8"/><path d="M9 6L14 3.4 9 10Z" fill="#ee783b"/></svg>
  <div id="viewTop"><button class="glass" data-a="leave">‹　返回经营</button><button class="glass" data-a="photo"><i data-icon="camera" data-size="23"></i> 拍照</button></div>
  <button id="navigator" class="glass" aria-label="切换观景舱位"><canvas width="248" height="112" id="inset"></canvas></button>
  <div id="watchPanel" class="glass"><button data-a="cycle" data-b="-1" aria-label="上一位旅客">‹</button><button data-a="ledger" aria-label="选择跟随的旅客"><b id="watchTitle"></b><span id="watchDetail"></span></button><button data-a="cycle" data-b="1" aria-label="下一位旅客">›</button><i id="using"></i></div>
@@ -270,6 +298,11 @@ function combo(s,k){
 const yieldFor=(s,k)=>{const r=s.rooms[k];return Math.floor(plans[r.id][2]*(1+(r.lv-1)*.48)*(combo(s,k)?1.3:1)*(r.id===2?1:1+.03*(s.visited.length-1)))}
 const period=r=>plans[r.id][3]*1000
 const cap=r=>r.lv+5
+const workingTime=(r,t)=>t-r.last+Math.max(0,Math.min(t,r.until)-r.last)
+function nextPayment(r,t){
+ const left=Math.max(0,period(r)-workingTime(r,t))
+ return Math.ceil(t+left-Math.min(left/2,Math.max(0,r.until-t)))
+}
 function advance(s,t){
  let changed=false
  if(s.flight&&s.flight.end<=t){
@@ -281,7 +314,7 @@ function advance(s,t){
  for(const r of Object.values(s.rooms)){
   if(r.due&&t>=r.due){r.last=r.due;r.due=0;changed=true}
   if(r.due||r.id<0||t<=r.last)continue
-  const dt=t-r.last+Math.max(0,Math.min(t,r.until)-r.last)
+  const dt=workingTime(r,t)
   const n=Math.floor(dt/period(r))
   if(n||r.until>r.last){
    const rem=dt%period(r)
@@ -683,18 +716,23 @@ function movingParts(id,t,active=true){
  if(id===14)minnows(t)
  if(id===10||id===7)for(let i=0;i<3;i++)waveLine(15+i*19+sin(t*1.4+i)*2,41+i%2,9+cos(t*3+i))
 }
-// Small-scale walking frames share an atlas. At portrait zoom, draw the curves directly.
-let crewSheet
+// Each traveller has a short walk cycle. Upload only the poses this traveller needs.
+const walkStrips=[]
 function human(x,y,i,time=0,z=1,dir=1,sleeping=false){
- if(!crewSheet||g!==ctx||scale*d>2.45||sleeping||i>=48)return portrait(x,y,i,time,z,dir,sleeping)
- const step=time?Math.round((sin(time*10)+1)*3):3,key=i*7+step
- if(!crewSheet.drawn.has(key)){
-  const prev=g
-  g=crewSheet.ctx;g.save();g.translate((step*20+10)*3,(i*28+26)*3);g.scale(3,3)
-  portrait(0,0,i,Math.asin(step/3-1)/10,1,1,false)
-  g.restore();g=prev;crewSheet.drawn.add(key)
+ if(g!==ctx||scale*d>2.45||sleeping||i>=56)return portrait(x,y,i,time,z,dir,sleeping)
+ const step=time?Math.round((sin(time*10)+1)*3):3
+ let strip=walkStrips[i]
+ if(!strip){
+  const c=document.createElement('canvas');c.width=420;c.height=84
+  strip=walkStrips[i]={c,brush:c.getContext('2d',{willReadFrequently:true}),drawn:0}
  }
- g.save();g.translate(x,y);g.scale(dir*z,z);g.drawImage(crewSheet.el,step*60,i*84,60,84,-10,-26,20,28);g.restore()
+ if(!(strip.drawn&(1<<step))){
+  const prev=g
+  g=strip.brush;g.save();g.translate((step*20+10)*3,78);g.scale(3,3)
+  portrait(0,0,i,Math.asin(step/3-1)/10,1,1,false)
+  g.restore();g=prev;strip.drawn|=1<<step
+ }
+ g.save();g.translate(x,y);g.scale(dir*z,z);g.drawImage(strip.c,step*60,0,60,84,-10,-26,20,28);g.restore()
 }
 const shirts=['#ba5646','#388988','#e4a138','#87759d','#86a362','#d97871','#466b92','#b96b37','#3b9287','#97506c','#b27545','#498898']
 const complexions=['#ffcf9b','#e7aa7c','#ffdcad','#c18466','#f6b98b','#ffdab9','#bb7753','#ffd19a']
@@ -731,6 +769,24 @@ function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
  if(!pose?.held)limb(-3.8,-9,-4+step*2.3,-5.7,i,2.4)
  if(step&&i%3!==0){box(-6,-10,3,6,'#895332',1,timber,.48);box(-6.2,-8,3.4,1.4,'#d8985a',.5)}
  if(pose?.tilt){g.translate(0,-10);g.rotate(pose.tilt);g.translate(0,10)}
+ if(!cachePortraits){face(i,pose,sleeping);g.restore();return}
+ const key=i*8+(pose?.bare?4:0)+(sleeping?2:pose?.shut?1:0)
+ let faceTile=faces[key]
+ if(!faceTile){
+  const old=g,c=document.createElement('canvas')
+  c.width=60;c.height=54
+  g=c.getContext('2d',{willReadFrequently:true})
+  g.scale(3,3);g.translate(10,25);g.lineCap='round';g.lineJoin='round'
+  face(i,pose,sleeping)
+  g=old;faceTile=faces[key]=c
+ }
+ g.drawImage(faceTile,-10,-25,20,18)
+ g.restore()
+}
+const faces=[]
+let cachePortraits=false
+function face(i,pose,sleeping){
+ const top=outfit(i),skin=skinOf(i),hair=hairOf(i),kind=Math.floor(i/3)%5
  oval(-.3,-14.6,6.1,5.7,hair)
  if(i%4===1){disk(-5,-13,3,hair);disk(-6,-11,2.4,hair)}
  if(i%4===2)oval(-4.75,-13.6,2,4.65,hair)
@@ -742,7 +798,7 @@ function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
  if(kind===3){oval(-3,-17,3,2,hair);oval(-.8,-17.42,1.9,1.76,hair);oval(1.62,-17.51,2,1.53,hair)}
  if(sleeping||pose?.shut){for(let a of [.2,4.1])curve(deep,.58,a-.77,-14,a-.48,-13.1,a+.42,-13.1,a+.77,-14)}else for(let a of [.2,4.1]){oval(a,-14,.7,1.06,'#393038');disk(a-.15,-14.5,.26,light)}
  oval(-1.5,-12.3,1.1,.61,'#e58972');curve(timber,.45,1.1,-11.9,1.6,-11.1,2.4,-11.2,2.8,-11.9)
- if(sleeping){g.restore();return}
+ if(sleeping)return
  if(!pose?.bare){
   if(i%3===0){
    oval(0,-19,5.4,2.7,cream);box(-5.4,-19,10.7,1.8,top,.6);oval(.6,-17.3,7,1.1,'#deab63')
@@ -755,7 +811,6 @@ function portrait(x,y,i,time=0,z=1,dir=1,sleeping=false,pose=null){
   if(i%3===1&&i%4!==0){disk(-3.2,-16.2,1.15,i%2?'#ff9870':cream);disk(-4.5,-16.9,1.24,i%2?'#ff9870':cream);disk(-3.9,-16.4,.59,gold)}
  }
  if(i%5===1){for(let X of [.2,4.1]){g.beginPath();g.arc(X,-14,1.9,0,pi*2);g.lineWidth=.55;g.strokeStyle=deep;g.stroke()}}
- g.restore()
 }
 
 // Furnishings are painted once per room palette and time of day.
@@ -1310,10 +1365,6 @@ function paintHull(l,r,s){
 let bodyCache=null
 function hull(l,r,t,s){
  const z=Math.min(Math.floor(4090/(r-l+212)*10)/10,3.8,Math.max(1.5,scale*d<2.15?2:Math.ceil(scale*d))),key=[l,r,s.decks,s.emblem,s.paint,s.trims,z,twilight(s,t)>.55,...Object.entries(s.rooms).map(([k,a])=>k+':'+(a.due?-1:a.id))].join()
- if(!crewSheet){
-  const el=document.createElement('canvas');el.width=420;el.height=4032
-  crewSheet={el,ctx:el.getContext('2d',{willReadFrequently:true}),drawn:new Set()}
- }
  if(bodyCache?.key!==key){
   const current=g,c=document.createElement('canvas')
   c.width=Math.ceil((r-l+212)*z);c.height=Math.ceil((s.decks*60+226)*z)
@@ -1371,7 +1422,7 @@ const visitLook=(s,i)=>48+i+2*((s.turns?.[i]||0)%4)
 const waitingX=(s,i)=>Math.round(168+42*(s.right-s.left)+(i?1:-1)*Math.min(150,84*(4+s.left+s.right)*.28))
 const arrivedAt=k=>Number(k.split(',')[1])*60+54
 const atFloor=p=>Math.abs((p.y+6)/60-Math.round((p.y+6)/60))<.00001
-const onLadder=p=>p.x===p.lift&&p.y!==p.floor&&['walk','return','landing'].includes(p.mode)
+const onLadder=p=>p.x===p.lift&&p.y!==p.floor&&(p.riding||!atFloor(p))&&['walk','return','landing'].includes(p.mode)
 const openTo=(s,id)=>Object.keys(s.rooms).filter(k=>s.rooms[k].id===id&&!s.rooms[k].due)
 const slotX=(id,n)=>id===0||id===11?25+31*n:id===1||id===12?47+25*n:id===5?11+61*n:id===13?15:id===10?16:id===3?29:id===14?28:capacity(id)>1?21+37*n:42
 const localDishes=['鲜肉小笼','樱花饭团','椰香鸡饭','香料豆饭','香煎可丽饼','海湾烤虾']
@@ -1411,11 +1462,12 @@ function sendVisitor(s,p,id){
 }
 function headBack(s,p){
  p.mode='return';p.key=null;p.timer=0
- if(atFloor(p))p.lift=null
+ if(atFloor(p))offStairs(p)
  p.floor=-6;p.goal=waitingX(s,p.i-48)
 }
 function finishVisit(s,p){
  const n=p.i-48
+ if(s.lastWatch?.[0]===p.i)delete s.lastWatch
  s.visitors[n]=null;s.turns??=[0,0];s.turns[n]++
 }
 function stairs(s){
@@ -1428,13 +1480,20 @@ function nearestLift(s,p){
  const people=manifest(s)
  let best=xs[0],distance=Infinity
  for(const x of xs){
-  const cost=Math.abs(p.x-x)*1.1+Math.abs(p.goal-x)+people.filter(q=>q!==p&&q.lift===x).length*9
+  const distanceTo=Math.abs(p.x-x),dir=Math.sign(p.floor-p.y)
+  let delay=0
+  for(const q of people)if(q!==p&&q.lift===x){
+   const crossing=(q.y-p.y)*dir>=0&&(q.floor-p.floor)*dir<=0&&Math.sign(q.floor-q.y)!==dir
+   const units=crossing?Math.abs(q.floor-q.y)*.63:16
+   delay=Math.max(delay,Math.max(0,units+Math.abs(q.x-x)*.35-distanceTo))+6
+  }
+  const cost=distanceTo*1.04+Math.abs(p.goal-x)+delay
   if(cost<distance){best=x;distance=cost}
  }
  return best
 }
 function go(p,k,id){
- if(atFloor(p))p.lift=null
+ if(atFloor(p))offStairs(p)
  p.key=k;p.id=id;p.mode='walk';p.goal=leftOf(k)+40;p.floor=floorOf(k);p.timer=0
 }
 function choose(s,p,list){
@@ -1445,7 +1504,7 @@ function choose(s,p,list){
   let r=s.rooms[k],n=r.id
   if(n<0||r.due||n===2)continue
   const crowd=reserved[k]||0
-  if(crowd>=capacity(n)+2)continue
+  if(crowd>=capacity(n)+1)continue
   const taste=((p.i+1)*(n+3)+s.happy+n*7)%11
   const score=p.needs[need(n)]-Math.max(0,crowd-capacity(n)+1)*14-(p.prev===k?31:0)-Math.abs(leftOf(k)+42-p.x)*.023-Math.abs(floorOf(k)-p.y)*.024+tonePreference(p,n)+taste
   if(score>best){best=score;key=k;id=n}
@@ -1458,18 +1517,90 @@ function tonePreference(p,id){
  if(need(id)===2&&((p.i*3+1)%11)===(id%11))return 5
  return 0
 }
+// Transient foot motion is visual only. Leave it out of the save file.
+const steppingAside=new WeakSet()
 function walk(p,target,ds){
+ if(p.mode==='queue'||p.stairWait){
+  if(target===p.x)steppingAside.delete(p)
+  else steppingAside.add(p)
+ }
  const delta=target-p.x
  if(Math.abs(delta)<=ds){p.x=target;return true}
  p.dir=Math.sign(delta);p.x+=p.dir*ds;return false
 }
-function travel(s,p,ds,dt){
- if(p.y===p.floor){p.lift=null;return walk(p,p.goal,ds)}
+function offStairs(p){
+ p.lift=null
+ if(p.riding)delete p.riding
+ if(p.stairWait!=null)delete p.stairWait
+ if(p.hold!=null)delete p.hold
+}
+// Reserve only conflicting stretches. Travellers 23 units apart may follow one another.
+// A climber already in motion always reaches their landing before another can cross.
+function giveWay(p,list){
+ const dir=Math.sign(p.floor-p.y)
+ let ahead=0,joining=false,opposite=0
+ for(const q of list){
+  if(q===p||p.lift!==q.lift||q.y===q.floor)continue
+  const moving=onLadder(q)
+  if(!moving&&!q.stairWait)continue
+  const d=(q.y-p.y)*dir,same=Math.sign(q.floor-q.y)===dir
+  if(moving&&same&&d>=23&&d<Math.abs(p.floor-p.y))joining=true
+  const clash=Math.abs(d)<23||(d>0&&!same&&(q.floor-p.floor)*dir<=0)
+  if(!clash)continue
+  if(moving)ahead++
+  else if(q.stairWait>(p.stairWait||0)||q.stairWait===p.stairWait&&q.i<p.i){
+   if(!same&&q.stairWait<8.5)opposite++
+   else ahead++
+  }
+ }
+ return ahead+(joining?0:opposite)
+}
+function landingQueue(p,list,dt){
+ // Keep separate lines on each side of this landing, independent of people on other floors.
+ if(!p.stairWait){
+  p.stairWait=dt
+  p.hold=Math.sign(p.x-p.lift)||Math.sign(p.goal-p.lift)||1
+  let near=0,far=0
+  for(const q of list)if(q!==p&&q.lift===p.lift&&q.y===p.y&&q.stairWait){
+   if(q.hold===p.hold)near++
+   else far++
+  }
+  if(near>=4&&far<near)p.hold=-p.hold
+ }
+ let rank=0
+ for(const q of list)if(q!==p&&q.lift===p.lift&&q.y===p.y&&q.hold===p.hold&&
+  (q.stairWait>p.stairWait||q.stairWait===p.stairWait&&q.i<p.i))rank++
+ return p.lift+p.hold*(16+Math.min(3,rank)*18)
+}
+function travel(s,p,ds,dt,list){
+ if(p.y===p.floor){
+  if(p.lift!=null||p.stairWait)offStairs(p)
+  if(p.key&&p.mode==='walk'&&Math.abs(p.x-p.goal)<56){
+   let occupied=0,waiting=0
+   for(const q of list)if(q!==p&&q.key===p.key){
+    if(q.mode==='use'||q.mode==='enter')occupied++
+    else if(q.mode==='queue')waiting++
+   }
+   if(occupied>=capacity(p.id)||waiting)p.goal=leftOf(p.key)+lineUp(p.id,waiting)
+  }
+  return walk(p,p.goal,ds)
+ }
  if(p.lift==null)p.lift=atFloor(p)?nearestLift(s,p):p.x
+ if(!p.riding&&atFloor(p)&&(p.stairWait||Math.abs(p.x-p.lift)<55)){
+  const ahead=giveWay(p,list)
+  if(ahead){
+   const stop=landingQueue(p,list,dt)
+   if(walk(p,stop,ds))p.dir=-p.hold
+   return false
+  }
+ }
  if(!walk(p,p.lift,ds))return false
+ if(p.stairWait)delete p.stairWait
+ if(p.hold)delete p.hold
+ p.riding=true
  const dy=p.floor-p.y
  p.y+=Math.sign(dy)*Math.min(44*dt,Math.abs(dy))
- if(p.y===p.floor)p.lift=null
+ if(p.y===p.floor)offStairs(p)
  return false
 }
 function redirect(s,p){
@@ -1480,7 +1611,7 @@ function redirect(s,p){
   p.floor=(p.floor<p.y?Math.floor(u):Math.ceil(u))*60-6
   p.mode='landing';p.lift=p.x;p.goal=p.x;return
  }
- p.lift=null
+ offStairs(p)
  if(p.i<48)p.mode='choose'
  else if(!sendVisitor(s,p,p.id))headBack(s,p)
 }
@@ -1495,14 +1626,15 @@ function lineUp(id,n){
 function sim(s,dt){
  s.happy??=0
  const list=manifest(s)
+ for(const p of list){if(p.mode==='queue')p.timer+=dt;if(p.stairWait)p.stairWait+=dt}
  for(let p of list){
   const ds=(23+p.i%5*2)*dt
   for(let i=0;i<3;i++)p.needs[i]=Math.min(100,p.needs[i]+dt*(1.3+((p.i+i*2)%4)*.23))
   if(p.key&&(!s.rooms[p.key]||s.rooms[p.key].due||s.rooms[p.key].id!==p.id))redirect(s,p)
-  if(p.mode==='landing'){if(travel(s,p,ds,dt))redirect(s,p);continue}
+  if(p.mode==='landing'){if(travel(s,p,ds,dt,list))redirect(s,p);continue}
   if(p.mode==='return'){
    p.goal=waitingX(s,p.i-48)
-   if(travel(s,p,ds,dt))finishVisit(s,p)
+   if(travel(s,p,ds,dt,list))finishVisit(s,p)
    continue
   }
   if(p.mode==='choose')choose(s,p,list)
@@ -1512,9 +1644,8 @@ function sim(s,dt){
    continue
   }
   if(p.mode==='walk'){
-   if(travel(s,p,ds,dt)){p.mode='queue';p.timer=0}
+   if(travel(s,p,ds,dt,list)){p.mode='queue';p.timer=0}
   }else if(p.mode==='queue'){
-   p.timer+=dt
    let occupied=0,ahead=0
    for(const q of list){
     if(q===p||q.key!==p.key)continue
@@ -1527,7 +1658,7 @@ function sim(s,dt){
    }else{
     const x=leftOf(p.key)+lineUp(p.id,ahead)
     if(walk(p,x,ds))p.dir=x>leftOf(p.key)+42?-1:1
-    if(p.timer>10&&p.i<48&&openTo(s,p.id).length>1){p.prev=p.key;p.key=null;p.mode='choose'}
+    if(p.timer>9&&p.i<48&&openTo(s,p.id).length>1){p.prev=p.key;p.key=null;p.mode='choose'}
    }
   }else if(p.mode==='enter'){
    if(walk(p,p.goal,ds)){p.mode='use';p.timer=duration[p.id];p.initial=p.needs[need(p.id)];if(p.id===1)p.dish=s.port;else delete p.dish}
@@ -1548,6 +1679,7 @@ function sim(s,dt){
  }
 }
 function guestText(p){
+ if(p.stairWait&&!steppingAside.has(p))return '在楼梯口等候'
  if(p.mode==='return')return '返回甲板'
  if(p.mode==='landing')return '前往下一层'
  if(p.mode==='stroll'||!p.key)return '散步中'
@@ -1560,6 +1692,8 @@ function validActor(s,p,i,visiting=false){
  if(!p||p.i!==i||p.initial!=null&&!num(p.initial)||p.earned!=null&&!Number.isSafeInteger(p.earned)||!num(p.x)||!num(p.y)||!num(p.timer)||![-1,1].includes(p.dir)||!Array.isArray(p.needs)||p.needs.length!==3||!p.needs.every(num))return false
  if(p.x < -s.left*84-12||p.x>348+s.right*84||p.y < -6.1||p.y>60*(s.decks??2)-5)return false
  if(p.lift!=null&&!stairs(s).includes(p.lift))return false
+ if(p.stairWait!=null&&(!num(p.stairWait)||p.stairWait<0||![-1,1].includes(p.hold)))return false
+ if(p.riding!=null&&(p.riding!==true||p.lift!==p.x))return false
  if(!visiting&&p.look!=null&&p.look!==i)return false
  if(visiting&&(!Number.isInteger(p.look)||p.look<48||p.look>=48+visitNames.length))return false
  if(p.mode==='return'||p.mode==='landing')return (p.mode!=='return'||visiting)&&num(p.goal)&&num(p.floor)&&Number.isInteger(p.id)&&!!plans[p.id]
@@ -1810,6 +1944,7 @@ function actionFrame(x,y,p,t,loc){
  g.drawImage(a.c,xx,yy,84,60)
 }
 function drawPeople(s,t,quiet=false){
+ cachePortraits=separateLayers&&scale*d<=2.60&&s.guests.length>=18
  const list=manifest(s).slice()
  const weight=p=>p.i===follow?4:p.mode==='use'?0:p.mode==='queue'?1:2
  list.sort((a,b)=>weight(a)-weight(b))
@@ -1822,7 +1957,8 @@ function drawPeople(s,t,quiet=false){
   if(onLadder(p)){ladderClimb(x,y,p,t);continue}
   oval(x,y-1,7,1.77,'#41284261')
   const blink=(t+i*.73)%4.5<.13
-  const a=mode==='queue'?0:t+i
+  const waiting=(mode==='queue'||p.stairWait)&&!steppingAside.has(p)
+  const a=waiting?0:t+i
   if(scale>2.45)portrait(x,y,i,a,1.05,p.dir,false,{shut:blink})
   else human(x,y,i,a,1.05,p.dir)
   if(quiet)continue
@@ -1831,11 +1967,12 @@ function drawPeople(s,t,quiet=false){
    g.fillStyle=wood;g.fillText('+'+p.earned,x,y-32+p.timer*4)
    g.fillStyle=light;g.fillText('+'+p.earned,x,y-33+p.timer*4);g.restore()
   }
-  if(mode==='queue'){
+  if(waiting){
    box(x-5,y-28,10,5,vanilla,2,timber,.6)
    for(let j=-1;j<=1;j++)disk(x+j*2.5,y-25.7-.47*sin(t*4+j*2),.69,timber)
   }
  }
+ cachePortraits=false
 }
 
 // An uncluttered passenger camera with a map of the decks.
@@ -1850,12 +1987,27 @@ function setTour(on){
  $('#viewMode').hidden=!on
  pointer.clear()
 }
+function lastTraveller(){
+ const remembered=s.lastWatch
+ if(!Array.isArray(remembered)||remembered.length!==3||!Number.isInteger(remembered[0])||remembered[0]<0||remembered[0]>49)return null
+ const [i,look,visit]=remembered,p=tripOf(s,i)
+ return p&&(p.look??i)===look&&(i<48||visit===(s.turns?.[i-48]||0))?p:null
+}
+function pointAtTraveller(t){
+ const pin=$('#tracked'),p=tripOf(s,follow)
+ pin.classList.toggle('off',!p)
+ if(!p)return
+ const a=locationInCabin(p,t),asleep=p.mode==='use'&&need(p.id)===1?a.settled:0
+ const x=ox+(a.x-4*asleep)*scale,y=oy+(a.y-25+15*asleep)*scale
+ pin.style.transform='translate3d('+Math.round(x-9)+'px,'+Math.round(y-19+1.8*sin(t*3.3))+'px,0)'
+}
 function watch(i){
  const p=tripOf(s,i)
  if(!p){toast('这位访客已经离艇');return}
  const starting=!touring||follow<0
  setTour(true)
  follow=i;snapTo=true;closeSheet()
+ s.lastWatch=[i,p.look??i,i<48?0:s.turns?.[i-48]||0]
  if(starting)zoom=(W<660?Math.min(3.5,W/110):Math.min(4.85,W/190))/baseScale
  watchHUD()
 }
@@ -1867,7 +2019,7 @@ function nextPerson(step){
 }
 function lookAround(){
  const all=manifest(s)
- let p=all.find(p=>p.mode==='use'&&[1,4,12,5].includes(p.id))||all.find(p=>p.mode==='use')||all[0]
+ let p=lastTraveller()||all.find(p=>p.mode==='use'&&[1,4,12,5].includes(p.id))||all.find(p=>p.mode==='use')||all[0]
  if(p)watch(p.i)
 }
 function centerRoom(k,z=null){
@@ -1922,7 +2074,7 @@ function updateInset(){
  c.fillStyle='#eb5537';c.beginPath();c.arc(Math.max(7,Math.min(w-7,ax)),Math.max(8,Math.min(h-8,ay)),7,0,Math.PI*2);c.fill();c.stroke()
 }
 function jumpFromMap(e){
- if(!touring)return
+ if(!touring||blocked||!$('#overlay').hidden)return
  const c=$('#inset'),bounds=c.getBoundingClientRect()
  const u=e.detail===0?.5:(e.clientX-bounds.left)/bounds.width,v=e.detail===0?.5:(e.clientY-bounds.top)/bounds.height
  const col=Math.floor(Math.max(0,Math.min(.999,(u*c.width-8)/(c.width-16)))*(4+s.left+s.right))-s.left
@@ -2014,9 +2166,10 @@ const snapList=()=>roster().map(p=>p.i+'-'+(p.look??p.i)).join(',')
 const matches=(p,n)=>n===3?onLadder(p):p.mode==='use'&&need(p.id)===n
 let rosterID=''
 function ledger(){
- const list=roster()
+ const list=roster(),resume=lastTraveller()
  rosterID=snapList()
  sheet('旅客与收入',`<div class="balance"></div>`+albumLink()+
+ (resume&&resume.i!==follow?button('follow','继续跟随 · '+aliasFor(resume),resume.i,'wide blue'):'')+
  '<div class="quickLook">'+['用餐','休息','娱乐','上下楼'].map((label,n)=>button('spot',label,n,'flat')).join('')+'</div>'+
  '<small>点上方的活动，跟着旅客看一看。加建客房可容纳最多 48 名住客，另可接待 2 名甲板访客。</small>'+
  list.map(p=>`<div class="row traveller" data-actor="${p.i}"><i data-person="${p.look??p.i}"></i><div><b></b><small></small></div>${button('follow','跟随',p.i,p.i>=48?'':'flat')}</div>`).join(''),'pilot')
@@ -2104,7 +2257,7 @@ function trimControls(){
 let lastPrimary=null
 function conflict(){
  if(blocked)return
- blocked=true;pendingSave=null;active=''
+ blocked=true;pendingSave=null;active='';pointer.clear()
  sheet('其他窗口已有新进度','<p>已暂停这个窗口的自动存档，避免覆盖另一份进度。可先下载这里的存档，再重新载入。</p>'+button('export','下载本窗口存档','','wide flat')+button('reload','载入最新进度','','wide'),'book')
 }
 function checkOwner(){
@@ -2176,6 +2329,7 @@ function makeCheckpoint(confirm=false){
  checkpointMenu();toast('已保存手动备份')
 }
 function previewSave(a){
+ if(!checkOwner())return
  if(!valid(a))throw Error('这份备份不可用')
  normalise(a);populate(a)
  pendingSave=a;active=''
@@ -2211,9 +2365,12 @@ function settle(){
  const finished=Object.keys(s.rooms).filter(k=>s.rooms[k].due&&s.rooms[k].due<=now())
  if(advance(s,now())){
   for(let k of finished)puffs.push({k,born:now(),kind:'done'})
-  if(finished.length&&['build','browse','move'].includes(active)&&!$('#overlay').hidden){
+  const reopenRoom=active==='room'&&(finished.length||was&&!s.flight)
+  if((reopenRoom||finished.length&&['build','browse','move'].includes(active))&&!$('#overlay').hidden){
    const el=$('#inner'),y=el.scrollTop
-   if(active==='move')run(active,arg);else buildSheet('',active==='browse'?arg:'')
+   if(reopenRoom)roomSheet(arg)
+   else if(active==='move')run(active,arg)
+   else buildSheet('',active==='browse'?arg:'')
    el.scrollTop=y
   }
   if(was&&!s.flight)toast('抵达'+places[s.port][0]+'！  运费 +'+was.reward+' 金币')
@@ -2250,7 +2407,7 @@ let puffs=[]
 let touring=false,oldView=null,snapTo=false
 const separateLayers=typeof document.getElementById==='function'&&!!document.getElementById('bodyLayer')
 let baseScale=1,W,H,d,zoom=0,dx=0,dy=0,scale=1,ox,oy,targets=[],pointer=new Map(),gesture,lastFrame=0,lastSky=-1
-const lowWide=()=>H<=580&&W>=600
+const lowWide=()=>H<=580&&W>=520
 function padding(){
  if(lowWide())return [53,67]
  if(W<=599&&H<=760)return [101,H<=580?169:194]
@@ -2338,6 +2495,7 @@ function frame(ms){
   g.restore()
  }
  drawPeople(s,t,touring)
+ if(touring&&separateLayers)pointAtTraveller(t)
  puffs=puffs.filter(p=>now()-p.born<1050)
  for(let p of touring?[]:puffs){
   let u=(now()-p.born)/1050,X=leftOf(p.k)+42,Y=floorOf(p.k)-34-28*u
@@ -2374,6 +2532,7 @@ function track(){
  return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,dist:Math.hypot(a.x-b.x,a.y-b.y)}:a
 }
 view.onpointerdown=e=>{
+ if(blocked||!$('#overlay').hidden)return
  if(e.pointerType==='mouse'&&e.button!==0)return
  view.setPointerCapture(e.pointerId)
  pointer.set(e.pointerId,{x:e.clientX,y:e.clientY})
@@ -2412,6 +2571,8 @@ const opened=()=>Object.keys(s.rooms).filter(k=>s.rooms[k].id===-1&&!s.rooms[k].
 const comboText=id=>'搭配 '+plans[id][5].map(n=>plans[n][0]).join('、')+'，各增收 30%'
 let active='',arg=''
 function sheet(title,body,ic='book'){
+ if($('#overlay').hidden||blocked){clearTimeout(messageTimer);$('#toast').className=''}
+ $('#close').hidden=blocked
  releasePicture()
  $('#title').innerHTML=iconHTML(ic,30)+title
  $('#inner').innerHTML=body;$('#overlay').hidden=false;$('#inner').scrollTop=0;icons()
@@ -2442,13 +2603,13 @@ function roomSheet(k){
  const nextIncome=yieldFor({...s,rooms:{...s.rooms,[k]:{...r,lv:r.lv+1}}},k)
  const patrons=patronsAt(k)
  const p=plans[id],unit=id===2?'电力':'金币',bonus=combo(s,k)
- let time=r.until>now()?Math.min((period(r)-(now()-r.last))/2,r.until-now()):0
+ const payoutAt=nextPayment(r,now())
  sheet(p[0]+' · Lv.'+r.lv,
  row(roomName(k),`每 ${p[3]} 秒 +${yieldFor(s,k)} ${unit} · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}`,'',thumb(id))+
  `<p class="${bonus?'good':''}">${bonus?'搭配生效 · ':''}${comboText(id)}</p>`+
  (id===1?'<p class="good">今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</p>':'')+
  ('<small id="busy" '+(id===2?'hidden':'')+'>'+seatCount(patrons,id)+'</small>')+
- (r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<p>下一轮收益还需 '+sec(r.last+period(r)-time)+'</p>')+
+ (r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<p>下一轮收益还需 '+sec(payoutAt)+'</p>')+
  (r.lv<5?'<small>升至 Lv.'+(r.lv+1)+' 后，每轮 '+nextIncome+' '+unit+'，最多积存 '+(cap(r)+1)+' 轮。</small>':'')+
  button('upgrade',r.lv>=5?'已满级':'升级 · '+r.lv*90+' 金币（4 秒）',k,'wide blue',r.lv>=5)+
  button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍速度 45 秒 · 10 电力',k,'wide flat',r.until>now())+
@@ -2538,7 +2699,7 @@ function dock(){
 }
 function book(){
  sheet('航行手册',albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
- '<p class="intro">点「观景」跟随旅客，点左右箭头换人。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
+ '<p class="intro">点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
  `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。</p><p>相邻指上下左右。点房间可以交换位置。离线期间航行、施工和营业继续，收益最多积存 6 至 10 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
 }
@@ -2648,7 +2809,9 @@ function run(a,b=''){
     pendingSave=null
     let input=$('#file');input.value=''
     input.onchange=async()=>{try{let file=input.files[0];if(!file)return;if(file.size>100000)throw Error()
-      const a=JSON.parse(await file.text());if(!valid(a))throw Error()
+      const a=JSON.parse(await file.text())
+      if(input.isConnected===false||$('#overlay').hidden||!checkOwner())return
+      if(!valid(a))throw Error()
       previewSave(a)
      }catch{toast('无法识别存档，现有进度已保留')}}
     input.click();return
