@@ -3686,7 +3686,7 @@ function sky(w,h,t,s){
   const el=b.c
   if(el.parentNode!==dom)dom.appendChild(el)
   if(b.z!==layer){b.z=layer;el.style.zIndex=String(layer)}
-  const drifting=layer>=2&&layer<=4||layer>=8&&layer<=12
+  const drifting=layer<=12||layer>=40
   if(!drifting||!driftBand(b,x*unit,y*unit,t,active&&!(isFilm&&reelPause))){
   const tr='translate3d('+(x*unit).toFixed(3)+'px,'+(y*unit).toFixed(3)+'px,0)'+(angle?' rotate('+angle.toFixed(5)+'rad)':'')+(px||py?' translate('+(-px*unit)+'px,'+(-py*unit)+'px)':'')
   if(b.tr!==tr){el.style.transform=tr;b.tr=tr}
@@ -4863,13 +4863,13 @@ function wipePictures(){
 function roomMotion(r,k,t,list){
  if(!separateLayers||!s.flight&&scale>1.72||scale>(smallDetails?3.15:2.55)||follow>=0&&tripOf(s,follow)?.key===k)return ambientVenue(r,k,t,list)
  const id=r.id
- if(id===31||!list.length&&(id===0||id===11||id===23||id===27||id===28))return
+ if(id===31||id===19&&list.length||id===25&&(!list.length||list[0].timer>=duration[id]*.32)||!list.length&&(id===0||id===11||id===23||id===27||id===28))return
  if((!smallDetails&&[5,8,10,16,21].includes(id))||id===5&&list.length>0)return ambientVenue(r,k,t,list)
  let a=animatedRooms.get(k)
  const [cols,rows]=span(r),w=84*cols,h=60*rows
  const z=d*scale>1.24?1.87:d*scale>.85?1.32:1
  const rate=id===2?18:need(id)===1?7:id===6?18:smallDetails?10:15
- const phase=Math.floor(t*rate+(leftOf(k)*.03073+floorOf(k)*.063))
+ const phase=!list.length&&(id===19||id===20||id===21)?-2:Math.floor(t*rate+(leftOf(k)*.03073+floorOf(k)*.063))
  let occ=0
  for(const guest of list)occ=occ*79+guest.i+1
  if(!a){
@@ -4910,12 +4910,86 @@ function sameInterior(cache,s,l,r){
 function makeHull(s,l,r,z,night){
  const c=document.createElement('canvas'),w=r-l+212,h=s.decks*60+226+upperCloth(s)
  c.width=Math.ceil(w*z);c.height=Math.ceil(h*z)
- const old=g;g=c.getContext('2d');g.scale(z,z);g.translate(118-l,hullTop(s));paintHull(l,r,s);g=old
+ const old=g;g=c.getContext('2d');g.setTransform(z,0,0,z,Math.round((118-l)*z),Math.round(hullTop(s)*z));paintHull(l,r,s);g=old
  const items=Object.keys(s.rooms).map(k=>{
   const a=s.rooms[k],[cols,rows]=span(a)
   return {k,code:paintCode(a),parent:a.part,x:leftOf(k),y:floorOf(k)+6-60*rows,cols,rows}
  })
- return {c,z,x:l-118,w,h,l,r,rooms:s.rooms,paint:s.paint,mark:s.emblem,trim:s.trims,decks:s.decks,night,index:0,items}
+ return {building:items.some(it=>s.rooms[it.k].due),c,z,x:l-118,w,h,l,r,rooms:s.rooms,paint:s.paint,mark:s.emblem,trim:s.trims,decks:s.decks,night,index:0,items}
+}
+function roomTile(it,a,night){
+  g.save();g.translate(it.x,it.y)
+  if(a.due){
+   for(let n=0;n<it.cols;n++)for(let j=0;j<it.rows;j++){
+    g.save();g.translate(n*84,j*60);roomIllustration({id:-1,lv:1},it.k,false);g.restore()
+   }
+  }else roomIllustration(a,it.k,night)
+  g.restore()
+}
+// Change the small set of rooms affected by construction, upgrades or a swap.
+// Keep the same cached canvas so the browser can continue compositing the hull.
+function mendCabins(record,s,l,r,z,night){
+ if(!separateLayers||!record||pendingHull||record.z!==z||record.night!==night||
+   record.l!==l||record.r!==r||record.decks!==s.decks||record.paint!==s.paint||
+   record.mark!==s.emblem||record.trim!==s.trims||record.index<record.items.length)return false
+ const old=record.items,patch=[]
+ for(let i=0;i<old.length;i++){
+  const it=old[i],a=s.rooms[it.k]
+  if(!a)return false
+  const code=paintCode(a)
+  if(code===it.code&&a.part===it.parent)continue
+  const [cols,rows]=span(a)
+  patch.push({i,k:it.k,x:it.x,y:floorOf(it.k)+6-60*rows,cols,rows,code,parent:a.part})
+  if(patch.length>36)return false
+ }
+ record.rooms=s.rooms
+ if(!patch.length)return true
+ record.building=old.some(it=>s.rooms[it.k].due)
+ const original=g,tiles=[],shafts=new Map(),q=ambientPlate?.hull===record?ambientPlate:null
+ g=record.c.getContext('2d')
+ for(const it of patch){
+  const prior=old[it.i];old[it.i]=it
+  const motion=animatedRooms.get(it.k)
+  if(motion)motion.phase=-1
+  if(q){
+   delete q.phase[it.i]
+   if(!prior.parent)q.pen.clearRect((prior.x-l)*q.z,prior.y*q.z,84*prior.cols*q.z,60*prior.rows*q.z)
+  }
+  if(it.parent)continue
+  const {x,y,cols,rows}=it,w=cols*84,h=rows*60
+  tiles.push([x,y,w,h])
+  for(let dx=x;dx<=x+w;dx+=84){
+   let levels=shafts.get(dx)
+   if(!levels)shafts.set(dx,levels=new Set())
+   for(let dy=y;dy<y+h;dy+=60)levels.add(dy/60)
+  }
+  roomTile(it,s.rooms[it.k],night)
+ }
+ if(tiles.length){
+  g.save();g.beginPath()
+  for(const [x,y,w,h] of tiles)g.rect(x,y,w,h)
+  g.clip();drawGuides(s,shafts);g.restore()
+  const thumb=hullImage
+  if(thumb?.hull===record&&thumb.c!==record.c){
+   const pen=thumb.c.getContext('2d')
+   const fx=z*thumb.c.width/record.c.width,fy=z*thumb.c.height/record.c.height
+   // Scale only the affected tiles. Browser engines can build a full-resolution
+   // mipmap on each drawImage when the large main canvas is sampled directly.
+   const bx=z/fx,by=z/fy,crop=mendCabins.tile??=document.createElement('canvas')
+   for(const [x,y,w,h] of tiles){
+    const a=Math.floor((x-record.x)*fx)-2,b=Math.floor((y+hullTop(s))*fy)-2
+    const dw=Math.ceil(w*fx)+5,dh=Math.ceil(h*fy)+5
+    const sx=Math.floor(a*bx/4)*4-8,sy=Math.floor(b*by/4)*4-8
+    const sw=Math.ceil(dw*bx)+24,sh=Math.ceil(dh*by)+24
+    if(crop.width!==sw||crop.height!==sh){crop.width=sw;crop.height=sh}
+    const dest=crop.getContext('2d')
+    dest.drawImage(record.c,sx,sy,sw,sh,0,0,sw,sh)
+    pen.drawImage(crop,a*bx-sx,b*by-sy,dw*bx,dh*by,a,b,dw,dh)
+   }
+  }
+ }
+ g=original
+ return true
 }
 function tintHull(record,s,gradual){
  const old=g,cutoff=gradual?performance.now()+1.5:Infinity
@@ -4923,13 +4997,7 @@ function tintHull(record,s,gradual){
  while(record.index<record.items.length){
   const it=record.items[record.index++],a=s.rooms[it.k]
   if(a.part)continue
-  g.save();g.translate(it.x,it.y)
-  if(a.due){
-   for(let n=0;n<it.cols;n++)for(let j=0;j<it.rows;j++){
-    g.save();g.translate(n*84,j*60);roomIllustration({id:-1,lv:1},it.k,false);g.restore()
-   }
-  }else roomIllustration(a,it.k,record.night)
-  g.restore()
+  roomTile(it,a,record.night)
   if(gradual&&performance.now()>cutoff&&record.index<record.items.length){g=old;return false}
  }
  drawGuides(s);g=old;return true
@@ -4971,9 +5039,9 @@ function showHull(record){
 }
 function hull(l,r,t,s){
  const sharp=typeof craftD==='number'?Math.max(d,craftD):d
- const z=Math.min(Math.floor(4090/(r-l+212)*10)/10,3.8,typeof isFilm!=='undefined'&&isFilm&&!sightseeing?3.65:Math.max(bodyCache?.z||1.5,scale*sharp<=1.34?1.5:scale*sharp<2.15?2:Math.ceil(scale*sharp)))
+ const z=Math.min(Math.floor(4090/(r-l+212)*12)/12,3.75,typeof isFilm!=='undefined'&&isFilm&&!sightseeing?3.65:Math.max(bodyCache?.z||1.5,scale*sharp<=1.34?1.5:scale*sharp<2.15?2:Math.ceil(scale*sharp)))
  const night=twilight(s,t)>.55
- const steady=sameInterior(bodyCache,s,l,r)
+ const steady=sameInterior(bodyCache,s,l,r)||mendCabins(bodyCache,s,l,r,z,night)
  if(!steady||bodyCache.z!==z||bodyCache.night!==night){
   if(!pendingHull||pendingHull.z!==z||pendingHull.night!==night||!sameInterior(pendingHull,s,l,r)){
    if(pendingHull)pendingHull.c.width=pendingHull.c.height=1
@@ -5019,9 +5087,12 @@ function populate(s){
 }
 // The rails are built into the partitions. In a hall, the car passes in front of the glass.
 // Recessed landing gates stay inside the ribs. Only occupied or boarding cars enter the foreground.
-function drawGuides(s){
+function drawGuides(s,shafts=null){
  for(let x of liftStops(s)){
+  const affected=shafts?.get(x)
+  if(shafts&&!affected)continue
   for(let j=0;j<s.decks;j++){
+   if(affected&&!affected.has(j))continue
    const y=60*j
    if(!hallway(s,x,y+54))continue
    box(x-1.48,y,2.96,60,'#395056')
@@ -5030,6 +5101,7 @@ function drawGuides(s){
    poly('#ffe4a2',x-1.26,y+42.3,x,y+40.28,x+1.26,y+42.3)
    poly('#abdbbf',x-1.26,y+43.67,x,y+45.63,x+1.26,y+43.67)
   }
+  if(affected)continue
   g.save();g.translate(x,-6)
   if(Math.abs(x/84)%2===1){
    box(-12.7,-26,25.4,25.7,'#314c55',4.25,'#c99557',.76)
@@ -5050,15 +5122,12 @@ function drawGuides(s){
  }
 }
 const wideCabin=new WeakSet()
-function drawCars(s,t,foreground){
- const people=manifest(s),watch=occlusion(s,t)
+function drawCars(s,t,foreground,groups,watch){
  for(const k in s.cars){
   const x=+k,c=s.cars[k],y=c.y
   if(c.phase==='idle'||ox+(x+26)*scale<0||ox+(x-26)*scale>W||oy+(y+5)*scale<0||oy+(y-42)*scale>H)continue
-  const group=people.filter(p=>p.lift===x)
-  const present=group.filter(p=>p.riding||p.board!=null)
-  const watched=group.some(p=>p.i===follow)
-  const call=group.filter(p=>!p.riding&&p.stairWait)
+  const group=groups.get(x)
+  const present=group?.inside||noGuests,watched=group?.watched,call=group?.calls||noGuests
   if(!foreground&&!isOverview)for(const q of call){
    if(!hallway(s,x,q.y))continue
    const Y=q.y-11.43,dy=Math.sign(q.floor-q.y)
@@ -5095,6 +5164,13 @@ function drawCars(s,t,foreground){
    const step=foreground?Math.round(op*7):0
    const id='cage'+(foreground?'F':'B')+(frame>15?'W':'S')+(foreground?step:c.sign)
    quickArt(id,-24,-34,48,39,1,()=>{g.translate(24,34);liftCase(c,foreground,frame,w,step/7,y)},2.35)
+   if(!foreground&&scale>1.23){
+    const stage=Math.round((y+6)/60)
+    quickArt('indicator'+stage,-.87,-31.35,8,7,1,()=>{
+     g.fillStyle=cream;g.font='bold 5px sans-serif';g.textAlign='center'
+     g.fillText(stage===0?'D':String(stage),4,5.44)
+    },3)
+   }
   }else{
   if(!foreground){
    oval(0,-.3,frame+2.3,2.2,'#1f263953')
@@ -5153,11 +5229,7 @@ function liftCase(c,foreground,frame,w,op,y){
    box(-7.6,-30.8,15.2,6.6,'#234352',2,brass,.69)
    const arrow=c.sign||1
    poly('#ffe7a2',-5.3,-27.4-arrow*1.29,-1.3,-27.4-arrow*1.29,-3.3,-27.4+arrow*1.29)
-   if(scale>1.23){
-    g.font='bold 5px sans-serif';g.fillStyle=cream;g.textAlign='center'
-    const stage=Math.round((y+6)/60)
-    g.fillText(stage===0?'D':String(stage),2.8,-25.8)
-   }
+
   }else{
    for(const side of [-1,1]){
     g.save();g.scale(side,1)
@@ -5310,9 +5382,6 @@ function serviceCars(s,people,dt){
   const c=s.cars[k],x=+k,group=calls[k]||[]
   if(!group.length&&c.phase==='idle')continue
   const passengers=group.filter(p=>p.riding&&Number.isInteger(p.seat))
-  const pending=group.filter(p=>!p.riding&&p.floor!==p.y&&p.board===undefined)
-  const requests=pending.filter(p=>p.stairWait).sort(liftFIFO)
-  const incoming=pending.filter(p=>!p.stairWait&&remainingWalk(p,x)<3.3).sort((a,b)=>remainingWalk(a,x)-remainingWalk(b,x))
   c.time=Math.min(75,c.time+dt)
   if(c.phase==='move'){
    const d=clamp01(c.time/c.span),a=.2
@@ -5322,6 +5391,9 @@ function serviceCars(s,people,dt){
    for(const p of passengers){p.y=c.y;p.x=x+liftSeats[p.seat]}
    continue
   }
+  const pending=group.filter(p=>!p.riding&&p.floor!==p.y&&p.board===undefined)
+  const requests=pending.filter(p=>p.stairWait).sort(liftFIFO)
+  const incoming=pending.filter(p=>!p.stairWait&&remainingWalk(p,x)<3.3).sort((a,b)=>remainingWalk(a,x)-remainingWalk(b,x))
   if(c.phase==='doors'){
    if(c.time<.137)continue
    const aboard=[]
@@ -5461,8 +5533,10 @@ function travel(s,p,ds,dt,list){
   }
   return false
  }
+ if(Math.abs(p.x-p.lift)>48+ds){walk(p,p.lift,ds);return false}
  const side=p.hold||Math.sign(p.x-p.lift)||1
- const ahead=list.filter(q=>q!==p&&q.lift===p.lift&&q.hold===side&&q.y===p.y&&q.stairWait&&(!p.stairWait||liftFIFO(q,p)<0)).length
+ let ahead=0
+ for(const q of list)if(q!==p&&q.lift===p.lift&&q.hold===side&&q.y===p.y&&q.stairWait&&(!p.stairWait||liftFIFO(q,p)<0)&&++ahead===2)break
  const pos=p.lift+side*Math.min(Math.abs(p.x-p.lift),18+Math.min(2,ahead)*15)
  if(walk(p,pos,ds)){
   p.dir=-side
@@ -6633,7 +6707,7 @@ function littleStrip(i,frame){
  if(!a){
   const c=document.createElement('canvas')
   c.width=16*40;c.height=40
-  a=miniatureStrips[i]={c,pen:c.getContext('2d',{willReadFrequently:true}),ready:0}
+  a=miniatureStrips[i]={c,pen:c.getContext('2d'),ready:0}
  }
  const flag=1<<frame
  if(!(flag&a.ready)){
@@ -6704,13 +6778,13 @@ let ambientPlate=null
 const noGuests=[]
 function venuePlate(t,live){
  const w=bodyCache.r-bodyCache.l,h=s.decks*60
- const z=scale*d<=.49?.5:scale*d<=.89?5/6:1.25
+ const z=scale*d<=.33?1/3:scale*d<=.49?.5:scale*d<=.89?5/6:1.25
  const low=scale<.45||screenSetting===1||glideLod>0
  let q=ambientPlate
  if(!q||q.hull!==bodyCache||q.z!==z){
   const c=q?.c||document.createElement('canvas')
   c.width=w*z;c.height=h*z
-  const pen=c.getContext('2d',{willReadFrequently:true})
+  const pen=c.getContext('2d')
   pen.lineJoin='round';pen.lineCap='round'
   q=ambientPlate={hull:bodyCache,c,pen,z,cursor:0,phase:[]}
  }
@@ -6728,7 +6802,7 @@ function venuePlate(t,live){
   const rest=need(id)===1
   const vacant=!list.length&&(rest||id===8||id===5||id===25)
   const hz=rest?2:low?4:7
-  const key=vacant?-1:Math.floor(t*hz+index*.61803)*8+list.length
+  const key=vacant?-1:!list.length&&(id===19||id===20||id===21)?-2:Math.floor(t*hz+index*.61803)*8+list.length
   if(q.phase[index]===key)continue
   const ax=(x-u)*z,ay=y*z,bw=84*cols*z,bh=60*rows*z
   if(q.phase[index]!=null)brush.clearRect(Math.floor(ax),Math.floor(ay),Math.ceil(bw),Math.ceil(bh))
@@ -6749,22 +6823,26 @@ function venuePlate(t,live){
  g=old
  g.drawImage(q.c,u,0,w,h)
 }
+const peopleLayers=Array.from({length:9},()=>[])
 function drawPeople(s,t,quiet=false){
  cachePortraits=separateLayers&&scale*d<=3.72
- const list=manifest(s).slice()
- const focalPoint=occlusion(s,t)
- // The corridor stays in front of the beds and tables, even when following a seated guest.
- const depth=p=>p.mode==='use'?0:p.riding||p.board!=null?1:2
- const weight=p=>depth(p)*4+(p.i===follow?3:p.mode==='queue'?1:2)
- list.sort((a,b)=>weight(a)-weight(b))
- let layer=0
- const front=next=>{
-  if(next>=1&&layer<1)drawCars(s,t,false)
-  if(next>=2&&layer<2)drawCars(s,t,true)
-  layer=next
+ const list=manifest(s),focalPoint=occlusion(s,t)
+ const groups=new Map(),layers=peopleLayers
+ for(const row of layers)row.length=0
+ for(const p of list){
+  const level=p.mode==='use'?0:p.riding||p.board!=null?1:2
+  layers[level*3+(p.i===follow?2:p.mode==='queue'?0:1)].push(p)
+  if(p.lift==null)continue
+  let group=groups.get(p.lift)
+  if(!group)groups.set(p.lift,group={inside:[],calls:[],watched:false})
+  if(p.i===follow)group.watched=true
+  if(p.riding||p.board!=null)group.inside.push(p)
+  if(!p.riding&&p.stairWait)group.calls.push(p)
  }
- for(let p of list){
-  front(depth(p))
+ for(let n=0;n<9;n++){
+  if(n===3)drawCars(s,t,false,groups,focalPoint)
+  if(n===6)drawCars(s,t,true,groups,focalPoint)
+  for(const p of layers[n]){
   let i=p.look??p.i,mode=p.mode
   if((!p.grand||mode!=='use')&&(ox+(p.x+70)*scale<0||ox+(p.x-24)*scale>W||oy+(p.y+4)*scale<0||oy+(p.y-64)*scale>H))continue
   const loc=locationInCabin(p,t),x=loc.x,y=loc.y
@@ -6797,7 +6875,8 @@ function drawPeople(s,t,quiet=false){
    for(let j=-1;j<=1;j++)disk(x+j*2.5,y-25.7-.47*sin(t*4+j*2),.69,timber)
   }
  }
- front(2);cachePortraits=false
+ }
+ cachePortraits=false
 }
 
 // An uncluttered passenger camera with a map of the decks.
@@ -7589,6 +7668,7 @@ function smallPayment(x,y,power){
  }
  g.drawImage(dotCache,power?48:0,0,48,48,x-8,y-8,16,16)
 }
+let lastPaintTop=0,lastPaintBottom=Infinity
 function frame(ms){
  requestAnimationFrame(frame)
  if(document.hidden||blocked||!allowDraw(ms))return
@@ -7613,8 +7693,13 @@ function frame(ms){
   g=bg.getContext('2d',{alpha:false});g.save();g.setTransform(bg.width*unit/W,0,0,bg.height*unit/H,0,0)
   sky(W/unit,H/unit,t,s);g.restore();lastSky=ms
  }
- if(separateLayers)ctx.clearRect(0,0,view.width,view.height)
- else ctx.drawImage(bg,0,0,view.width,view.height)
+ if(separateLayers){
+  ctx.clearRect(0,lastPaintTop,view.width,Math.min(view.height,lastPaintBottom)-lastPaintTop)
+  if(scale<.73&&s.flight&&follow<0&&Math.abs(.5-sceneTime(s.flight,now()))<.296){
+   lastPaintTop=Math.max(0,Math.min(view.height,Math.floor((oy-(hullTop(s)+30)*scale)*d)-8))
+   lastPaintBottom=Math.max(lastPaintTop,Math.min(view.height,Math.ceil((oy+(60*s.decks+86)*scale)*d)+8))
+  }else{lastPaintTop=0;lastPaintBottom=Infinity}
+ }else ctx.drawImage(bg,0,0,view.width,view.height)
 
  g=ctx;g.save();g.setTransform(d*scale,0,0,d*scale,ox*d,oy*d);g.lineCap='round';g.lineJoin='round'
  targets=[]
@@ -7629,7 +7714,7 @@ isOverview=overviewMode()
   live.get(p.key).push(p)
  }
  if(isOverview)venuePlate(t,live)
- for(const item of bodyCache.items){
+ if(!(isOverview&&isFilm&&touring&&!bodyCache.building))for(const item of bodyCache.items){
   if(item.parent)continue
   const {k,x,y,cols:ww,rows:hh}=item,a=s.rooms[k],w=ww*84,h=hh*60,i=x/84
   if(ox+(x+w+4)*scale<0||ox+(x-4)*scale>W||oy+(y+h+1)*scale<0||oy+(y-18)*scale>H)continue
