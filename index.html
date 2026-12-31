@@ -114,7 +114,13 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 #viewTop{position:absolute;top:var(--top);left:max(13px,env(safe-area-inset-left));right:max(13px,env(safe-area-inset-right));display:flex;justify-content:space-between}
 .glass{background:rgba(23,55,62,.93);color:#fff2cf;box-shadow:0 2px 8px #122c3559,inset 0 1px #ffffff20;border:1px solid #f7d191ad;border-radius:17px}
 #viewTop button{font-size:15px;padding:9px 14px;min-height:44px}
-#viewTop button[data-a=demoMode]{background:#244854e6;color:#ffe5ac;border-color:#f7cd8c}#viewTop button[data-a=demoMode]:before{content:"";display:inline-block;margin-right:7px;border:5px solid transparent;border-left:8px solid #f9ce76;border-right:none}@media(max-width:370px){#viewTop button{font-size:14px;padding-inline:7px}#viewTop button[data-a=demoMode]:before{display:none}}
+#viewTop #lensInvite{background:#23595ae8;color:#fff1c7;border-color:#f4c179}
+#viewTop #lensInvite::after{content:"›";margin-left:7px;color:#ffd488}
+.gatherChoice.waiting>span{position:relative;min-width:62px;text-align:center;font-weight:600;font-size:13px;line-height:1.52;background:#eadabe;padding:5px;border-radius:10px;color:#78533d}
+.gatherChoice.waiting>span span{display:inline;font-variant-numeric:tabular-nums}
+.gatherChoice.refit button.venueNext{padding-inline:8px;font-weight:600;min-height:36px}
+@media(max-width:370px){#viewTop button{font-size:14px;padding-inline:7px}#viewTop #lensInvite::after{display:none}}
+
 #watchPanel{position:absolute;bottom:var(--bottom);left:50%;translate:-50%;width:min(400px,94vw);min-height:70px;display:flex;align-items:center;justify-content:space-around;pointer-events:auto;overflow:hidden}
 #watchPanel button{font-size:34px;flex:0 0 46px;height:64px}
 #watchPanel button:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:16px}
@@ -742,6 +748,22 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 @media(max-height:475px){.meetTeam{display:flex;justify-content:space-around;align-items:center}.meetTeam>div{gap:4px}}
 .airShow #filmMenu b{grid-column:1/-1;text-align:left;font-size:13px;color:#fff0bd;font-weight:700;padding:4px 2px 1px}.airShow #filmMenu .crewCard{background:#ac654d;color:#fff8e6}.airShow #filmMenu .crewCard.current{background:#ffdfa0;color:#543b30}.airShow #filmMenu .crewCard.current:before{content:'✓ '}.airShow #filmMenu{max-height:calc(100dvh - 182px);overflow:auto;overscroll-behavior:contain}
 .inkTour{display:flex;gap:6px;margin:3px 0 6px}.inkTour .btn{min-height:43px;flex:1;padding:6px 4px;font-size:14px}.inkTour .btn:nth-child(1){color:#246055;background:#d7e9d0}.inkTour .btn:nth-child(2){color:#8b4040;background:#ffddcb}.inkTour .btn:nth-child(3){color:#28556a;background:#d4e8ee}.guideTour{margin:11px 0 5px;color:#533c32;font-weight:700}@media(max-height:480px){.airShow #filmMenu{max-height:calc(100dvh - 141px)}}
+.meetTeam button{padding:2px;border-radius:12px;min-width:65px}
+.meetTeam button:active{background:#fffff055}
+.meetTeam button small{padding:2px 6px;border-radius:8px;background:#fffdfa85;font-size:12px;line-height:1.5;color:inherit;font-weight:600}
+@media(max-width:359px){.meetTeam>div{gap:2px}.meetTeam button{min-width:56px}}
+.tk1{--keybg:#deead9;--keyink:#215a4d}.tk2{--keybg:#fae2d7;--keyink:#803948}.tk3{--keybg:#daeaee;--keyink:#274c62}
+.keyRow,.suiteLink{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;border:0;border-radius:12px;padding:3px 8px 3px 12px;background:var(--keybg);color:var(--keyink);line-height:1.3;margin:0 auto 9px;font-size:13px;font-weight:650;text-align:left;box-shadow:none}
+.keyRow .btn,.lodgeRow .btn{flex:none;font-size:14px;min-height:40px;padding:6px 11px;line-height:1.2}
+.keyRow .btn{color:inherit;background:#fff9e7;border:1px solid #88694247;box-shadow:none}
+.suiteLink{min-height:44px;margin:7px 0;padding:7px 12px}.suiteLink b{font-size:14px;flex:none}
+.keyHeading,.lodgeRow{display:flex;gap:10px;align-items:center;text-align:left}.keyHeading canvas{width:100px;max-height:66px;height:auto;object-fit:contain}
+.lodgeRow{padding:10px 0;border-top:1px solid #ad804440}.lodgeRow>div{display:flex;align-items:flex-end;flex:none;height:42px}
+.lodgeRow i{display:block;width:27px;height:42px}.lodgeRow i:not(:first-child){margin-left:-5px}.lodgeRow i canvas{width:31px!important;height:42px!important;object-fit:contain}
+.lodgeRow>span{flex:1;min-width:0}.lodgeRow small,.keyHeading small{font-size:12px;display:block;margin-top:3px;color:#785940;line-height:1.3}
+.lodgeRow b,.keyHeading b{font-size:15px;color:#24434a;line-height:1.4}
+#inner .keyHelp{font-size:13px;line-height:1.6;color:#805b3b;text-align:left;margin:9px 1px 12px}
+@media(max-width:355px){.lodgeRow{gap:7px}.lodgeRow .btn{padding-inline:7px}.lodgeRow i{width:23px}.lodgeRow i canvas{width:25px!important}.keyRow{font-size:12px;padding-left:8px}}
 </style></head>
 <body>
 <span hidden id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div><div id="cabinPlane" aria-hidden="true" hidden></div></div>
@@ -752,7 +774,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 <div class="lookout"><button class="panel" id="guests" data-a="ledger"><i data-icon="pilot" data-size="30"></i><b>旅客</b></button><button class="panel" data-a="tour"><i data-icon="camera" data-size="26"></i>观景</button></div>
 <div id="viewMode" hidden>
  <svg id="tracked" width="18" height="14" viewBox="0 0 18 14" aria-hidden="true" class="off"><path d="M2 2H16L9 12Z" fill="#ef853b" stroke="#613e2f" stroke-linejoin="round" stroke-width="3.6"/><path d="M2 2H16L9 12Z" fill="#ffbd49" stroke="#fff8df" stroke-linejoin="round" stroke-width="1.8"/><path d="M9 6L14 3.4 9 10Z" fill="#ee783b"/></svg>
- <div id="viewTop"><button class="glass" data-a="leave">‹　返回经营</button><button class="glass" data-a="demoMode">麦麦的一天</button><button class="glass" data-a="photo"><i data-icon="camera" data-size="23"></i> 拍照</button></div>
+ <div id="viewTop"><button class="glass" data-a="leave">‹　返回经营</button><button class="glass" data-a="lensInvite" id="lensInvite">旅客名册</button><button class="glass" data-a="photo"><i data-icon="camera" data-size="23"></i> 拍照</button></div>
  <button id="navigator" class="glass" aria-label="切换观景舱位"><canvas width="248" height="112" id="inset"></canvas></button>
  <div id="watchPanel" class="glass"><button data-a="cycle" data-b="-1" aria-label="上一位旅客">‹</button><button data-a="ledger" aria-label="选择跟随的旅客"><b id="watchTitle"></b><span id="watchDetail"></span></button><button id="mate" data-a="mate" aria-label="跟随旅伴" hidden></button><button data-a="cycle" data-b="1" aria-label="下一位旅客">›</button><i id="using"></i></div>
 </div>
@@ -1326,7 +1348,7 @@ function serve(s,i,t){
  if(!own(s,id))throw Error('需要先建好'+plans[id][0])
  const tip=30+id*3
  s.coin+=tip;s.xp+=8;s.served++
- const candidates=[...new Set(Object.values(s.rooms).filter(r=>r.id>=0&&r.id!==2&&!r.due).map(r=>r.id))].filter(n=>!s.orders.includes(n))
+ const candidates=[...new Set(Object.values(s.rooms).filter(r=>r.id>=0&&r.id!==2&&!r.due&&r.roomParty==null).map(r=>r.id))].filter(n=>!s.orders.includes(n))
  s.orders[i]=candidates[(s.served*7)%candidates.length]??0
  s.wait??=[0,0];s.wait[i]=t+18000
  return tip
@@ -2422,8 +2444,7 @@ function balconyHeight(id,x,w){
  if(id===18)return 20.25*ease(Math.min(x,w-x)/66)
  return 0
 }
-function rampUnder(x,y){
- const a=layoutFor(s)
+function rampUnder(x,y,a=layoutFor(s)){
  if(!a.ramps||a.ramps.rev!==a.rev){
   const cols=Array(384)
   for(const k in s.rooms){
@@ -3133,42 +3154,143 @@ function groupInterior(r,w,h,k){
   }
  }
 }
-function groupBedtime(x,y,i,p,pose,t){
- const q=pose.progress,id=p.id,child=!!wardrobe[i]?.child
- seatedSleep(x,y,i,id,pose,t,p.key)
- tidyBed(x,y,p,t,pose)
- if(q>.126&&q<.871){
-  if(child){
-   const a=sin(t*1.9+i)
-   g.save();g.translate(x-1.2,y+6+a*.56);g.rotate(-.24);teddy9(0,0,.72);g.restore()
+// Visitors settle down before lying down. Actions are based on who really
+// made it into the same suite; there is no conversation with an empty bed.
+function nearbyGuest(p,who){
+ const a=partyFor(p)
+ if(!a?.type||s.guests[p.i]!==p)return null
+ const q=s.guests[a.first+who]
+ return q&&q!==p&&who<a.n&&q.key===p.key&&q.mode==='use'&&q.id===p.id?q:null
+}
+function bedtimeWork(p){
+ const a=partyFor(p),child=wardrobe[p.look??p.i]?.child
+ if(child)return 'bear'
+ if(!a?.type||a.type!==p.id-34)return 'book'
+ if(a.type===1)return p.i===a.first||!nearbyGuest(p,0)?'book':'light'
+ if(a.type===2)return p.i===a.first?'flower':'letter'
+ return ['clock','log','pass'][p.i-a.first]
+}
+function bedtimeLine(p,q){
+ const work=bedtimeWork(p)
+ if(q<.163){
+  switch(work){
+   case 'bear':return nearbyGuest(p,0)||nearbyGuest(p,1)?'抱着小熊听故事':'抱紧小熊'
+   case 'book':return p.id===35&&nearbyGuest(p,2)?'给孩子念绘本':'翻一页绘本'
+   case 'light':return '调暗床头灯'
+   case 'flower':return '闻闻枕边的花'
+   case 'letter':return '展开一封手写信'
+   case 'clock':return '调好明早的闹钟'
+   case 'log':return '记下明天的行程'
+   case 'pass':return '收起工作证'
   }
-  return
  }
- if(q>=.871&&q<.938)return
- const rise=interval01(q,.008,.059,.031)
- if(rise<.02)return
- g.save();g.translate(x,y);if(id===36&&p.slot===1)g.scale(-1,1);g.globalAlpha=rise
- const a=sin(t*4+i)
- if(child)teddy9(2,-1-rise*2,.86)
- else if(id===35){
-   g.rotate(a*.09)
-   poly('#d37936',-5.2,-10,0,-8.22,5.45,-10,5.33,-4,0,-2.5,-5.1,-4)
-   poly('#fce9b8',-4.78,-10.02,0,-8.67,4.91,-9.89,4.8,-4.46,0,-3.4,-4.77,-4.47)
-   line(0,-8.9,0,-3.57,'#aa7e53',.58)
-   gleam(-2.46,-7.18,1.56,'#e37752')
-   disk(2.43,-6.7,1.4,'#569571')
- }else if(id===36){
-   const px=5.6+1.41*a,py=-8.6-rise*1.62
-   stroke('#486949',1.28,6,-3.25,px,py)
-   oval(5,-6,2.2,1.25,'#669455');blossom(px,py,2.45,'#f39b8c')
- }else{
-   stroke('#ddb04a',.89,-4,-11,0,-6,3,-11)
-   box(-.8,-7,5.6,3.8,'#fff4cb',.85,'#8c522b',.45)
-   rect(-.23,-6,1.68,1.57,'#498ba2');rect(2.15,-6.3,2.06,.73,timber)
+ if(q<.235)return '拉好被子'
+ if(q<.858){
+  if(work==='bear')return nearbyGuest(p,0)||nearbyGuest(p,1)?'听着故事入梦':'抱着小熊睡着了'
+  return p.id===36?'在花香中熟睡':p.id===37?'一觉睡到天亮':'安静地睡着了'
  }
- for(let j of [-1,1])limb(4.2*j,-8,4.66*j,-5.26+.6*a,i,2.12)
+ return p.id===37?'准备集合':p.id===36?'揉揉眼睛':'伸个懒腰'
+}
+function windDown(p,x,y,i,t,pose){
+ const q=pose.progress,a=sin(t*3.62+i),u=ease((q-.012)/.033)*(1-ease((q-.136)/.029))
+ const work=bedtimeWork(p),opposite=p.id===36?p.slot===1:p.slot===2
+ let dir=opposite?-1:1
+ if(work==='bear'){
+  const parent=nearbyGuest(p,0)||nearbyGuest(p,1)
+  if(parent)dir=parent.slot<p.slot?-1:1
+ }
+ const page=ease((q-.052)/.068),wave=sin(pi*page)
+ const lift=interval01(q,.036,.097,.038)
+ const tilt=work==='bear'?-.2+.096*a:work==='clock'||work==='log'?.234:work==='flower'?.055+.22*lift:.14+.063*a
+ g.save();g.translate(x,y);g.scale(dir,1)
+ portrait(0,0,i,0,1,1,false,{sit:pose.settled>.44,shut:q<.008||(t+i*.49)%4.3<.116||work==='flower'&&lift>.8,held:true,tilt})
+ let x0=-4.14,y0=-4.64,x1=4.67,y1=-4.72
+ if(u>.005){
+  g.save()
+  g.globalAlpha=u
+  g.translate(0,-.31*a+(1-u)*3)
+  if(work==='bear'){
+   const y=-3.15-.47*a
+   g.save();g.translate(1.47,y);g.rotate(-.15+.16*sin(4*t));teddy9(0,0,.85);g.restore()
+   x0=-.52;y0=y-.46;x1=3.97;y1=y-.72
+  }else if(work==='book'){
+   // A page has two faces as it rises and falls over the binding.
+   poly('#bf6031',-6,-10.35,0,-8.62,6.23,-10.25,6.13,-3.84,0,-2.36,-5.88,-3.89)
+   poly('#ffebbe',-5.59,-10.03,0,-8.81,5.68,-9.94,5.46,-4.52,0,-3.39,-5.42,-4.42)
+   line(0,-8.82,0,-3.57,'#aa7e53',.51)
+   gleam(-2.7,-7.14,1.72,'#de754e')
+   disk(2.79,-6.94,1.61,'#4e9788')
+   const turn=5.58*cos(page*pi)
+   poly(page<.5?'#fff6d7':'#f8d798',0,-8.81,turn,-9.86-wave*2.76,turn,-4.52-wave*2.89,0,-3.42)
+   line(0,-8.81,turn,-9.86-wave*2.76,'#ce995b',.39)
+   if(Math.abs(turn)>1)disk(turn*.51,-6.79-wave*1.41,Math.min(1.29,Math.abs(turn)*.46),page<.5?'#8aa969':'#c95546')
+   x0=-5.2;y0=-5.55;x1=4.91*(1-wave)+turn*.23*wave;y1=-5.33-2.14*wave
+  }else if(work==='light'){
+   const dim=ease((q-.067)/.052)
+   rect(6,-7,1.17,4.32,'#905831');oval(6.42,-2.61,3.16,.82,'#b57836')
+   haze(6.38,-7.4,11-5*dim,dim>.9?'#ffbb663a':'#ffce5f88')
+   poly(dim>.87?'#bc7453':'#ffcd70',4.16,-11.74,8.62,-11.74,10.11,-6.98,2.86,-6.98)
+   rect(2.85,-7.23,7.18,.69,'#fff5c6');disk(6.35,-12.12,.72,'#ffdfa0')
+   line(4.08,-6.9,4.08,-5.2+2*lift,'#7d5238',.39);disk(4.08,-5.2+2*lift,.57,'#fff6c6')
+   x1=4.13;y1=-5.43+2*lift
+  }else if(work==='flower'){
+   const px=8.35-4.68*lift,py=-7.31-4.66*lift
+   stroke('#456445',1.14,4,-3.11,px+.52,-5.43,px,py)
+   oval(px+.29,py+2.92,2.57,1.07,'#739556')
+   blossom(px,py,2.69,'#f18e8c');disk(px,py,.76,'#ffe393')
+   x1=px;y1=py+3.65
+  }else if(work==='letter'||work==='log'){
+   g.save();g.rotate(-.089+.074*a)
+   box(-4.56,-10.57,9.87,7.19,work==='log'?'#456a6b':'#a3654b',.67)
+   rect(-4.08,-10.06,8.93,6.03,'#fff0ce')
+   for(let k=0;k<3;k++){
+    rect(-2.99,-9.13+k*1.49,4.41-.7*(k%2),.48,'#ab8061')
+    if(work==='log')rect(-4.71,-9.38+k*2,1.28,.61,brass)
+   }
+   if(work==='log'){
+    const start=-1.66+3.62*((q*17)%1),y=-7.76+Math.floor(q*17)*1.12
+    line(start,y,5.2,-9.67,'#b97730',1.23)
+    x1=start+2.46;y1=y-.68
+   }else{
+    poly('#cf705a',2.13,-6.14,3.82,-7.27,4.48,-5.63,3.61,-4.65)
+    x1=4.93;y1=-5.32
+   }
+   g.restore();x0=-4.12;y0=-6.28
+  }else if(work==='clock'){
+   const X=2.93,Y=-7.55,angle=-1.5+page*5.6
+   for(const side of [-1,1]){
+    oval(X+side*2.85,Y-3.37,1.77,1.18,'#bf5f34')
+    line(X+side*1.88,Y+3,X+side*2.82,Y+4.36,timber,1.19)
+   }
+   ring(X,Y,4.36,'#fbefc7','#9f4c3b',.84);disk(X,Y,.67,deep)
+   line(X,Y,X+cos(angle)*3.15,Y+sin(angle)*3.15,deep,.62)
+   line(X,Y,X+1.48,Y-1.37,'#ba6146',.78)
+   x0=-.55;y0=-5.34;x1=6.67;y1=-6.49-1.23*sin(q*122)
+  }else{
+   const shift=lift*1.65
+   stroke('#d7983d',.89,-4,-11,.5,-5-shift,4.1,-10)
+   box(-1.76,-7.25-shift,6.2,4.29,'#fff4cb',.85,'#8c522b',.52)
+   rect(-.91,-6.43-shift,2.14,2.52,'#498ba2')
+   rect(1.83,-6.52-shift,1.87,.56,timber);rect(1.83,-5.2-shift,1.62,.56,timber)
+   x1=4.2;y1=-4.56-shift
+  }
+  g.restore()
+ }
+ limb(-3.31,-8.09,-4.13+(4.13+x0)*u,-5+(5+y0)*u,i,2.27)
+ limb(3.31,-8.09,4.35+(x1-4.35)*u,-5+(5+y1)*u,i,2.27)
  g.restore()
 }
+function groupBedtime(x,y,i,p,pose,t){
+ const q=pose.progress,id=p.id,child=!!wardrobe[i]?.child
+ if(q<.173)windDown(p,x,y,i,t,pose)
+ else seatedSleep(x,y,i,id,pose,t,p.key)
+ tidyBed(x,y,p,t,pose)
+ if(child&&q>.212&&q<.871){
+  const a=sin(t*1.9+i)
+  g.save();g.translate(x-1.2,y+6+a*.56);g.rotate(-.24);teddy9(0,0,.72);g.restore()
+ }
+}
+
 function newInterior(r,w,h,k){
  const {id,lv}=r,[a,b,c,v,f]=fabric,Y=h-6,centres=alcoves[id-17],lux=!!r.salon
  const shadow='#2d213637',gold=lux?'#ffe18b':c
@@ -5822,7 +5944,7 @@ function exteriorCell(k,a){
   left:frameLeft(k),top:ledge(k,rows),offsetX:x-leftOf(k),offsetY:frameTop(k)-floorOf(k)+54}
 }
 const projectedActors=new WeakMap()
-function placeGuest(p,t){
+function placeGuest(p,t,deckIndex){
  let a=projectedActors.get(p)
  if(!a){a={x:0,y:0,dx:0,dy:0,pose:null,at:{x:0,y:0,settled:0,progress:0,seconds:0},progress:0,settled:0};projectedActors.set(p,a)}
  const inside=p.mode==='use',cross=p.mode==='enter'||p.mode==='exit'
@@ -5836,13 +5958,16 @@ function placeGuest(p,t){
   const sx=a.sx,sy=a.sy
   const loc=inside?locationInCabin(p,t,a.at):p
   const amount=inside?1:ease(p.threshold??1)
-  const tx=quayX(p.x),ty=quayY(p.y)
-  a.x=amount===1?loc.x+sx:tx+(loc.x+sx-tx)*amount
-  a.y=amount===1?loc.y+sy:ty+(loc.y+sy-ty)*amount
+  if(amount===1){
+   a.x=loc.x+sx;a.y=loc.y+sy
+  }else{
+   const tx=quayX(p.x),ty=quayY(p.y)
+   a.x=tx+(loc.x+sx-tx)*amount;a.y=ty+(loc.y+sy-ty)*amount
+  }
   a.dx=sx;a.dy=sy;a.pose=inside?loc:null;a.settled=inside?loc.settled:0;a.progress=inside?loc.progress:0
  }else{
   a.x=quayX(p.x);a.y=quayY(p.y)
-  if(!p.riding&&p.y>=54&&!p.stairWait&&p.board==null)a.y+=rampUnder(a.x,p.y)
+  if(!p.riding&&p.y>=54&&!p.stairWait&&p.board==null)a.y+=rampUnder(a.x,p.y,deckIndex)
   if(p.stairWait){
    const back=p.board==null?ease(p.stairWait/.21):ease(Math.abs(p.x-p.lift-liftSeats[p.board])/15)
    a.y-=back*2.72
@@ -5927,7 +6052,7 @@ function inlaidFloor(it,r,night){
  delete it.palette
 }
 let pendingHull=null
-const paintCode=r=>((r.due?0:r.id+3)*2048+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
+const paintCode=r=>((r.roomParty==null?0:r.roomParty+1)*131072+(r.due?0:r.id+3)*2048+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
 function sameInterior(cache,s,l,r,tracked=false){
  if(!cache||cache.rooms!==s.rooms||cache.l!==l||cache.r!==r||cache.decks!==s.decks||cache.paint!==s.paint||cache.mark!==s.emblem||cache.trim!==s.trims)return false
  const plan=layoutFor(s)
@@ -5957,6 +6082,7 @@ function roomTile(it,a,night){
    }
   }else roomIllustration(a,it.k,night)
   g.restore();bridgeEnds(it,a);inlaidFloor(it,a,night)
+  if(a.roomParty!=null&&!a.due)signPlate(it.left+it.cols*BAY/2,it.top+1.53,registerGroup(a))
 }
 // Change the small set of rooms affected by construction, upgrades or a swap.
 // Keep the same cached canvas so the browser can continue compositing the hull.
@@ -6288,7 +6414,7 @@ function ridePlan(s,p,create=false){
  for(let j=0;j<a.n;j++){
   const q=s.guests[a.first+j]
   if(q===p)continue
-  if(!q||q.y!==p.y||q.riding||q.board!=null||q.mode==='use'&&q.timer>3||q.stairWait&&q.key!==p.key)return null
+  if(!q||q.y!==p.y||q.riding||q.board!=null||q.mode==='use'&&q.timer>5.7||q.stairWait&&q.key!==p.key)return null
   if(q.lift!=null&&q.key===p.key&&q.floor===p.floor&&q.stairWait<9)adopt=q.lift
   x0=Math.min(q.x,x0);x1=Math.max(q.x,x1)
  }
@@ -6329,7 +6455,7 @@ function boardingLine(s,here,x,aboard,assigned){
    const q=s.guests[a.first+j]
    if(!q||q.board!=null||q.riding||q.y!==p.y||q.lift!=null&&q.lift!==x)continue
    if(q.key===p.key&&q.lift===x&&here.includes(q)&&Math.abs(q.x-x)<=55)ready.push(q)
-   else if(q.key===p.key&&q.mode==='walk'||q.mode==='exit'||q.mode==='choose'||q.mode==='use'&&q.timer<2)incoming++
+   else if(q.key===p.key&&q.mode==='walk'||q.mode==='exit'||q.mode==='choose'||q.mode==='use'&&q.timer<=5.7)incoming++
   }
   const occupied=assigned.length+aboard.length+next.length
   if((!incoming&&ready.length+occupied<=3)||p.stairWait>10.72){
@@ -6423,12 +6549,115 @@ function recordTogether(q,p,list){
 // is interrupted. The people walk to a venue with enough usable seats.
 const partyPlans=['同桌吃饭','同住一间','一起游玩']
 const bespokenRoom=a=>a.type===1?35:a.type===2?36:37
+// A brass nameplate belongs to one actual suite, never to a grid address.
+// The room moves with its key. A party can return after eating or playing
+// without displacing a sleeper, interrupting a lift, or skipping the queue.
+function registerGroup(r){
+ const f=r?.roomParty
+ if(!Number.isInteger(f)||f<0||f>=guestLimit)return null
+ const a=parties[f]
+ return a?.type&&a.first===f&&r.id===bespokenRoom(a)&&!r.part?a:null
+}
+function cleanKeys(q){
+ let seen
+ for(const k in q.rooms){
+  const r=q.rooms[k]
+  if(!r||r.roomParty===undefined)continue
+  const a=registerGroup(r)
+  if(!a||seen?.has(a)||q.guests?.length<a.first+a.n){delete r.roomParty;continue}
+  ;(seen??=new Set()).add(a)
+ }
+}
+function groupRoom(q,a){
+ if(!a?.type)return ''
+ for(const k in q.rooms)if(q.rooms[k].roomParty===a.first&&registerGroup(q.rooms[k])===a)return k
+ return ''
+}
+function welcomeOnly(q,k,a){
+ const r=q.rooms[k]
+ return !!r&&r.roomParty!=null&&r.roomParty!==a?.first
+}
+function signIn(q,k,f){
+ const a=parties[f],r=q.rooms[k]
+ if(!Number.isInteger(f)||!a?.type||f!==a.first||!r||r.id!==bespokenRoom(a)||!fitsParty(q,a,k,r.id)||elsewhere(q,k,a))return false
+ const before=groupRoom(q,a)
+ if(before&&before!==k)delete q.rooms[before].roomParty
+ r.roomParty=f
+ invalidateLayout(q.rooms)
+ return true
+}
+function checkOut(q,k,f){
+ const r=q.rooms[k]
+ if(r?.roomParty!==f||!registerGroup(r))return false
+ delete r.roomParty
+ invalidateLayout(q.rooms)
+ return true
+}
+function vacancy(q,id){return openTo(q,id).filter(k=>q.rooms[k].roomParty==null)}
+function signPlate(x,y,a){
+ if(!a)return
+ const color=['','#1c5950','#793b4e','#294966'][a.type],name=a.name
+ const w=Math.min(43,16+name.length*5.1)
+ g.save();g.translate(x-w/2,y)
+ box(-.45,.52,w+.9,8.16,'#583c33',2.64)
+ box(0,0,w,7.95,color,2.11,'#e5bb6b',.7)
+ rect(2,.42,w-4,.4,'#fff2b49c')
+ ring(4.4,3.47,1.76,'#ffda89',color,.41);disk(4.4,3.47,.7,color)
+ line(5.28,4.27,7.83,6.01,'#ffda89',1.21)
+ line(7.01,5.29,7.97,4.25,'#ffda89',.9)
+ g.fillStyle='#fff6d5';g.font='bold 5.05px "PingFang SC","Noto Sans CJK SC",sans-serif';g.textAlign='center';g.textBaseline='middle'
+ g.fillText(name,w*.5+3.53,4.6,w-11.45);g.restore()
+}
+function issueLabel(a,k){
+ const r=s.rooms[k],old=groupRoom(s,a)
+ if(!r||r.id!==bespokenRoom(a)||r.due||elsewhere(s,k,a))return ''
+ const held=old===k
+ const who=held?'已留给'+a.name:old?'原房卡在'+roomName(old):'发卡后只接待'+a.name
+ const cmd=held?'turnIn':'takeKey',caption=held?'退还房卡':old?'换到这里':'发房卡'
+ return '<div class="keyRow tk'+a.type+'"><span>'+who+'</span>'+button(cmd,caption,k+'|'+a.first+'|crew','flat')+'</div>'
+}
+function doorLabel(k,r){
+ if(r.id<35||r.due)return ''
+ const a=registerGroup(r)
+ return '<button class="suiteLink tk'+(r.id-34)+'" data-a="keyDesk" data-b="'+k+'"><span>'+ (a?'房客 · '+a.name:groupNames[r.id-34]+' · 可留房')+'</span><b>'+(a?'管理房卡':'发房卡')+' ›</b></button>'
+}
+function atKeyDesk(k){
+ const r=s.rooms[k]
+ if(!r||r.due||r.id<35||r.part){toast('舱室有变化，请重新打开');return}
+ const own=registerGroup(r)
+ const options=own?[own]:partyBook.filter(a=>a.type&&bespokenRoom(a)===r.id&&a.first+a.n<=s.guests.length)
+ const booked=s.invites?.find(v=>v.k===k),take=booked&&parties[booked.f]
+ let body='<div class="keyHeading">'+blueprint(r,k)+'<div><b>'+named(r)+'</b><small>'+roomName(k)+' · '+bayCapacity(r.id,r)+' 人</small></div></div>'
+ body+='<p class="keyHelp">房卡免费，发卡后只接待这组旅客。他们累了会自己回来，已在路上或已入住的客人会先完成行程。换房时会归还原卡。</p>'
+ if(!options.length)body+='<small>还没有到齐的'+groupNames[r.id-34]+'旅客，增加床位后再来看看。</small>'
+ if(!own&&take)body+='<small>'+take.name+'正在来这里集合，等他们到齐后可以把房卡发给其他人。</small>'
+ for(const a of options){
+  const old=groupRoom(s,a),members=partyMembers(a)
+  const note=own?'已领房卡':old?roomName(old)+' 已留房':'尚未领卡'
+  const faces=members.map(p=>'<i data-person="'+(p.look??p.i)+'"></i>').join('')
+  const disabled=!own&&take&&take!==a
+  body+='<div class="lodgeRow"><div>'+faces+'</div><span><b>'+a.name+'</b><small>'+note+'</small></span>'+button(own?'turnIn':'takeKey',own?'退还房卡':old?'换房':'发房卡',k+'|'+a.first+'|desk',own?'flat':'blue',!!disabled)+'</div>'
+ }
+ if(own)body+='<div class="twins">'+button('crew','相约集合',own.first,'blue')+button('follow','跟随房客',own.first,'flat')+'</div>'
+ body+=button('room','返回客房',k,'wide flat')
+ sheet('客房登记',body,'pilot');active='keyDesk';arg=k;drawPlans();showFaces()
+}
+function useKey(k,f,origin,retire=false){
+ const a=parties[f]
+ const changed=retire?checkOut(s,k,f):signIn(s,k,f)
+ if(!changed){toast('房间已变动，请重新选择');if(origin==='crew'&&a)crewSheet(f);else atKeyDesk(k);return}
+ const saved=save()
+ if(origin==='crew')crewSheet(f,-1,k)
+ else atKeyDesk(k)
+ if(saved)toast(retire?'房卡已归还，客房重新开放':a.name+'已领房卡 · '+roomName(k))
+}
 function meeting(s,first){
  const pending=s.invites
  if(pending)for(let j=0;j<pending.length;j++)if(pending[j].f===first)return pending[j]
  return null
 }
 function elsewhere(s,k,a){
+ if(welcomeOnly(s,k,a))return true
  const pending=s.invites
  if(pending)for(let j=0;j<pending.length;j++){
   const v=pending[j]
@@ -6440,7 +6669,7 @@ function fitsParty(s,a,k,id){
  if(!a?.type||s.guests?.length<a.first+a.n||!s.guests?.[a.first+a.n-1])return false
  if(typeof k!=='string'||!posByBay[k]||!Number.isInteger(id)||id<0||id===2||!plans[id])return false
  const r=s.rooms?.[k]
- return r?.id===id&&!r.due&&bayCapacity(id,r)>=a.n
+ return r?.id===id&&!r.due&&bayCapacity(id,r)>=a.n&&!welcomeOnly(s,k,a)
 }
 function checkInvitations(q){
  if(q.invites===undefined)return
@@ -6538,7 +6767,7 @@ function partyVenues(q,a){
    if(p)distance=Math.max(distance,Math.abs(p.x-x)+Math.abs(p.y-y)*.72+(p.y!==y?89:0))
   }
   const crowd=busy[k]||0
-  const best=id===bespokenRoom(a)?430:kind===0?(id===1?272:id===12?238:0):kind===2?partyTaste(a,id)*12:0
+  const best=q.rooms[k].roomParty===a.first?6000:id===bespokenRoom(a)?430:kind===0?(id===1?272:id===12?238:0):kind===2?partyTaste(a,id)*12:0
   all[kind].push({k,id,seats,crowd,score:distance+crowd*183-best+(repeat?265:0)})
  }
  for(const row of all)row.sort((a,b)=>a.score-b.score)
@@ -6610,8 +6839,42 @@ function settleInForDinner(s,p,dt){
  p.tableWait=(p.tableWait||0)+dt
  return true
 }
+// Enter a private deck from the side that disturbs the fewest occupied
+// cabins. A soft cost leaves the only safe route and urgent calls usable.
+// Build this index only if a new trip starts during a tick. It is not saved.
+const bedFloors=Array(13).fill(0),bedShafts=new Int16Array(27)
+let quietIndex=null
+function restIndex(s){
+ if(quietIndex===s)return
+ quietIndex=s
+ bedFloors.fill(0);bedShafts.fill(0)
+ for(const q of manifest(s)){
+  if(q.mode!=='use'||need(q.id)!==1)continue
+  const r=s.rooms[q.key]
+  if(!r||r.id!==q.id||r.due)continue
+  const p=gridPos(q.key),w=span(r)[0],f=p[1]+1,at=p[0]+11
+  bedFloors[f]|=((1<<w)-1)<<at
+  for(let j=1;j<w;j++)bedShafts[at+j]|=1<<f
+ }
+}
+function closedSills(y,x,exit){
+ const row=bedFloors[(y+6)/60]
+ if(!row||Math.abs(x-exit)<=24)return 0
+ const lo=Math.max(0,11+Math.floor((Math.min(x,exit)+12)/84)),hi=Math.min(26,11+Math.ceil((Math.max(x,exit)-12)/84))
+ if(hi<=lo)return 0
+ let mask=row&((1<<hi)-(1<<lo)),n=0
+ while(mask&&n<4){mask&=mask-1;n++}
+ return n
+}
+function quietTransfer(p,x,out){
+ const kind=bedShafts[11+x/84]
+ const a=(p.y+6)/60,b=(p.floor+6)/60
+ const through=kind&((1<<Math.max(a,b))-(1<<(Math.min(a,b)+1)))
+ return Math.min(9.5,(closedSills(p.y,p.x,x)+closedSills(p.floor,x,out))*1.7+(through?8.4:0))
+}
 function findDestination(s,p,list,choices){
- let best=41,key='',id=-1
+ restIndex(s)
+ let best=41,key='',id=-1,home=''
  const group=partyFor(p),reserved=Object.create(null),owner=Object.create(null),friendly=Object.create(null)
  for(let i=0;i<list.length;i++){
   const o=list[i],k=o.key
@@ -6628,16 +6891,24 @@ function findDestination(s,p,list,choices){
  for(const opt of choices||choiceBoard(s)){
   const {k,id:n,seats,x,y,kind}=opt,crowd=reserved[k]||0
   if(crowd>=seats+1||kind===1&&(owner[k]||crowd>=seats)||s.invites&&elsewhere(s,k,group))continue
+  if(n>=35&&s.rooms[k].roomParty!=null){
+   if(s.rooms[k].roomParty!==group?.first)continue
+   home=k
+  }
   const weight=p.needs[kind]
   const canJoin=group?.type&&friendly[k]&&crowd<seats&&p.prev!==k&&weight>=30&&weight>=urgent-34
   const taste=((p.i+1)*(n+3)+s.happy+n*7)%11
   const match=canJoin?(kind===1?30:28)+Math.min(2,friendly[k])*3:0
   const sameDeck=y===p.y?0:(s.decks>6?3.85:1.6)-(weight>=urgent-17&&weight>=37?curiosity:0)
   const table=(n===1||n===12)?(canJoin?11:(seats-crowd>=2&&p.prev!==k?dinner*11:0)):0
-  const score=weight+table-sameDeck-Math.max(0,crowd-seats+1)*14-(p.prev===k?31:0)-Math.abs(x-p.x)*.028-Math.abs(y-p.y)*.0285+tonePreference(p,n)+taste+match+partyTaste(group,n)
+  const quietDeck=y===p.y&&!canJoin?closedSills(y,p.x,x):0
+  const score=weight+table-sameDeck+(y===p.y&&!canJoin&&!quietDeck&&s.decks>4?4.63:0)-quietDeck*4.6-Math.max(0,crowd-seats+1)*14-(p.prev===k?31:0)-Math.abs(x-p.x)*.028-Math.abs(y-p.y)*.0285+tonePreference(p,n)+taste+match+partyTaste(group,n)
   if(score>best){best=score;key=k;id=n}
  }
- if(key){go(p,key,id,s);return true}
+ if(key){
+  if(home&&need(id)===1){key=home;id=s.rooms[key].id}
+  go(p,key,id,s);return true
+ }
  return false
 }
 const acts=['睡觉','吃饭','参观','听唱片','看书','打球','举铁','泡温泉','攀岩','骑木马','玩水','睡觉','吃蛋糕','观星','看鱼','浇花','泛舟']
@@ -6764,7 +7035,7 @@ function drawCars(s,t,foreground,groups,watch){
  for(const key of carsOf(s.cars)){
   const c=s.cars[key],x=quayX(key),y=quayY(c.y)
   if(c.phase==='idle'||ox+(x+22)*scale<0||ox+(x-22)*scale>W)continue
-  const group=groups.get(key),wait=group?.calls
+  const group=groups?.get(key),wait=group?.calls
   if(!foreground&&!isOverview&&wait?.length)for(const p of wait){
    if(p.board!=null||Math.abs(p.x-key)>24)continue
    const h=quayY(p.y)
@@ -6861,13 +7132,13 @@ function spawnRequest(s,i,t){
  const id=s.orders[i],x=waitingX(s,i)
  const p={i:guestLimit+i,look:visitLook(s,i),x,y:-6,mode:'choose',timer:0,dir:i?-1:1,needs:[30,30,30]}
  p.needs[need(id)]=98
- if(!sendVisitor(s,p,id))throw Error('需要先建好'+plans[id][0])
+ if(!sendVisitor(s,p,id))throw Error(own(s,id)?'这类客房已经留给住客，请换个心愿':'需要先建好'+plans[id][0])
  const reward=serve(s,i,t)
  s.visitors??=[null,null];s.visitors[i]=p
  return reward
 }
 function sendVisitor(s,p,id){
- let choices=openTo(s,id)
+ let choices=vacancy(s,id)
  if(!choices.length)return false
  const list=manifest(s),score=k=>Math.abs(roomCenter(s,k)-p.x)+Math.abs(floorOf(k)-p.y)*.75+list.filter(o=>o.key===k&&o.mode!=='exit').length*170
  go(p,choices.sort((a,b)=>score(a)-score(b))[0],id,s)
@@ -6995,9 +7266,11 @@ function companyPace(s,p,band,base,to){
 }
 function viewPass(person,focus,x,y){
  if(!focus||focus.i===person.i)return 1
+ const part=Math.abs((footDepth[focus.i]||0)-(footDepth[person.i]||0))
  const a=parties[person.i],b=parties[focus.i]
  if(a?.type&&a===b)return 1
- return passingOpacity(focus,x,y,7.5,17)
+ const fade=passingOpacity(focus,x,y,7.5,17)
+ return part>0?fade+(1-fade)*ease(part/5.52):fade
 }
 function choosePlace(q,p,k){
  if(q.invites){const fixed=bookingPlace(q,p,k);if(fixed!=null)return fixed}
@@ -7126,7 +7399,7 @@ function restFrame(p,kind,x,y,t){
  if(!separateLayers||!smallDetails||scale>2.5||scale*d>3.72||p.i===follow)return false
  const z=scale*d>2.2?3:scale*d>1.35?2:1.5
  const frame=Math.floor(t*(kind===3?21:15)+i*.381966)
- const mood=kind===0?p.seat==null:kind===1?p.stairWait?2:p.needs[0]>72:kind===2?!!p.binoculars:p.hello>0
+ const mood=kind===0?p.seat==null:kind===1?p.stairWait?2:expectCompany(p)?3:p.needs[0]>72:kind===2?!!p.binoculars:p.hello>0
  let a=restingFrames[p.i]
  if(!a){
   const c=document.createElement('canvas')
@@ -7343,9 +7616,10 @@ function predictedPickup(s,p,x,users){
  else eta+=Math.abs(to-p.y)/139
  return eta+waiting*3.97+Math.floor((same+joined)/3)*3.83+same*.51-.31*Math.min(2,joined)
 }
-function nearestLift(s,p){
- const people=manifest(s),stops=liftStops(s),lines=Object.create(null)
- for(const q of people)if(q.lift!=null)(lines[q.lift]??=[]).push(q)
+function nearestLift(s,p,index){
+ restIndex(s)
+ const stops=liftStops(s),lines=index||Object.create(null)
+ if(!index)for(const q of manifest(s))if(q.lift!=null)(lines[q.lift]??=[]).push(q)
  let best=stops[0],cost=Infinity
  for(const x of stops){
   const a=remainingWalk(p,x)
@@ -7354,7 +7628,7 @@ function nearestLift(s,p){
   if(a+.76*after>cost+1)continue
   const block=shaftCost(s,x,p.y,p.floor)+(x===-84*s.left||x===84*(4+s.right)?.25:0)
   const eta=predictedPickup(s,p,x,lines[x]||emptyLine)
-  const time=Math.max(a,eta)+after*.76+.29*eta+block+Math.abs(x-p.x)*.0012+Math.abs(x-p.goal)*.0014
+  const time=Math.max(a,eta)+after*.76+.29*eta+block+quietTransfer(p,x,out)+Math.abs(x-p.x)*.0012+Math.abs(x-p.goal)*.0014
   if(time<cost){best=x;cost=time}
  }
  return best
@@ -7424,7 +7698,7 @@ function travel(s,p,ds,dt,list,groups=null,lines=null){
  }
  if(!atFloor(p)){p.riding=true;return false}
  const prior=p.lift
- if(p.lift==null){alternateStop.delete(p);p.lift=travelTogether(s,p)??nearestLift(s,p)}else if(p.stairWait>=1.08&&p.board===undefined&&(!s.invites||!ridePlan(s,p,true)))switchIfDelayed(s,p,list,lines)
+ if(p.lift==null){alternateStop.delete(p);p.lift=travelTogether(s,p)??nearestLift(s,p,lines)}else if(p.stairWait>=1.08&&p.board===undefined&&(!s.invites||!ridePlan(s,p,true)))switchIfDelayed(s,p,list,lines)
  indexLift(lines,p,prior)
  if(p.board!==undefined){
   const c=s.cars[p.lift]
@@ -7436,7 +7710,13 @@ function travel(s,p,ds,dt,list,groups=null,lines=null){
   return false
  }
  if(!p.hold&&Math.abs(p.x-p.lift)>72+ds){walk(p,p.lift,ds);return false}
- const side=p.lift===-s.left*84?1:p.lift===(4+s.right)*84?-1:p.hold||Math.sign(p.x-p.lift)||1
+ let side=p.lift===-s.left*84?1:p.lift===(4+s.right)*84?-1:p.hold||Math.sign(p.x-p.lift)||1
+ if(!p.hold&&p.y>=54&&p.lift!==-s.left*84&&p.lift!==(4+s.right)*84){
+  restIndex(s)
+  const homes=bedFloors[(p.y+6)/60],at=11+p.lift/84
+  const near=side>0?at:at-1,far=side>0?at-1:at
+  if((homes&(1<<near))&&!(homes&(1<<far)))side=-side
+ }
  let ahead=0
  for(const q of lines?.[p.lift]||list)if(q!==p&&q.lift===p.lift&&q.hold===side&&q.y===p.y&&q.stairWait&&(!p.stairWait||liftFIFO(q,p)<0)&&++ahead===4)break
  const pos=p.lift+side*(20+Math.min(4,ahead)*14.34)
@@ -7575,6 +7855,7 @@ function lineUp(id,n){
  return marks[Math.min(n,4)]
 }
 function sim(s,dt){
+ quietIndex=null
  s.happy??=0
  const list=manifest(s)
  if(s.invites)gatherGuests(s,dt)
@@ -7697,7 +7978,7 @@ function walkBeside(p,m,x,y,i,t,a){
  portrait(x,y,i,a,z,p.dir,false,{held:true,tilt:tilt+.038*speed,shut:(t+.73*i)%4.5<.14})
  const y0=y-(child?7.34:8.47)-.52*Math.abs(sin(a*10))
  // Both halves of the joined hands use the same moving point.
- const X=x+gap*.5,Y=(y+quayY(m.y)+(m.y>=54?rampUnder(quayX(m.x),m.y):0))*.5-(partyFor(p).type===1?6.36:7.69)+speed*.74
+ const X=x+gap*.5,Y=(y+quayY(m.y)+(footDepth[m.i]||0)+(m.y>=54?rampUnder(quayX(m.x),m.y):0))*.5-(partyFor(p).type===1?6.36:7.69)+speed*.74
  const clamp=ease((18.62-Math.abs(m.x-p.x))/1.48)*ease((Math.abs(m.x-p.x)-11.4)/1.8)
  const tx=x+side*4.61*(1-clamp)+(X-x)*clamp,ty=y-4.93*(1-clamp)+(Y-y)*clamp
  limb(x-side*3.45,y0,x-side*(4.32+sin(a*10)*2.31),y-5.28+.91*sin(a*10),i,2.25)
@@ -7705,6 +7986,7 @@ function walkBeside(p,m,x,y,i,t,a){
  disk(tx,ty,child?1.13:1.38,skinOf(i))
 }
 function guestText(p){
+ if(p.mode==='queue'&&s.invites){const status=awaitLine(p);if(status)return status}
  if(p.mode==='queue'&&holdForParty(s,p))return '等同伴到齐'
  if(p.threshold>0&&p.threshold<1)return (p.mode==='enter'?'走进':'走出')+plans[p.id][0]
  if(p.riding)return p.floor===-6?'乘电梯去甲板':'乘电梯去 '+Math.round((p.floor+6)/60)+' 层'
@@ -7715,9 +7997,11 @@ function guestText(p){
  if(p.mode==='landing')return '前往下一层'
  if(p.mode==='promenade')return '去甲板吹风'
  if(p.mode==='lookout')return p.binoculars?'在甲板用望远镜看风景':'在甲板拍照'
+ if(publicPass(p)&&passWindow(p))return '轻声走过客房门口'
  if(p.mode==='stroll'||!p.key)return '散步中'
  const partner=walkingPartner(p)
  if(partner)return '牵着'+aliasFor(partner)+'的手'
+ if(p.mode==='walk'&&p.id>=35&&s.rooms[p.key]?.roomParty!=null&&s.rooms[p.key].roomParty===partyFor(p)?.first)return '拿着房卡回'+named(s.rooms[p.key])
  if(p.mode==='use'&&(p.id===1||p.id===12)){
   const peer=teaWith(p)
   if(peer)return lunchBeat(p,peer)
@@ -7769,6 +8053,7 @@ function normalise(s){
  if(Array.isArray(s.guests))for(const p of s.guests){
   if(p&&typeof p==='object'&&p.sameFloor!=null&&(!Number.isInteger(p.sameFloor)||p.sameFloor<0||p.sameFloor>5))delete p.sameFloor
  }
+ cleanKeys(s)
  checkInvitations(s)
  if(s.outings!=null){
   const book=s.outings
@@ -7964,7 +8249,7 @@ const sandwood='#c3884c'
 const interval01=(q,a,b,d)=>ease((q-a)/d)*(1-ease((q-b)/d))
 function tidyBed(x,y,p,t,pose){
  const q=pose.progress,i=p.look??p.i,key=p.key,b=floorOf(key)
- const covered=interval01(q,.048,.842,.093)
+ const covered=interval01(q,p.id>=35?.146:.048,.842,.093)
  const side=interval01(q,.39,.61,.054)
  const tilt=sin(t*1.87+i)
  const color=outfit(i)
@@ -7983,7 +8268,7 @@ function tidyBed(x,y,p,t,pose){
   }
   g.restore()
  }
- if(q>.145&&q<.84){
+ if(q>(p.id>=35?.243:.145)&&q<.84){
   const arm=interval01(q,.29,.36,.047),u=interval01(q,.71,.765,.027)
   g.save();g.translate(x,y+tilt*.45)
   // A hand peeks out at the crease of the duvet, then tucks under the cheek.
@@ -8466,9 +8751,8 @@ function activityBeat(p){
  if(p.tableWait>0&&placeForGuest(s,p))return '帮同伴留个座'
  const q=clamp01(1-p.timer/duration[p.id])
  switch(p.id){
- case 35:return q<.096?(wardrobe[p.look??p.i]?.child?'抱紧小熊':'翻一页绘本'):q<.854?'听着故事入梦':'伸个懒腰'
- case 36:return q<.09?'闻闻枕边的花':q<.854?'在花香中熟睡':'揉揉眼睛'
- case 37:return q<.09?'收起工作证':q<.854?'一觉睡到天亮':'准备集合'
+ case 35:case 36:case 37:return bedtimeLine(p,q)
+
  case 17:return q<.18?'掰开筷子':q<.79?(q*5%1<.54?'挑起面条':'趁热吃面'):'捧碗喝汤'
  case 18:return q<.15?'等灯光暗下来':q<.76?'看飞艇穿过云海':q<.89?'吃爆米花':'鼓掌谢幕'
  case 19:return q<.15?'揉一团陶泥':q<.49?'慢慢把泥拉高':q<.78?'压出瓶口':'端详新花瓶'
@@ -8518,7 +8802,8 @@ function locationInCabin(p,t,out){
   case 23:Y-=3.5+6.1*blendPose(q,.116,.847,.068);break
   case 24:Y-=1.5+2.6*blendPose(q,.789,.864);break
   case 26:{const v=skateArc(q,p.slot);X+=v[0];Y-=v[1];break}
-  case 35:case 36:case 37:case 0:case 11:Y-=8+10*blendPose(q,.065,.858,.078);break
+  case 35:case 36:case 37:Y-=8+10*blendPose(q,.163,.858,.078);break
+  case 0:case 11:Y-=8+10*blendPose(q,.065,.858,.078);break
   case 1:case 12:Y-=9.6+.26*b;break
   case 3:X+=(p.grand?7:3)*sin(4*t+p.slot)*blendPose(q,.14,.82);Y-=4+Math.abs(sin(t*3.6))*2.1;break
   case 4:X-=10*(1-blendPose(q,.082,.875,.063));Y-=6*blendPose(q,.114,.875,.042);break
@@ -8555,11 +8840,12 @@ function locationInCabin(p,t,out){
  const result=out||{};result.x=x+(X-x)*settled;result.y=y+(Y-y)*settled;result.settled=settled;result.progress=progress;result.seconds=seconds;return result
 }
 
+function pillowSide(id,x,key){return x-leftOf(key)>alcoves[id-17][1]+4}
 function seatedSleep(x,y,i,id,pose,t,key){
  const q=pose.progress
- const close=ease((q-.063)/.078)*(1-ease((q-.858)/.078))
+ const close=ease((q-(id>=35?.161:.063))/.078)*(1-ease((q-.858)/.078))
  if(close<.055){
-  if(id>=35&&q<.11){portrait(x,y,i,0,1,id===36&&x-leftOf(key)>42?-1:1,false,{sit:pose.settled>.44,shut:q<.018,held:true,tilt:.23+.081*sin(t*3+i)});return}
+  if(id>=35&&q<.19){portrait(x,y,i,0,1,(id===36?x-leftOf(key)>42:pillowSide(id,x,key))?-1:1,false,{sit:pose.settled>.44,shut:q<.018,held:true,tilt:.23+.081*sin(t*3+i)});return}
   const up=ease((q-.91)/.043)*(1-ease((q-.959)/.036))
   
   portrait(x,y,i,0,1,1,false,{sit:pose.settled>.44,shut:up>.2||q<.046,held:true,tilt:.19*(1-up)-up*.23,bare:up>.4})
@@ -8644,8 +8930,109 @@ function inLobby(x,y,i,p,t){
  }
  g.restore()
 }
+// Greeting depends on another guest actually approaching the door.
+// Just being booked at the same venue isn't a reason to face an empty lift.
+function welcomed(p){
+ if(p.mode!=='queue'||!s.invites||p.stairWait||!p.key)return null
+ const m=guestMeeting(s,p)
+ if(!m||m.k!==p.key)return null
+ const a=parties[m.f]
+ let result=null,range=94
+ for(let j=0;j<a.n;j++){
+  const q=s.guests[m.f+j]
+  if(!q||q===p||q.riding||q.board!=null||q.stairWait||q.y!==p.y||q.key!==p.key||q.mode!=='walk'||q.y!==q.floor)continue
+  const dx=p.x-q.x
+  if(Math.abs(dx)>12.5&&Math.abs(dx)<range&&dx*q.dir>0){range=Math.abs(dx);result=q}
+ }
+ return result
+}
+function expectCompany(p){
+ if(!s.invites||p.mode!=='queue'||p.stairWait)return null
+ const m=guestMeeting(s,p)
+ return m&&m.k===p.key?parties[m.f]:null
+}
+function awaitLine(p){
+ const a=expectCompany(p)
+ if(!a)return ''
+ const arriving=welcomed(p)
+ if(arriving)return '朝'+aliasFor(arriving)+'挥手'
+ if(!holdForParty(s,p))return ''
+ if(wardrobe[p.look??p.i]?.child)return '抱着小熊等家人'
+ return a.type===3?'对照行程等同事':a.type===2?'拿着花等恋人':p.i===a.first?'查看票根等家人':'等家人到齐'
+}
+function greetAtDoor(p,a,x,y,i,t){
+ const arriving=welcomed(p)
+ const dir=arriving?Math.sign(arriving.x-p.x):p.dir
+ const child=wardrobe[i]?.child,look=sin(t*2.5+i),breathe=sin(t*3.4+i*1.31)
+ const wave=arriving?ease((Math.abs(p.x-arriving.x)-11.5)/17)*ease((96-Math.abs(p.x-arriving.x))/15):0
+ g.save();g.translate(x,y);g.scale(dir,1)
+ const hop=child&&arriving?wave*Math.max(0,sin(t*7.7+i))*1.35:0
+ g.translate(0,-hop)
+ portrait(0,0,i,0,1,1,false,{held:true,shut:(t+.8*i)%4<.11,tilt:(child?-.12:.046)+.059*look-wave*.142})
+ let x0=-4.69,y0=-4.73-.41*breathe,x1=4.63,y1=-5+.35*breathe
+ if(child){
+  teddy9(1.88,-3.03+.33*breathe,.81)
+  x0=.44;y0=-4.8+.21*breathe;x1=4.11;y1=-5.26+.33*breathe
+ }else if(a.type===2){
+  const dx=.44*look
+  stroke('#386047',.86,.47,-3.72,-4.48+dx,-9.62)
+  oval(-2.88,-7.31,2.49,.76,'#698c62')
+  blossom(-4.4+dx,-9.07+.21*look,2.19,i%2?'#ffcda5':'#e57c78')
+  x0=-1.59;y0=-6.31+.25*breathe;x1=1.11;y1=-5.38
+ }else if(a.type===3||p.i===a.first){
+  const company=a.type===3
+  g.save();g.translate(-.44,-6.28+.32*breathe);g.rotate(.114*look)
+  box(-4.8,-2.58,9.45,5.67,company?'#627b77':'#bf6e43',.71,deep,.47)
+  rect(-4.15,-2.6,8.25,4.99,'#fff1c5')
+  rect(-3.5,-2.1,2.1,3.47,company?'#75b0ad':'#da9360')
+  for(let j=0;j<3;j++)rect(-.68,-1.79+j*1.3,3.37-(j%2),.53,'#9f7450')
+  g.restore()
+  x0=-3.72;y0=-5.52+.32*breathe;x1=3.21;y1=-5.39+.32*breathe
+ }
+ limb(child?-2.61:-3.28,child?-6.96:-8.27,x0,y0,i,2.37)
+ const tip=x1+(6.81+1.29*sin(t*11.4+i)-x1)*wave
+ const top=y1+((child?-10.85:-13.71)+.39*look-y1)*wave
+ stroke(outfit(i),child?2.1:2.44,child?2.8:3.45,child?-7.21:-8.33,4.63+1.4*wave,((child?-6.32:-7.81)+top)*.5+.75,tip,top)
+ doorstepHand(i,tip,top,child?1.09:1.24,wave)
+ g.restore()
+}
+function doorstepHand(i,x,y,r,wave){
+ disk(x,y,r,skinOf(i))
+ if(wave>.5)disk(x-1.01,y+.1,r*.61,skinOf(i))
+}
+// Names and activities are separate so faces remain stable while the
+// 500 ms booking update advances. No custom user string is interpolated.
+function guestProgress(p,m){
+ if(m){
+  const bit=1<<(p.i-m.f)
+  if(m.in&bit)return need(m.id)===0?'入席了':need(m.id)===1?'入住了':'进场了'
+  if(m.later&bit)return '稍后集合'
+  if(p.key===m.k&&(p.mode==='enter'||p.mode==='queue'))return '已到场'
+ }
+ if(p.riding)return '乘梯中'
+ if(p.stairWait||p.board!=null)return '在等梯'
+ if(p.mode==='use')return need(p.id)===1?'在休息':need(p.id)===0?'在用餐':(acts[p.id]||'在游玩')
+ if(p.mode==='exit')return '正离开'
+ if(p.mode==='enter')return '正进门'
+ if(p.mode==='queue')return '排队中'
+ if(m&&p.key===m.k)return '正赶来'
+ if(p.mode==='lookout'||p.mode==='promenade')return '看风景'
+ return '散步中'
+}
+function progressFace(p,v){
+ return '<small id="progressFace'+p.i+'">'+guestProgress(p,v)+'</small>'
+}
+function crewTick(a,m){
+ if(!a)return
+ for(let n=0;n<a.n;n++){
+  const person=s.guests[a.first+n],el=$('#progressFace'+(a.first+n))
+  if(el&&person)updateText(el,guestProgress(person,m))
+ }
+}
 function pausePose(x,y,i,p,t){
  if(p.stairWait)return inLobby(x,y,i,p,t)
+ const company=expectCompany(p)
+ if(company)return greetAtDoor(p,company,x,y,i,t)
  const a=sin(i+t*2.8),q=sin(i+t*4.4)
  g.save();g.translate(x,y);g.scale(p.dir,1)
  portrait(0,0,i,0,1,1,false,{held:true,shut:(t+.8*i)%4<.11,tilt:-.074*a})
@@ -8663,9 +9050,9 @@ function salute(x,y,i,p,t){
 }
 function ambientVenue(r,k,t,guests){
  const [w,h]=span(r),W=w*84,H=h*60,id=r.id
- const asleep=(id===0||id===11||id>=35)&&guests.some(p=>p.timer/duration[id]>.11&&p.timer/duration[id]<.88)
+ const asleep=(id===0||id===11||id>=35)&&guests.some(p=>p.timer/duration[id]>.11&&p.timer/duration[id]<(id>=35?.836:.88))
  if(asleep){
-  const n=Math.max(...guests.map(p=>Math.min(1,(duration[id]-p.timer)/1.85,p.timer/2)))
+  const n=Math.max(...guests.map(p=>Math.min(1,(duration[id]-p.timer-(id>=35?duration[id]*.164:0))/(id>=35?1.21:1.85),p.timer/2)))
   g.save();g.globalAlpha=.38*n
   box(1.8,2,W-3.6,H-7,'#172e53',1)
   g.globalAlpha=.85*n
@@ -8988,9 +9375,9 @@ function littleStrip(i,frame){
 // Portrait strips share an atlas. Finish all drawings to it before
 // downsampling, and finish all downsampling before displaying the first
 // passenger. Each page is small enough for mobile software canvases too.
-const guestPages=[],tinyCopies=[],fineCopies=[]
+const guestPages=[],tinyCopies=[],fineCopies=[],pendingCells=[]
 let queuedCopies=0
-function tinyGuest(i,frame,x,y,dir){
+function tinyGuest(i,frame,x,y,dir,opacity){
  const ix=i>>3,b=dir<0?1:0,flag=1<<(2*frame+b),row=i&7
  let a=guestPages[ix]
  if(!a){
@@ -9005,27 +9392,29 @@ function tinyGuest(i,frame,x,y,dir){
  else{c.src=a.c;c.sx=sx;c.sy=sy;c.x=x;c.y=y}
  if(!(a.bands[row]&flag)){
   c.make=littleStrip(i,frame)
+  pendingCells.push(c)
   c.page=a.pen;c.dir=dir;c.sx0=frame*40;c.sy0=0
   a.bands[row]|=flag
  }
- c.opacity=g.globalAlpha
+ c.opacity=opacity
 }
 function finishPages(){
- for(let j=0;j<queuedCopies;j++){
-  const c=tinyCopies[j]
+ for(let j=0;j<pendingCells.length;j++){
+  const c=pendingCells[j]
   if(c.make){
    c.page.setTransform(c.dir,0,0,1,c.sx+(c.dir<0?16:0),c.sy)
    c.page.drawImage(c.make,c.sx0,c.sy0,40,40,0,0,16,16)
    c.make=null;c.page=null
   }
  }
+ pendingCells.length=0
 }
-function fineGuest(i,frame,x,y,dir,p,quiet){
+function fineGuest(i,frame,x,y,dir,p,quiet,opacity){
  const j=queuedCopies++
  let a=fineCopies[j]
  if(!a)a=fineCopies[j]={src:null,sx:0,sy:0,x:0,y:0,opacity:1,dir:0,reward:0}
  a.src=littleStrip(i,frame);a.sx=frame*40;a.sy=0
- a.x=x;a.y=y;a.dir=dir;a.opacity=g.globalAlpha
+ a.x=x;a.y=y;a.dir=dir;a.opacity=opacity
  a.reward=!quiet&&p.mode==='exit'&&p.timer>0&&scale>.53?p.earned:0
 }
 function drawFine(lo,hi){
@@ -9052,12 +9441,12 @@ function drawCopies(lo,hi){
   if(c.opacity!==1)g.globalAlpha=1
  }
 }
-function miniature(p,x,y,i,t,loc,quiet,tiny){
+function miniature(p,x,y,i,t,loc,quiet,tiny,opacity=1){
  let frame=2,dir=p.dir<0?-1:1
  const mode=p.mode,id=p.id
  if(mode==='use'&&loc.settled>.51){
   const phase=sin(t*5.51+i)>0?1:0
-  if(need(id)===1&&loc.progress>.135&&loc.progress<.857){frame=6+phase;dir=1}
+  if(need(id)===1&&loc.progress>(id>=35?.233:.135)&&loc.progress<.857){frame=6+phase;dir=1}
   else if(need(id)===0||id===3||id===12){frame=8+phase;dir=p.slot%2?-1:1}
   else if(id===4||id===18||id===20||id===24||id===25)frame=10+phase
   else if(id===5||id===6||id===8||id===21||id===26)frame=12+phase
@@ -9067,8 +9456,8 @@ function miniature(p,x,y,i,t,loc,quiet,tiny){
  else if(p.board==null&&(mode==='queue'||p.stairWait)&&!steppingAside.has(p))frame=15
  else if(mode==='lookout'||p.hello>0)frame=14
  else frame=Math.round(2+2*sin((t*(.9+(i%5)*.045)+i)*10))
- if(tiny){tinyGuest(i,frame,x,y,dir);return}
- fineGuest(i,frame,x,y,dir,p,quiet)
+ if(tiny){tinyGuest(i,frame,x,y,dir,opacity);return}
+ fineGuest(i,frame,x,y,dir,p,quiet,opacity)
 }
 
 // When the whole ship fits, the transparent animation layer is updated a few bays
@@ -9087,10 +9476,12 @@ function hidePlane(q,release=false){
 function surfaceFor(q,id,z,windowed=false){
  const left=bodyCache.l,right=bodyCache.r,low=s.decks*DECK
  const whole=!windowed||(right-left)*low*z*z<1300000
- const x0=whole?left:Math.max(left,Math.min(right-BAY,Math.floor((-ox/scale-3)/BAY)*BAY))
- const x1=whole?right:Math.min(right,Math.max(left+BAY,Math.ceil(((W-ox)/scale+3)/BAY)*BAY))
- const y0=whole?0:Math.max(0,Math.min(low-DECK,Math.floor((-oy/scale-2)/DECK)*DECK))
- const y1=whole?low:Math.min(low,Math.max(DECK,Math.ceil(((H-oy)/scale+2)/DECK)*DECK))
+ const crop=!whole&&z===2,tw=crop?12:BAY,th=crop?12:DECK
+ const x0=whole?left:Math.max(left,Math.min(right-tw,Math.floor((-ox/scale-3)/tw)*tw))
+ const x1=whole?right:Math.min(right,Math.max(left+tw,Math.ceil(((W-ox)/scale+3)/tw)*tw))
+ const y0=whole?0:Math.max(0,Math.min(low-th,Math.floor((-oy/scale-2)/th)*th))
+ const y1=whole?low:Math.min(low,Math.max(th,Math.ceil(((H-oy)/scale+2)/th)*th))
+
  if(!q){
   const c=document.createElement('canvas'),el=planeHandle(id)
   el.replaceChildren(c)
@@ -9098,7 +9489,11 @@ function surfaceFor(q,id,z,windowed=false){
  }
  const c=q.c
  if(q.hull!==bodyCache||q.z!==z||q.x>x0||q.y>y0||q.endX<x1||q.endY<y1){
-  const x=Math.max(left,x0-BAY),y=Math.max(0,y0-DECK),endX=Math.min(right,x1+BAY),endY=Math.min(low,y1+DECK)
+  const moving=pointer.size||q.lastCrop!=null&&lastFrame-q.lastCrop<880
+  const mx=crop&&!moving?30:BAY,my=crop&&!moving?30:DECK
+  const x=!crop?Math.max(left,x0-BAY):Math.max(left,Math.min(right-2*BAY,Math.floor((-ox/scale-3)/BAY)*BAY-BAY)),y=!crop?Math.max(0,y0-DECK):Math.max(0,Math.min(low-2*DECK,Math.floor((-oy/scale-2)/DECK)*DECK-DECK))
+  const endX=Math.min(right,x1+mx),endY=Math.min(low,y1+my)
+  if(crop)q.lastCrop=lastFrame
   const w=endX-x,h=endY-y
   c.width=Math.round(w*z);c.height=Math.round(h*z)
   const pen=c.getContext('2d')
@@ -9189,8 +9584,8 @@ function steadyLighting(id,guests){
   let still=false,asleep=false
   for(let i=0;i<guests.length;i++){
    const t=guests[i].timer,d=duration[id]
-   if(t/d>.11&&t/d<.88)asleep=true
-   if(t>=2&&d-t>=1.85)still=true
+   if(t/d>.11&&t/d<.836)asleep=true
+   if(t>=2&&d-t>=1.21+d*.164)still=true
   }
   return !asleep?0:still?1:-1
  }
@@ -9251,6 +9646,7 @@ function venuePlate(t,live){
  const brush=q.pen,old=g,active=openHalls(bodyCache),items=active.slots
  g=brush
  const u=bodyCache.l
+ const inside=ox+(u-18)*scale>=0&&ox+(bodyCache.r+18)*scale<=W&&oy-23*scale>=0&&oy+(h+16)*scale<=H
  let budget=low?(glideLod===2&&scale<.35?3:4):6
  let at=active.next[q.cursor]
  for(let n=0;n<items.length;n++){
@@ -9259,7 +9655,7 @@ function venuePlate(t,live){
   q.cursor=index+1
   if(q.cursor===bodyCache.items.length)q.cursor=0
   if(id<0||r.due||id===31)continue
-  if(ox+(x+cols*84+8)*scale<0||ox+(x-8)*scale>W||oy+(y+rows*60+4)*scale<0||oy+(y-6)*scale>H)continue
+  if(!inside&&(ox+(x+cols*84+8)*scale<0||ox+(x-8)*scale>W||oy+(y+rows*60+4)*scale<0||oy+(y-6)*scale>H))continue
   const list=live.get(k)||noGuests
   const rest=need(id)===1
   const vacant=!list.length&&(rest||id===8||id===5||id===25)
@@ -9268,7 +9664,7 @@ function venuePlate(t,live){
   if(q.phase[index]===key)continue
   let tucked=false
   if(rest&&!vacant){
-   tucked=list.some(p=>p.timer/duration[id]>.12&&p.timer/duration[id]<.86)
+   tucked=list.some(p=>p.timer/duration[id]>.12&&p.timer/duration[id]<(id>=35?.786:.86))
    const shades=q.shades??=[]
    if(q.phase[index]>=0&&shades[index]===tucked){
     q.phase[index]=key
@@ -9317,7 +9713,7 @@ function resetCages(){
 }
 // Occupied cabins have a low shutter above the outer floor.
 
-const quietSlots=Array(384).fill(null),closedCabins=[]
+const quietSlots=Array(384).fill(null),closedCabins=[],roomsAtRest=Array(12).fill(0)
 const slotCode=(col,row)=>(row<<5)+col+11
 
 function markBedrooms(s,list=activeCast||manifest(s)){
@@ -9326,6 +9722,7 @@ function markBedrooms(s,list=activeCast||manifest(s)){
   for(let j=0;j<q.cols;j++)quietSlots[i+j]=null
  }
  closedCabins.length=0
+ roomsAtRest.fill(0)
  for(const list of usedCabins){
   const p=list[0]
   if(!p||need(p.id)!==1)continue
@@ -9339,6 +9736,7 @@ function markBedrooms(s,list=activeCast||manifest(s)){
    quietMarks.set(room,a)
   }
   a.guard=0;a.door=0;closedCabins.push(a)
+  roomsAtRest[grid[1]]|=((1<<a.cols)-1)<<(grid[0]+11)
   for(let j=0;j<a.cols;j++)quietSlots[i+j]=a
  }
  traceScreens(s,list)
@@ -9350,9 +9748,14 @@ function traceScreens(s,list){
  if(!closedCabins.length)return
  for(let j=0;j<list.length;j++){
   const p=list[j]
+  if(p.riding){passInLift(p);continue}
   if(!publicPass(p))continue
-  const x=quayX(p.x),row=(p.y-54)/60,base=slotCode(0,row)
+  const row=(p.y-54)/60,bits=roomsAtRest[row]
+  if(!bits)continue
+  const x=quayX(p.x)
   const c0=Math.floor((x-18)/BAY),c1=Math.floor((x+18)/BAY)
+  if(!(bits&((1<<(c0+11))|(1<<(c1+11)))))continue
+  const base=slotCode(0,row)
   for(let col=c0;col<=c1;col++){
    if(col< -s.left||col>=4+s.right)continue
    const a=quietSlots[base+col]
@@ -9374,6 +9777,86 @@ function bypass(p,x){
  // A cutaway in the middle of a layout change is not a doorway.
  return Math.min(x-a.left,a.right-x)<4?1:0
 }
+// A shallow glazed screen sits between the rugs and the bedstead. Its
+// side drapes are tied back. It never covers the sleeper being followed.
+function nightFabric(id){
+ return id===35||id===29||id===37?1:id===23||id===36||id===27?2:id===28||id===30?3:0
+}
+const fabricInk=[
+ ['#38526a','#577892','#bad4c6','#294052'],
+ ['#28605c','#4b8878','#c2d9ae','#24423e'],
+ ['#793e50','#b6616e','#efb9a2','#552f3d'],
+ ['#654d65','#956780','#ddc5af','#49394c']
+]
+function shadedBay(a,y,w,z){
+ const colour=nightFabric(a.id)
+ const [edge,fold,sun,shade]=fabricInk[colour]
+ const h=Math.round((y+4.6-a.y)*100)/100,top=a.y+1,cache='glassFront/'+colour+'/'+a.cols+'/'+z+'/'+h
+ const mat=pixelShapes.get(cache)
+ if(mat){g.drawImage(mat,a.left+RAIL,top,w,h);return}
+ quickArt(cache,a.left+RAIL,top,w,h,1,()=>{
+  rect(0,2,w,h-2,'#35637924')
+  rect(0,h-17,w,17,grad(h-17,h,'#36577100','#385b6736','#38445091'))
+  rect(.36,1,w-.72,.67,'#a37047')
+  rect(1.37,1.73,w-2.74,.48,'#ffdc9a')
+  // A pane has a thin highlight, not an additional corridor.
+  for(let j=0;j<a.cols;j++){
+   const x=(j+.5)*w/a.cols
+   poly('#f1fff622',x-10,3,x-6.78,3,x-28.94,h-1,x-32,h-1)
+   poly('#f1fff62b',x-4.87,3,x-3.6,3,x-25.7,h-1,x-27,h-1)
+   poly('#d9fff419',x+26.7,3,x+34.5,3,x+12.35,h-1,x+4.54,h-1)
+   if(j>0){
+    const X=x-w/(2*a.cols)
+    rect(X-.76,2,1.52,h-1,'#2e455573')
+    rect(X+.1,3,.49,h-4,'#fff0c987')
+   }
+  }
+  for(let flip=0;flip<2;flip++){
+   g.save()
+   if(flip){g.translate(w,0);g.scale(-1,1)}
+   const tie=h*.57
+   poly(shade,0,2,14.2,2,11.2,10.1,7.9,18.41,4.34,tie,8.46,h,.01,h)
+   poly(edge,0,2,13,2,11.75,8.23,8.41,16.72,3.53,tie,7.21,h-.95,0,h)
+   poly(fold,.6,2,10.6,2,6.9,13.87,2.8,tie,5.63,h-2,.5,h-2)
+   curve(sun,.68,12.51,2.35,11.3,9.43,7.19,22.7,3.39,tie)
+   curve(edge,1.12,2.46,2.01,4.06,11.2,.89,17.62,1.86,tie)
+   curve(edge,.74,6.41,2.01,7.1,6.95,4.5,19.03,2.73,tie)
+   line(1.35,tie+1.13,2.14,h-3,sun,.54)
+   line(.1,tie,4.59,tie+.72,brass,1.73)
+   line(.2,tie-.52,4.75,tie+.09,'#ffdc8b',.65)
+   line(4.52,tie+.46,5.67,tie+4.47,brass,.52);disk(5.75,tie+4.5,.88,'#f4c97e')
+   g.restore()
+  }
+ },z)
+}
+function passWindow(p){
+ if(!closedCabins.length||p.y<54||p.riding||p.board!=null||p.alight||p.stairWait||p.mode==='queue')return null
+ const a=quietSlots[slotCode(Math.floor(p.x/84),(p.y-54)/60)]
+ return a&&a.k!==p.key&&a.guard>.01?a:null
+}
+function softSteps(p,x,y,i,t,a,blink){
+ const kid=wardrobe[i]?.child,bob=sin(a*10),down=Math.abs(bob)
+ g.save();g.translate(x,y);g.scale(p.dir,1)
+ portrait(0,0,i,a,1.09,1,false,{held:!!kid,tilt:.127+.04*bob,shut:blink})
+ if(kid){
+  teddy9(3.31,-3.61-.54*down,.82)
+  limb(-2.76,-7.42,2.01,-5.56-.46*down,i)
+  limb(3.31,-7.24,5.41,-5.84-.49*down,i)
+ }
+ g.restore()
+}
+// When a car goes past the centre of a wide bedroom its shaft stays
+// outside the closed cabin. Keep the transition continuous over the sill.
+function passInLift(p){
+ if(p.y<22||p.lift==null)return
+ const row=Math.round((p.y-54)/60)
+ if(row<0||row>=s.decks)return
+ const a=quietSlots[slotCode(p.lift/84,row)]
+ if(!a||a.cols===1||a.left>=quayX(p.lift)-.5)return
+ const weight=1-ease((Math.abs(p.y-row*60-54)-13)/16)
+ if(weight>a.guard)a.guard=weight
+ if(p.i===follow)a.door=weight
+}
 function screens(frontOnly=false){
  for(let j=0;j<closedCabins.length;j++){
   const a=closedCabins[j]
@@ -9386,6 +9869,7 @@ function screens(frontOnly=false){
   const z=scale*d>2.7?4:scale*d>1.1?2.75:1.5
   const id='screen/'+z+'/'+colour+'/'+a.cols+'/'+(low|0)
   g.globalAlpha=a.guard*(1-a.door)
+  if(!isOverview)shadedBay(a,y,w,z)
   const cached=pixelShapes.get(id)
   if(cached)g.drawImage(cached,a.left+RAIL,y,w,h)
   else quickArt(id,a.left+RAIL,y,w,h,1,()=>{
@@ -9419,6 +9903,12 @@ function screens(frontOnly=false){
    }
   },z)
   g.globalAlpha=1
+  const cabin=s.rooms[a.k]
+  if(!touring&&cabin?.lv>1&&!isOverview){
+   g.save();g.translate(insideX(a.k,a.cols),insideY(a.k,a.rows))
+   badgeRank(cabin)
+   g.restore()
+  }
  }
 }
 function privacyFacade(a,alpha){
@@ -9457,25 +9947,94 @@ function privacyFacade(a,alpha){
    line(x-13,h-.76,x+13,h-.76,'#ffcc7a',1.47)
   }
  },z)
+ const reserved=s.rooms[a.k]
+ if(reserved?.roomParty!=null)signPlate((a.left+a.right)/2,y+1.53,registerGroup(reserved))
  g.restore()
+}
+// Move a few floorboards forward or back for passing, never translate
+// along the route. These are visual offsets only; saved coordinates and
+// the time needed to reach a door remain identical.
+const footDepth=new Array(guestLimit+2).fill(0),passTarget=footDepth.slice(),passWeight=footDepth.slice()
+const crossings=Array.from({length:13},()=>[])
+let lastPassage=0
+const inPublic=p=>p.y>=54&&!p.riding&&p.board==null&&!p.alight&&(p.mode==='walk'||p.mode==='return'||p.mode==='promenade'||p.mode==='stroll'||p.mode==='queue'||p.mode==='landing')
+const inPlace=p=>p.mode==='queue'||p.stairWait>0||p.hello>0
+function courtesy(p,q){
+ const separation=Math.abs(p.x-q.x)
+ if(separation>=25)return
+ const stopped=inPlace(p),otherStopped=inPlace(q)
+ if(stopped&&otherStopped)return
+ if(p.key&&p.key===q.key&&shareParty(p,q)&&separation>10.6)return
+ let rear
+ if(stopped||otherStopped)rear=stopped?p:q
+ else if(p.i===follow||q.i===follow)rear=p.i===follow?q:p
+ else if(!!wardrobe[p.look??p.i]?.child!==!!wardrobe[q.look??q.i]?.child)rear=wardrobe[p.look??p.i]?.child?q:p
+ else if(p.dir!==q.dir)rear=p.dir<0?p:q
+ else{
+  const a=walkingSpeed(p),b=walkingSpeed(q)
+  rear=a===b?(p.i<q.i?p:q):a<b?p:q
+ }
+ const near=rear===p?q:p
+ // Start turning shoulders about one step ahead. Smooth with the
+ // actual frame interval so that a fast screen does not change speed.
+ const distance=25-separation
+ const amount=ease(distance/14)
+ if(distance>passWeight[rear.i]){
+  passWeight[rear.i]=distance
+  passTarget[rear.i]=(rear.stairWait?-3.46:-6.18)*amount
+ }
+ if(distance>passWeight[near.i]){
+  passWeight[near.i]=distance
+  passTarget[near.i]=2.61*amount
+ }
+}
+function passingPlaces(list,t){
+ if(isOverview||scale<=.95){if(lastPassage){footDepth.fill(0);lastPassage=0}return}
+ const dt=t-lastPassage
+ if(dt===0)return
+ if(dt<0||dt>.52)footDepth.fill(0)
+ lastPassage=t
+ for(const deck of crossings)deck.length=0
+ passTarget.fill(0);passWeight.fill(0)
+ for(const p of list){
+  if(!inPublic(p))continue
+  const x=ox+quayX(p.x)*scale,y=oy+quayY(p.y)*scale
+  if(x< -scale*36||x>W+scale*36||y< -scale*28||y>H+scale*56)continue
+  const deck=crossings[(p.y+6)/60]
+  if(!deck)continue
+  for(const q of deck)courtesy(p,q)
+  deck.push(p)
+ }
+ const blend=dt<0||dt>.18?1:1-Math.exp(-dt*21)
+ for(const p of list){
+  const i=p.i
+  let y=footDepth[i]
+  if(!y&&!passTarget[i])continue
+  y+=(passTarget[i]-y)*blend
+  footDepth[i]=Math.abs(y)<.018||p.riding||p.mode==='use'?0:y
+ }
 }
 const peopleLayers=Array.from({length:9},()=>[])
 function drawPeople(s,t,quiet=false,persons=null){
  cachePortraits=separateLayers&&scale*d<=3.72
  const list=persons||activeCast||manifest(s),focalPoint=occlusion(s,t)
- const groups=resetCages(),layers=peopleLayers
+ const groups=isOverview&&!focalPoint?null:resetCages(),layers=peopleLayers
  markBedrooms(s,list)
+ passingPlaces(list,t)
+ const whole=ox+(-BAY*s.left-96)*scale>=0&&ox+(BAY*(s.right+4)+96)*scale<=W&&oy-114*scale>=0&&oy+(s.decks*DECK+64)*scale<=H
+ const line=layoutFor(s)
  for(const row of layers)row.length=0
  for(const p of list){
   const level=p.mode==='use'?0:p.riding||p.board!=null?1:2
-  layers[level*3+(p.i===follow?2:p.riding&&p.seat!==2||p.mode==='queue'?0:1)].push(p)
-  if(p.lift==null)continue
+  layers[level*3+(p.i===follow?2:p.riding&&p.seat!==2||p.mode==='queue'||footDepth[p.i]<-.6?0:1)].push(p)
+  if(!groups||p.lift==null)continue
   let group=groups.get(p.lift)
   if(!group)groups.set(p.lift,group={inside:[],calls:[],watched:false})
   if(p.i===follow)group.watched=true
   if(p.riding||p.board!=null)group.inside.push(p)
   if(!p.riding&&p.stairWait)group.calls.push(p)
  }
+ const inkAlpha=isOverview?g.globalAlpha:1
  const tiny=isOverview&&scale*d<=.395&&scale<.43
  let back=0,front=0
  queuedCopies=0
@@ -9484,16 +10043,14 @@ function drawPeople(s,t,quiet=false,persons=null){
   if(n===6){if(isOverview)front=queuedCopies;else drawCars(s,t,true,groups,focalPoint)}
   for(const p of layers[n]){
   let i=p.look??p.i,mode=p.mode
-  if(!inFrame(p))continue
-  const loc=placeGuest(p,t),x=loc.x,y=loc.y
-  if(ox+(x+25)*scale<0||ox+(x-28)*scale>W||oy+(y+22)*scale<0||oy+(y-46)*scale>H)continue
+  if(!whole&&!inFrame(p))continue
+  const loc=placeGuest(p,t,line),x=loc.x,y=loc.y+(footDepth[p.i]||0)
+  if(!whole&&(ox+(x+25)*scale<0||ox+(x-28)*scale>W||oy+(y+22)*scale<0||oy+(y-46)*scale>H))continue
   const visible=bypass(p,x)
   if(visible<=0)continue
-  if(visible>.42)hit(x-9,y-23,18,25,'person',p.i)
+  if(!isFilm&&visible>.42)hit(x-9,y-23,18,25,'person',p.i)
   if(isOverview){
-   if(visible<1)g.globalAlpha=visible
-   miniature(p,x,y,i,t,loc,quiet,tiny)
-   if(visible<1)g.globalAlpha=1
+   miniature(p,x,y,i,t,loc,quiet,tiny,visible<1?visible:inkAlpha)
    continue
   }
   if(mode==='use'){stageAction(p,t,loc);continue}
@@ -9508,10 +10065,12 @@ function drawPeople(s,t,quiet=false,persons=null){
   const partner=waiting?null:walkingPartner(p)
   const into=p.board!=null?1-ease(Math.abs(p.x-p.lift-liftSeats[p.board])/17):p.alight?ease((p.alight-.22)/.36):0
   const tall=1.09-into*.29
-   const greet=mode==='stroll'&&(p.hello>0||(t+i*.77)%5.2<1.45||list.some(q=>q!==p&&q.y===p.y&&q.mode!=='use'&&q.dir!==p.dir&&(q.x-x)*p.dir>6&&(q.x-x)*p.dir<26))
+   const hush=passWindow(p)
+   const greet=!hush&&mode==='stroll'&&(p.hello>0||(t+i*.77)%5.2<1.45||list.some(q=>q!==p&&q.y===p.y&&q.mode!=='use'&&q.dir!==p.dir&&(q.x-x)*p.dir>6&&(q.x-x)*p.dir<26))
    if(waiting){if(!restFrame(p,1,x,y,t))pausePose(x,y,i,p,t)}
    else if(greet){if(!restFrame(p,3,x,y,t))salute(x,y,i,p,t)}
    else if(partner)walkBeside(p,partner,x,y,i,t,a)
+   else if(hush&&scale>1.8)softSteps(p,x,y,i,t,a,blink)
    else if(scale>2.45)portrait(x,y-into,i,a,tall,p.dir,false,{shut:blink,tilt:p.needs[1]>90?.12:0})
    else human(x,y-into,i,a,tall,p.dir)
 
@@ -9522,14 +10081,14 @@ function drawPeople(s,t,quiet=false,persons=null){
    g.fillStyle=wood;g.fillText('+'+p.earned,x,y-32+p.timer*4)
    g.fillStyle=light;g.fillText('+'+p.earned,x,y-33+p.timer*4);g.restore()
   }
-   if(waiting&&(!p.stairWait||p.stairWait>4.37&&(i%3===0))){
+   if(waiting&&!expectCompany(p)&&(!p.stairWait||p.stairWait>4.37&&(i%3===0))){
     box(x-5,y-28,10,5,vanilla,2,timber,.6)
    for(let j=-1;j<=1;j++)disk(x+j*2.5,y-25.7-.47*sin(t*4+j*2),.69,timber)
   }
  }
  }
  if(isOverview){
-  if(tiny)finishPages()
+  if(tiny&&pendingCells.length)finishPages()
   const draw=tiny?drawCopies:drawFine
   draw(0,back);screens();drawCars(s,t,false,groups,focalPoint)
   draw(back,front);drawCars(s,t,true,groups,focalPoint)
@@ -9563,7 +10122,7 @@ function pointAtTraveller(t){
  pin.classList.toggle('off',!p)
  if(!p)return
  const a=placeGuest(p,t),asleep=p.mode==='use'&&need(p.id)===1?a.settled:0
- const x=ox+(a.x-4*asleep)*scale,y=oy+(a.y-25+15*asleep)*scale
+ const x=ox+(a.x-4*asleep)*scale,y=oy+(a.y-25+15*asleep+(footDepth[p.i]||0))*scale
  pin.style.transform='translate3d('+Math.round(x-9)+'px,'+Math.round(y-19+1.8*sin(t*3.3))+'px,0)'
 }
 function watch(i){
@@ -9754,6 +10313,68 @@ function showFaces(){
  g=pen
 }
 let savedListY=0,picksAtMeet=[0,0,0],meetList=null
+// Travellers can book with their party without leaving the live camera.
+function inviteFromLens(){
+ const p=tripOf(s,follow),a=p&&partyFor(p)
+ if(a?.type&&a.first+a.n<=s.guests.length){
+  savedListY=0;listKind=-1
+  crewSheet(a.first)
+ }else run('ledger')
+}
+function invitationLabel(a){
+ return a?.type&&a.first+a.n<=s.guests.length?(meeting(s,a.first)?'查看约定':groupShort[a.type]+'相约'):'旅客名册'
+}
+function venueRefit(a,id){
+ // An older single-bay venue keeps its level and income when opened out.
+ // No blueprint or duplicate purchase is needed.
+ if(!sizes[id]||bayCapacity(id,fullRoom(id))<a.n)return ''
+ for(const k in s.rooms){
+  const r=s.rooms[k]
+  if(r?.id===id&&!r.due&&isOldMini(r)&&bayCapacity(id,r)<a.n&&!elsewhere(s,k,a))return k
+ }
+ return ''
+}
+function previewRefit(f,k,id){
+ const a=parties[f],r=s.rooms[k]
+ if(!a?.type||a.first!==f||!r||!Number.isInteger(id)||id<0||r.id!==id||venueRefit(a,id)!==k){
+  if(a?.type)crewSheet(a.first)
+  toast('房间有变化，请重新选一间');return
+ }
+ if(touring)setTour(false)
+ openStudio(0,k,{id,to:bestSite(id,k,k),refit:k,forParty:f})
+}
+function inProgress(a,kind){
+ for(const key in s.rooms){
+  const r=s.rooms[key]
+  if(r.due&&r.id>=0&&r.id!==2&&need(r.id)===kind&&bayCapacity(r.id,r)>=a.n&&!welcomeOnly(s,key,a))return key
+ }
+ return ''
+}
+function pendingChoice(a,b,key){
+ const kind=partyPlans[b],r=s.rooms[key]
+ return '<div class="gatherChoice waiting"><i>'+blueprint(r,key)+'</i><div><b>'+kind+'</b><span>'+named(r)+'</span><small>'+roomName(key)+' · '+bayCapacity(r.id,r)+' 人</small></div><span>施工中<br>'+sec(r.due)+'</span></div>'
+}
+function refitChoice(a,b,id,key){
+ const r=s.rooms[key],fit=fullRoom(id,r.lv),limit=bayCapacity(id,fit)
+ const note=roomName(key)+' · '+bayCapacity(id,r)+' → '+limit+' 人'
+ const go=button('crewRefit','展开',a.first+'|'+key+'|'+id,'blue')
+ const next=s.known.includes(id)?button('crewPlan','另建',id,'venueNext'):''
+ return '<div class="gatherChoice refit"><i>'+blueprint(fit,key)+'</i><div><b>'+partyPlans[b]+'</b><span>'+named(r)+'</span><small>'+note+'<br>保留等级和收益</small></div><div class="gatherActions">'+go+next+'</div></div>'
+}
+function offerLarger(a,b,id){
+ const reserved=inProgress(a,b)
+ if(reserved)return pendingChoice(a,b,reserved)
+ const key=venueRefit(a,id)
+ if(key)return refitChoice(a,b,id,key)
+ return ''
+}
+function returnToParty(d){
+ const a=parties[d.forParty]
+ if(!a?.type||a.first!==d.forParty||a.first+a.n>s.guests.length||blocked)return
+ const r=s.rooms[d.to]
+ if(!r||r.id!==d.id||bayCapacity(r.id,r)<a.n)return
+ crewSheet(a.first,-1,d.to)
+}
 function inviteBanner(a,members){
  const text=members.length===a.n?meeting(s,a.first)?'查看约定':'相约':'候客中'
  const btn=button('crew',text,a.first,'flat',members.length!==a.n)
@@ -9767,8 +10388,10 @@ function nextActivity(a,b){
  const selected=choices[v],kind=partyPlans[b]
  if(!selected){
   const id=b===1?bespokenRoom(a):b===0?1:4
+  const existing=offerLarger(a,b,id)
+  if(existing)return existing
   const chart=s.known.includes(id)||plans[id][4]<0,gift=giftPlans.includes(id)&&!chart
-  const open=openTo(s,id)[0],busy=open&&bayCapacity(id,s.rooms[open])>=a.n&&elsewhere(s,open,a)
+  const open=openTo(s,id).find(k=>!welcomeOnly(s,k,a)),busy=open&&bayCapacity(id,s.rooms[open])>=a.n&&elsewhere(s,open,a)
   const action=busy?button('crew', '刷新',a.first,'flat'):chart||gift?button('crewPlan',gift?'领图纸':'选址',id,'flat'):button('route','看图纸',plans[id][4],'flat')
   const note=busy?'已有旅伴相约':dims(sizes[id])+' · 可接待 '+bayCapacity(id,fullRoom(id))+' 人'
   return '<div class="gatherChoice locked"><i>'+blueprint(fullRoom(id),'')+'</i><div><b>'+kind+'</b><small>'+plans[id][0]+'<br>'+note+'</small></div>'+action+'</div>'
@@ -9776,9 +10399,9 @@ function nextActivity(a,b){
  const {k,id,seats}=selected
  const more=choices.length>1?'<button class="venueNext" data-a="crewNext" data-b="'+a.first+'|'+b+'" aria-label="换一间'+kind+'的舱室">换一间 ›</button>':''
  const book=button('crewMeet','相约',a.first+'|'+k+'|'+id,'blue')
- return '<div class="gatherChoice"><i>'+blueprint(s.rooms[k],k)+'</i><div><b>'+kind+'</b><span>'+named(s.rooms[k])+'</span><small>'+roomName(k)+' · '+seats+' 人</small></div><div class="gatherActions">'+book+more+'</div></div>'
+ return '<div class="gatherChoice"><i>'+blueprint(s.rooms[k],k)+'</i><div><b>'+kind+'</b><span>'+named(s.rooms[k])+'</span><small>'+roomName(k)+' · '+seats+' 人</small></div><div class="gatherActions">'+book+more+'</div></div>'+(b===1?issueLabel(a,k):'')
 }
-function crewSheet(f,cycle=-1){
+function crewSheet(f,cycle=-1,preferred=''){
  const a=parties[f]
  if(!a?.type||a.first!==f)return
  const fromRoster=active==='ledger'
@@ -9789,22 +10412,27 @@ function crewSheet(f,cycle=-1){
  const v=meeting(s,f)
  if(!meetList||cycle<0||active!=='crew'||arg!==String(f)){
   meetList=partyVenues(s,a)
+  if(preferred)for(const list of meetList){
+   const q=list.findIndex(v=>v.k===preferred)
+   if(q>0)list.unshift(list.splice(q,1)[0])
+  }
   picksAtMeet=[0,0,0]
  }else if(cycle<3&&meetList[cycle]?.length){
   picksAtMeet[cycle]=(picksAtMeet[cycle]+1)%meetList[cycle].length
  }
- const head='<div class="meetTeam tier'+a.type+'"><div>'+guests.map(p=>'<button data-a="follow" data-b="'+p.i+'"><i data-person="'+(p.look??p.i)+'"></i><b>'+aliasFor(p)+'</b></button>').join('')+'</div><p>'+groupNames[a.type]+' · 已同游 '+(s.outings?.[f]?.count||0)+' 次</p></div>'
+ const head='<div class="meetTeam tier'+a.type+'"><div>'+guests.map(p=>'<button data-a="follow" data-b="'+p.i+'"><i data-person="'+(p.look??p.i)+'"></i><b>'+aliasFor(p)+'</b>'+progressFace(p,v)+'</button>').join('')+'</div><p>'+groupNames[a.type]+' · 已同游 '+(s.outings?.[f]?.count||0)+' 次</p></div>'
  const at=v&&s.rooms[v.k]?.id===v.id
  const show=at?'<div class="invDetail">'+blueprint(s.rooms[v.k],v.k)+'<div><b>'+named(s.rooms[v.k])+'</b><small>'+roomName(v.k)+'</small><span id="meetStatus">'+meetStatus(a,v)+'</span></div></div>'+
-  '<div class="twins">'+button('crewCancel','取消约定',f,'flat')+button('follow','跟随看集合',f,'blue')+'</div>':
+  '<div class="twins">'+button('crewCancel','取消约定',f,'flat')+button('follow','跟随看集合',f,'blue')+'</div>'+issueLabel(a,v.k):
   [0,1,2].map(kind=>nextActivity(a,kind)).join('')
- const detail=at?'同伴会等一会儿，来得晚的人可以随后加入。房间移走或停业，约定自动取消。':'点「相约」就会跟随领队。旅客做完手上的事再去集合，按正常营业结算。'
+ const detail=at?'点头像查看同伴走到了哪里。房间移走或停业，约定会自动取消。':show.includes('crewRefit')?'展开旧舱室保留等级和收益。免改装费，清理储物间另计。':'点头像跟拍，点「相约」一起出发。同伴会做完手上的事再集合。'
  sheet(a.name+' · 相约',head+'<small class="meetHint">'+detail+'</small>'+show+button('crewBack','返回旅客名册','','wide flat'),'pilot')
  active='crew';arg=String(f)
  showFaces();drawPlans();$('#inner').scrollTop=before
 }
 function updateMeeting(f){
  const v=meeting(s,f),a=parties[f]
+ crewTick(a,v)
  if(!v&&$('#inner').querySelector('#meetStatus')){crewSheet(f);return}
  if(v&&a&&s.rooms[v.k]?.id===v.id)updateText($('#meetStatus'),meetStatus(a,v))
 }
@@ -9820,11 +10448,13 @@ function inviteGuests(f,k,id){
  toast(a.name+'相约去'+named(s.rooms[k]))
 }
 function inviteToBuild(id){
+ const forParty=active==='crew'?Number(arg):undefined
  if(!s.known.includes(id)){
   if(!giftPlans.includes(id))return
   s.known.push(id);save()
  }
- openStudio(0,'',{id,to:bestSite(id)})
+ if(touring)setTour(false)
+ openStudio(0,'',{id,to:bestSite(id),forParty})
 }
 let rosterID='',listKind=-1
 function partyMembers(a){
@@ -9896,6 +10526,7 @@ function nextCompanion(i){
 }
 function viewCompanions(p){
  const el=$('#mate'),a=p&&partyFor(p),q=a?.type&&nextCompanion(p.i)
+ updateText($('#lensInvite'),invitationLabel(a))
  el.hidden=!q
  if(!q)return
  const msg='同伴 '+(p.i-a.first+1)+'/'+partyMembers(a).length
@@ -11725,7 +12356,7 @@ function roomSheet(k,viewSpecial=false){
 const earn=r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<small class="incomeNext">下一轮还需 '+sec(nextPayment(r,now()))+'</small>'
  const addon=isOldMini(r)?button('refit','展开为 '+dims(sizes[id])+' · 保留当前等级',k,'wide flat'):''
  const canEdit=r.id!==0||Object.values(s.rooms).filter(r=>r.id===0).length>1
- const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${next?'<b>›</b>'+card(next,true):''}</div>${levelup}${earn}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${colorBar(k,r)}<div class="roomDetails">${linksFor(k,r,bonus)}${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
+ const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${next?'<b>›</b>'+card(next,true):''}</div>${levelup}${earn}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${doorLabel(k,r)}${colorBar(k,r)}<div class="roomDetails">${linksFor(k,r,bonus)}${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
  sheet(named(r)+balanceBar(),body,'build');$('#sheet').classList.add('roomInfo');drawPlans()
 }
 function doStudio(a,b,t){
@@ -11769,7 +12400,7 @@ function doStudio(a,b,t){
   }
   case 'groupBuild':d.group=v;showStudio();break
   case 'selectPlan':d.id=v;d.to=bestSite(v,d.origin);showStudio();break
-  case 'cancelPlan':d.tidy=null;d.madeRoom=null;d.id=-1;d.to='';d.refit='';showStudio();break
+  case 'cancelPlan':d.tidy=null;d.madeRoom=null;d.id=-1;d.to='';d.refit='';delete d.forParty;showStudio();break
   case 'refit':openStudio(0,k,{id:r.id,to:bestSite(r.id,k,k),refit:k});break
   case 'stageTidy':{
    const plan=findClearance(s,d,!siteOptions(s,d.id,d.refit).length)
@@ -11786,7 +12417,7 @@ function doStudio(a,b,t){
    commit('已还原位置',true);showStudio(true);break
   }
   case 'prepareExpand':{
-   const resume={id:d.id,refit:d.refit},best=fitOut(s,resume)
+   const resume={id:d.id,refit:d.refit,forParty:d.forParty},best=fitOut(s,resume)
    if(!best){openStudio(2,'',{resume,overview:d.overview});break}
    
 openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
@@ -11801,7 +12432,7 @@ openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
    const q=plotQuote(s,d.to,d.id,d.refit)
    if(q.reason)throw Error(q.reason)
    work(s,d.to,d.id,t,d.refit)
-   focusWork(d.to);commit(plans[d.id][0]+(d.refit?'已展开，保留原等级和收益':'开工 · '+(5+q.boxes)+' 秒后完工'));break
+   focusWork(d.to);commit(plans[d.id][0]+(d.refit?'已展开，保留原等级和收益':'开工 · '+(5+q.boxes)+' 秒后完工'));returnToParty(d);break
   }
   case 'plot':{
    if(d.tab===0){d.to=snapSite(d.id,b,d.refit);showStudio(true)}
@@ -11913,6 +12544,7 @@ function guestSheet(i){
  const p=s.visitors?.[i],id=s.orders[i],wait=s.wait?.[i]
  if(p)return sheet('甲板访客',row(aliasFor(p),guestText(p),button('follow','跟随',p.i),thumb(p.id)),'pilot')
  if(wait>now())return sheet('甲板心愿','下一位旅客将在 '+sec(wait)+' 后到来。','pilot')
+ if(own(s,id)&&!vacancy(s,id).length)return sheet('甲板心愿',row(visitNames[visitLook(s,i)-48]+' 想去'+plans[id][0],'这类房已为旅伴留好，可以换个心愿。','',thumb(id))+button('replaceOrder','换个心愿',i,'wide blue')+button('build','再建一间','','wide flat'),'pilot')
  sheet('甲板心愿',row(visitNames[visitLook(s,i)-48]+' 的心愿','想'+plans[id][6]+'。','',thumb(id))+
  `<p>小费 ${30+id*3} 金币 · 经验 +8</p>`+
  (own(s,id)?button('serve','带客人前往'+plans[id][0],i,'wide')+button('walkWith','接待并跟随这位访客',i,'wide blue'):button('build','先建造'+plans[id][0],'','wide')+button('replaceOrder','换个心愿',i,'wide flat')),'pilot')
@@ -12204,7 +12836,7 @@ function dock(){
 function book(){
  sheet('航行手册',button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
  '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。上限为 12 层、26 列、312 格。增加床位后，最多可住 112 位旅客。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
- `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。名册可以按亲子、情侣、团建筛选，同行人能相约用餐、乘梯和休息。占用中的卧室有屏风，跟拍路人时会看到关着的房门。</p><p>相邻指上下左右。点房间可换位、升级，每间可升到十级。点「搭配建议」能直接在相邻空位选址，开工前可查看每轮实际收益。五级起可另选专属改装，增加 20% 收益，继续升级也会保留。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 15 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
+ `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。点亲子房、双人房或团建房可给对应旅伴发房卡。房卡随房间移动，退卡后恢复开放。名册可以按亲子、情侣、团建筛选，跟拍时点顶部的相约按钮，同伴就能一起用餐、乘梯和休息。旧船里的小餐厅和书房可以从相约菜单直接展开。占用中的卧室有屏风，跟拍路人时会看到关着的房门。</p><p>相邻指上下左右。点房间可换位、升级，每间可升到十级。点「搭配建议」能直接在相邻空位选址，开工前可查看每轮实际收益。五级起可另选专属改装，增加 20% 收益，继续升级也会保留。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 15 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
   '<p class="guideTour">满船实景 · 选一组旅伴同行</p><div class="inkTour">'+tourTypes.map(([key,f])=>button('tourGroup',groupNames[parties[f].type],key,'flat')).join('')+'</div><small>观景独立运行，返回后继续原来的经营。</small>'+
   button('demoMode','看麦麦的一天 · 无需视频播放器','','wide blue')+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
@@ -12240,6 +12872,10 @@ function run(a,b=''){
    case 'meet':{const p=patronsAt(k)[0];if(p)watch(p.i);else roomTour(k);return}
    case 'close':closeSheet();return
    case 'ledger':listKind=-1;ledger();break
+   case 'lensInvite':inviteFromLens();return
+   case 'crewRefit':previewRefit(+k,j,+b.split('|')[2]);return
+   case 'keyDesk':atKeyDesk(k);return
+   case 'takeKey':case 'turnIn':useKey(k,+j,b.split('|')[2],a==='turnIn');return
    case 'crew':crewSheet(v);return
    case 'crewNext':crewSheet(+k,+j);return
    case 'crewPlan':inviteToBuild(v);return
@@ -12272,7 +12908,7 @@ function run(a,b=''){
     return
    }
    case 'replaceOrder':{
-    const other=Object.values(s.rooms).find(r=>r.id>=0&&r.id!==2&&!r.due&&!s.orders.includes(r.id))||Object.values(s.rooms).find(r=>r.id>=0&&!r.due&&r.id!==s.orders[v])
+    const other=Object.values(s.rooms).find(r=>r.id>=0&&r.id!==2&&!r.due&&r.roomParty==null&&!s.orders.includes(r.id))||Object.values(s.rooms).find(r=>r.id>=0&&r.id!==2&&!r.due&&r.roomParty==null&&r.id!==s.orders[v])
     if(!other)throw Error('请先建一间设施')
     s.orders[v]=other.id;save();guestSheet(v);return
    }
@@ -12386,7 +13022,7 @@ function tick(){
  }
  if(active==='room')roomTick(arg)
  if(active==='ledger')ledgerTick()
- if(active==='crew')updateMeeting(+arg)
+ if(active==='crew'){if(refresh)crewSheet(+arg);else updateMeeting(+arg)}
  if(active==='portFinder'&&portSource!==(s.flight?.to??s.port))updatePortFinder()
  if(['ledger','book','album'].includes(active))albumTick()
 }
