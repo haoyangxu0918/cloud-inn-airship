@@ -638,6 +638,9 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .tillClip{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict}
 #cabinPlane,#tillPlane{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
 #cabinPlane canvas,#tillPlane canvas{display:block}
+#deckGrid .plotTile small{overflow:hidden;text-overflow:ellipsis}
+#deckGrid .tileRank{position:absolute;top:1px;right:1px;display:grid;place-items:center;min-width:13px;height:13px;padding:0 2px;font:700 10px/13px ui-rounded,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#ffe59e;background:#0c303bee;border-radius:4px;box-shadow:0 0 0 .6px #f1da9a85;pointer-events:none}
+.compactPlot #deckGrid.manyBays .tileRank{display:none}
 </style></head>
 <body>
 <span hidden id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div><div id="cabinPlane" aria-hidden="true" hidden></div></div>
@@ -4671,6 +4674,14 @@ function deckFittings(l,r,h,paint){
 function pennon(r,t,paint){
  const x=r+26,y=-38
  if(ox+(x-24)*scale>W||oy+(y+14)*scale<0)return
+ if(separateLayers&&scale*d<1.24){
+  const frame=Math.floor(modPositive(t*6,2*pi)*27/(2*pi))
+  quickArt('pennon'+paint+frame,x-24,y-4,27,18,1,()=>waveFlag(24,4,frame*2*pi/162,paint),1.45)
+  return
+ }
+ waveFlag(x,y,t,paint)
+}
+function waveFlag(x,y,t,paint){
  const flutter=a=>a*(1.75*sin(t*6+a*2)-.7)
  g.save();g.translate(x,y)
  for(let j=0;j<11;j++){
@@ -4866,6 +4877,7 @@ function bubble(x,y,what,z=1){
 function screw(x,y,t,r=1){
  if(!separateLayers)return rawPropeller(x,y,t,r)
  const index=Math.floor(modPositive(t*9,pi*2)*29/(pi*2))
+ if(scale*d<.7)return quickArt('bladeSm'+index,x-12*r,y-31*r,38,62,r,()=>rawPropeller(12,31,index*pi*2/29,1),.8)
  quickArt('blade'+index,x-12*r,y-31*r,38,62,r,()=>rawPropeller(12,31,index*pi*2/29,1),2.25)
 }
 function modPositive(x,k){return (x%k+k)%k}
@@ -5033,8 +5045,9 @@ function tintHull(record,s,gradual){
 // Keep the high-resolution hull source for zoom and postcards. The displayed texture is
 // rendered once for the current magnification, so that a wide view does not resample
 // the full-size vessel every time it moves by a fraction of a pixel.
-// Keep the high resolution backing for redecoration and postcards. Only a padded
-// window of it needs to be uploaded when the ship spans several phone screens.
+// Keep a single immutable hull canvas. Move an overflow clip around that canvas
+// in local coordinates, with enough padding that even a fast pan needs few style
+// changes. In particular, never copy the multi-megapixel source while moving.
 let hullWindow=null
 function displayCabins(image,tx,ty,scaleImage){
  const {c,layer,hull,z}=image
@@ -5046,21 +5059,25 @@ function displayCabins(image,tx,ty,scaleImage){
  const sw=Math.min(w,Math.ceil((W/mx+2*Math.min(300,Math.max(108,W/mx*.32)))/64)*64)
  const sh=Math.min(h,Math.ceil((H/my+2*Math.min(240,Math.max(90,H/my*.17)))/64)*64)
  if(!separateLayers||w*h<760000||sw*sh>w*h*.68||left>=right||top>=bottom){
-  if(image.onScreen!==c){layer.replaceChildren(c);image.onScreen=c}
-  if(hullWindow?.image&&hullWindow.image!==image){hullWindow.image=null;hullWindow.c.width=hullWindow.c.height=1}
+  if(image.onScreen!==c){
+   c.style.position='';c.style.left='';c.style.top=''
+   layer.replaceChildren(c);image.onScreen=c
+   if(hullWindow?.image){hullWindow.image=null;hullWindow.c.replaceChildren()}
+  }
   return
  }
- const part=hullWindow??={c:document.createElement('canvas')},slice=part.c
- if(part.image!==image||part.revision!==hull.rev||left<part.x||top<part.y||right>part.x+slice.width||bottom>part.y+slice.height||slice.width*slice.height>1.8*sw*sh){
+ const part=hullWindow??={c:document.createElement('div')},slice=part.c
+ if(part.image!==image||left<part.x||top<part.y||right>part.x+part.w||bottom>part.y+part.h||part.w*part.h>1.8*sw*sh){
   const x=Math.max(0,Math.min(w-sw,Math.floor((left+right-sw)/2))),y=Math.max(0,Math.min(h-sh,Math.floor((top+bottom-sh)/2)))
-  if(slice.width!==sw)slice.width=sw
-  if(slice.height!==sh)slice.height=sh
-  const brush=slice.getContext('2d')
-  brush.clearRect(0,0,sw,sh);brush.drawImage(c,x,y,sw,sh,0,0,sw,sh)
-  slice.style.position='absolute'
+  if(part.image!==image){
+   slice.style.position='absolute';slice.style.overflow='hidden';slice.style.contain='strict'
+   c.style.position='absolute'
+   slice.replaceChildren(c)
+  }
   slice.style.left=x*fx+'px';slice.style.top=y*fy+'px'
+  c.style.left=-x*fx+'px';c.style.top=-y*fy+'px'
   slice.style.width=sw*fx+'px';slice.style.height=sh*fy+'px'
-  Object.assign(part,{image,revision:hull.rev,x,y})
+  Object.assign(part,{image,x,y,w:sw,h:sh})
  }
  if(image.onScreen!==slice){layer.replaceChildren(slice);image.onScreen=slice}
 }
@@ -5240,6 +5257,14 @@ function drawCars(s,t,foreground,groups,watch){
   else if(c.phase==='move'||!c.unloading&&c.phase==='doors'&&c.time<.15)wideCabin.delete(c)
   const frame=wideCabin.has(c)?19.35:12.15
   const w=frame-1.15
+  if(isOverview&&scale*d<.5){
+   const frontStep=foreground?Math.round(op*7):0
+   const tag='cageXS'+(foreground?'F':'B')+(frame>15?'W':'S')+(foreground?frontStep:c.sign)
+   g.globalAlpha=fade
+   quickArt(tag,x-24,y-34,48,39,1,()=>{g.translate(24,34);liftCase(c,foreground,frame,w,frontStep/7,y)},.775)
+   g.globalAlpha=1
+   continue
+  }
   g.save();g.translate(x,y)
   g.globalAlpha=fade*(watch&&!watched?passingOpacity(watch,x,y,27,25):1)
   if(separateLayers&&scale<=(smallDetails?2.85:1.9)){
@@ -5468,6 +5493,44 @@ function hallway(s,x,y){
 const walkingSpeed=p=>31.5+(p.i<guestLimit?p.i:88+p.i-guestLimit)%5*2.35
 const remainingWalk=(p,x)=>Math.max(0,Math.abs(p.x-x)-18)/walkingSpeed(p)
 const liftTime=(d,high=false)=>.184+Math.abs(d)/133-(high?Math.max(0,Math.abs(d)-120)*(1/133-1/188):0)
+// Walking, choosing the next stop and following a lift are always live. When a
+// large boat is zoomed out only a few pixels distinguish the subtle idle poses.
+// Cache each passenger's current pose, without retaining a long animation strip.
+const restingFrames=[]
+function restFrame(p,kind,x,y,t){
+ const i=p.look??p.i,dir=p.dir
+ if(!separateLayers||!smallDetails||scale>2.5||scale*d>3.72||p.i===follow)return false
+ const z=scale*d>2.2?3:scale*d>1.35?2:1.5
+ const frame=Math.floor(t*(kind===3?21:15)+i*.381966)
+ const mood=kind===0?p.seat==null:kind===1?p.stairWait?2:p.needs[0]>72:kind===2?!!p.binoculars:p.hello>0
+ let a=restingFrames[p.i]
+ if(!a){
+  const c=document.createElement('canvas')
+  a=restingFrames[p.i]={c,brush:c.getContext('2d')}
+ }
+ if(a.frame!==frame||a.kind!==kind||a.mood!==mood||a.z!==z||a.dir!==dir||a.i!==i){
+  const old=g;g=a.brush
+  if(a.z!==z){a.c.width=36*z;a.c.height=36*z}
+  g.setTransform(z,0,0,z,18*z,31*z);g.lineJoin='round';g.lineCap='round'
+  g.clearRect(-18,-31,36,36)
+  if(kind===0)rider(0,0,p,t)
+  else if(kind===1)pausePose(0,0,i,p,t)
+  else if(kind===2)horizonGuest(0,0,i,p,t)
+  else salute(0,0,i,p,t)
+  g=old;a.z=z;a.kind=kind;a.frame=frame;a.dir=dir;a.mood=mood;a.i=i
+ }
+ g.drawImage(a.c,x-18,y-31,36,36)
+ return true
+}
+// Keep the same movement and seat rules. Reuse the dispatcher's per-shaft lists
+// during the rest of this tick, including passengers who change queues midway.
+function indexLift(lines,p,old){
+ if(!lines||p.lift==null||p.lift===old)return
+ const row=lines[p.lift]??=[]
+ let j=row.length
+ while(j&&row[j-1].i>p.i)j--
+ if(row[j-1]!==p)row.splice(j,0,p)
+}
 function serviceCars(s,people,dt){
  if(!s.cars)readyLifts(s)
  const calls={}
@@ -5535,6 +5598,7 @@ function serviceCars(s,people,dt){
    }else if(c.phase!=='idle'){c.phase='idle';c.sign=0;c.time=0}
   }
  }
+ return calls
 }
 // Price an elevator call by its existing commitments. Riders who need to turn
 // back travel to the last committed floor first, even when the car passes nearby.
@@ -5579,25 +5643,25 @@ function nearestLift(s,p){
  }
  return best
 }
-function switchIfDelayed(s,p,list){
+function switchIfDelayed(s,p,list,lines){
  // A guest may walk to an adjacent available car once per trip. Never move someone who is boarding.
  if(!(p.stairWait>=1.08)||p.board!==undefined||alternateStop.has(p))return
  const c=s.cars[p.lift]
  if(!c||c.to===p.y&&c.phase==='move'||c.phase==='doors'&&c.y===p.y)return
- const eta=predictedPickup(s,p,p.lift,list)
+ const eta=predictedPickup(s,p,p.lift,lines?.[p.lift]||list)
  if(eta<2.1)return
  let target,cost=eta-.22
  for(const x of [p.lift-84,p.lift+84]){
-  if(!s.cars[x]||!['idle','move','close'].includes(s.cars[x].phase)||list.some(o=>o.lift===x))continue
+  if(!s.cars[x]||!['idle','move','close'].includes(s.cars[x].phase)||(lines?lines[x]?.some(o=>o.lift===x):list.some(o=>o.lift===x)))continue
   const detour=(Math.abs(x-p.goal)-Math.abs(p.lift-p.goal))/walkingSpeed(p)
-  const time=Math.max(remainingWalk(p,x),predictedPickup(s,p,x,list))+Math.max(-.96,detour*.69)
+  const time=Math.max(remainingWalk(p,x),predictedPickup(s,p,x,emptyLine))+Math.max(-.96,detour*.69)
   if(time<cost){target=x;cost=time}
  }
  if(target!=null){
   alternateStop.add(p);offStairs(p);p.lift=target
  }
 }
-function travel(s,p,ds,dt,list,groups=null){
+function travel(s,p,ds,dt,list,groups=null,lines=null){
  if(p.riding){
   if(p.seat===undefined){
    // Old saves can have someone already between floors. Carry them to their original stop.
@@ -5620,7 +5684,9 @@ function travel(s,p,ds,dt,list,groups=null){
   return walk(p,p.goal,ds)
  }
  if(!atFloor(p)){p.riding=true;return false}
- if(p.lift==null){alternateStop.delete(p);p.lift=nearestLift(s,p)}else switchIfDelayed(s,p,list)
+ const prior=p.lift
+ if(p.lift==null){alternateStop.delete(p);p.lift=nearestLift(s,p)}else switchIfDelayed(s,p,list,lines)
+ indexLift(lines,p,prior)
  if(p.board!==undefined){
   const c=s.cars[p.lift]
   if(c?.phase!=='doors'||c.y!==p.y){delete p.board;return false}
@@ -5633,7 +5699,7 @@ function travel(s,p,ds,dt,list,groups=null){
  if(Math.abs(p.x-p.lift)>48+ds){walk(p,p.lift,ds);return false}
  const side=p.hold||Math.sign(p.x-p.lift)||1
  let ahead=0
- for(const q of list)if(q!==p&&q.lift===p.lift&&q.hold===side&&q.y===p.y&&q.stairWait&&(!p.stairWait||liftFIFO(q,p)<0)&&++ahead===2)break
+ for(const q of lines?.[p.lift]||list)if(q!==p&&q.lift===p.lift&&q.hold===side&&q.y===p.y&&q.stairWait&&(!p.stairWait||liftFIFO(q,p)<0)&&++ahead===2)break
  const pos=p.lift+side*Math.min(Math.abs(p.x-p.lift),18+Math.min(2,ahead)*15)
  if(walk(p,pos,ds)){
   p.dir=-side
@@ -5778,7 +5844,7 @@ function sim(s,dt){
  s.happy??=0
  const list=manifest(s)
  for(const p of list){if(p.mode==='queue')p.timer+=dt;if(p.stairWait)p.stairWait+=dt}
- serviceCars(s,list,dt)
+ const lines=serviceCars(s,list,dt)
  let choices
  const groups=list.length>=42?Object.create(null):null
  if(groups)for(const p of list)if(p.key&&p.mode!=='choose')(groups[p.key]??=[]).push(p)
@@ -5787,12 +5853,12 @@ function sim(s,dt){
   const ds=walkingSpeed(p)*dt
   for(let i=0;i<3;i++)p.needs[i]=Math.min(100,p.needs[i]+dt*(1.3+((p.i+i*2)%4)*.23))
   if(p.key&&(!s.rooms[p.key]||s.rooms[p.key].due||s.rooms[p.key].id!==p.id))redirect(s,p)
-  if(p.mode==='promenade'){if(travel(s,p,ds,dt,list)){p.mode='lookout';p.dir=p.x<168+42*(s.right-s.left)?-1:1;p.timer=5.8}continue}
+  if(p.mode==='promenade'){if(travel(s,p,ds,dt,list,null,lines)){p.mode='lookout';p.dir=p.x<168+42*(s.right-s.left)?-1:1;p.timer=5.8}continue}
   if(p.mode==='lookout'){p.timer-=dt;p.needs[2]=Math.max(0,p.needs[2]-dt*7);if(p.timer<=0){p.mode='choose';p.timer=0;delete p.binoculars}continue}
-  if(p.mode==='landing'){if(travel(s,p,ds,dt,list))redirect(s,p);continue}
+  if(p.mode==='landing'){if(travel(s,p,ds,dt,list,null,lines))redirect(s,p);continue}
   if(p.mode==='return'){
    p.goal=waitingX(s,p.i-guestLimit)
-   if(travel(s,p,ds,dt,list))finishVisit(s,p)
+   if(travel(s,p,ds,dt,list,null,lines))finishVisit(s,p)
    continue
   }
   if(p.mode==='choose'){
@@ -5806,7 +5872,7 @@ function sim(s,dt){
    continue
   }
   if(p.mode==='walk'){
-   if(travel(s,p,ds,dt,list,groups)){p.mode='queue';p.timer=0}
+   if(travel(s,p,ds,dt,list,groups,lines)){p.mode='queue';p.timer=0}
   }else if(p.mode==='queue'){
    let occupied=0,ahead=0
    for(const q of groups?.[p.key]||list){
@@ -7084,21 +7150,22 @@ function drawPeople(s,t,quiet=false,persons=null){
   for(const p of layers[n]){
   let i=p.look??p.i,mode=p.mode
   if((!p.grand||mode!=='use')&&(ox+(p.x+70)*scale<0||ox+(p.x-24)*scale>W||oy+(p.y+4)*scale<0||oy+(p.y-64)*scale>H))continue
+  if(p.grand&&mode==='use'&&(ox+(p.x+290)*scale<0||ox+(p.x-290)*scale>W||oy+(p.y+200)*scale<0||oy+(p.y-240)*scale>H))continue
   const loc=locationInCabin(p,t),x=loc.x,y=loc.y
   if(ox+(x+25)*scale<0||ox+(x-28)*scale>W||oy+(y+22)*scale<0||oy+(y-46)*scale>H)continue
   hit(x-9,y-23,18,25,'person',p.i)
   if(isOverview){miniature(p,x,y,i,t,loc,quiet);continue}
   if(mode==='use'){actionFrame(x,y,p,t,loc);continue}
-  if(onLadder(p)){rider(x,y,p,t);continue}
-  if(mode==='lookout'){horizonGuest(x,y,i,p,t);continue}
+  if(onLadder(p)){if(!restFrame(p,0,x,y,t))rider(x,y,p,t);continue}
+  if(mode==='lookout'){if(!restFrame(p,2,x,y,t))horizonGuest(x,y,i,p,t);continue}
   const fade=focalPoint&&focalPoint.i!==p.i?passingOpacity(focalPoint,x,y):1;g.globalAlpha=fade
   oval(x,y-1,7,1.77,'#41284261')
   const blink=(t+i*.73)%4.5<.13
   const waiting=(mode==='queue'||p.stairWait)&&!steppingAside.has(p)&&p.board==null
   const a=waiting?0:t*(.9+(i%5)*.045)+i
    const greet=mode==='stroll'&&(p.hello>0||(t+i*.77)%5.2<1.45||list.some(q=>q!==p&&q.y===p.y&&q.mode!=='use'&&q.dir!==p.dir&&(q.x-x)*p.dir>6&&(q.x-x)*p.dir<26))
-   if(waiting)pausePose(x,y,i,p,t)
-   else if(greet)salute(x,y,i,p,t)
+   if(waiting){if(!restFrame(p,1,x,y,t))pausePose(x,y,i,p,t)}
+   else if(greet){if(!restFrame(p,3,x,y,t))salute(x,y,i,p,t)}
    else if(scale>2.45)portrait(x,y,i,a,1.09,p.dir,false,{shut:blink,tilt:p.needs[1]>90?.12:0})
    else human(x,y,i,a,1.09,p.dir)
 
@@ -8419,7 +8486,7 @@ function floorPlan(q=null,exp=null){
    const freshBay=expandTab&&isEmpty&&d.added.includes(k)
    const painting=isEmpty?(expandTab&&!freshBay?'<b class="yardEmpty">空</b>':'<b>＋</b>'):blueprint(r,k,'tiny')
    if(freshBay)hitboxes.push(plotted('button','planHit yardPlus'+(d.pin===k?' atPin':''),k,[1,1],0,'',`data-a="yardBegin" data-b="${k}" aria-label="在${roomName(k)}新舱建造"`))
-   const banner=r.due?'<small>施工</small>':r.id===-2?'<small>储物</small>':isEmpty?'':'<small>'+named(r).replace('海景','').replace('云朵','').replace('风力','').replace('星空','').replace('唱片','').replace('花见','').replace('花园','').replace('乒乓球室','乒乓')+' <i>'+r.lv+'</i></small>'
+   const banner=r.due?'<small>施工</small>':r.id===-2?'<small>储物</small>':isEmpty?'':'<small>'+named(r).replace('海景','').replace('云朵','').replace('风力','').replace('星空','').replace('唱片','').replace('花见','').replace('花园','').replace('乒乓球室','乒乓')+'</small><i class="tileRank">'+r.lv+'</i>'
    art.push(plotted('div','plotTile'+(isEmpty?' freeBay':'')+(d.added.includes(k)?' newBay'+(moving?' landed':'')+(moving&&d.fx?' journeyTile':''):d.empty===k?' landed':'')+(originals.has(k)||placing&&k===d.refit?' vacating':''),k,shape,shift,painting+banner))
   }
   if(!expandTab&&!d.tidy){
