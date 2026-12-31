@@ -717,6 +717,31 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 #deckGrid .plotTile.neighbor{box-shadow:inset 0 0 0 3px #5cffe1;outline:2px solid #1a927e;outline-offset:-1px}
 #deckGrid .plotTile.neighbor:after{content:'+30%';font:bold 10px/14px sans-serif;color:#fffee3;background:#00685f;position:absolute;top:0;left:0;border-bottom-right-radius:5px;padding:0 3px}
 @media(max-width:380px){.partnerLine .btn,.pairLink span{font-size:12px}.partnerLine .btn{padding-inline:8px}.partnerLine{padding-inline:3px;gap:6px}.pairLink{gap:6px;padding:4px 7px}.pairQuote b{margin:0 0 0 4px}}
+.teamRow.withDate{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px}
+.teamRow.withDate>div{display:block;min-width:0;line-height:1.32}
+.teamRow.withDate .btn{flex:none;min-width:58px;min-height:42px;padding:6px 11px;border:1px solid #55817640;font-size:14px;background:#fffdf0b8;color:inherit}
+.teamRow.withDate b{overflow-wrap:anywhere}
+.meetTeam{border-radius:17px;padding:7px 7px 8px;color:#1d534b;background:#dce8ce}
+.meetTeam.tier2{background:#f5dad0;color:#8e4844}.meetTeam.tier3{background:#d4e5e6;color:#23566b}
+.meetTeam>div{display:flex;gap:12px;justify-content:center;align-items:flex-end}
+.meetTeam button{min-width:60px;display:flex;flex-direction:column;align-items:center;gap:0;border:0;background:transparent;color:inherit;box-shadow:none;padding:0;font-size:14px;line-height:1.45}
+.meetTeam button i{height:48px;display:block}
+.meetTeam p{margin:4px 0 0;font-size:13px;font-weight:600;text-align:center;color:inherit}
+.meetHint{display:block;line-height:1.47;margin:10px 1px;color:#826145;font-size:13px}
+.gatherChoice,.invDetail{display:flex;align-items:center;gap:12px;border-top:1px solid #c097603e;padding:9px 0}
+.gatherChoice>i{width:80px;flex-shrink:0;display:grid;justify-items:center;overflow:hidden;border-radius:9px}
+.gatherChoice>i canvas,.invDetail canvas{width:100%;height:auto;display:block}
+.gatherChoice>div:first-of-type{flex:1;min-width:0}.gatherChoice b,.invDetail b{display:block;color:#253e42;font-size:16px;line-height:1.5}
+.gatherChoice span,.invDetail span{display:block;font-size:14px;font-weight:650;line-height:1.4;color:#286358}
+.gatherChoice small,.invDetail small{display:block;font-size:13px;line-height:1.4;color:#845c3c}
+.gatherChoice button{min-width:62px;min-height:42px;font-size:14px;padding:6px 9px}
+.gatherChoice .venueNext{color:#245f60;border:0;display:block;background:none;box-shadow:none;font-size:13px;line-height:1.15;min-height:34px;padding:7px 2px}
+.gatherActions{display:grid;justify-items:center;gap:2px}.gatherChoice.locked>i{opacity:.75}
+.invDetail{margin:12px 0;justify-content:center}.invDetail canvas{max-width:110px}
+@media(max-width:370px){.gatherChoice{gap:7px}.gatherChoice>i{width:57px}.gatherChoice b{font-size:15px}.gatherChoice small{font-size:12px}.gatherChoice button{padding:6px}}
+@media(max-height:475px){.meetTeam{display:flex;justify-content:space-around;align-items:center}.meetTeam>div{gap:4px}}
+.airShow #filmMenu b{grid-column:1/-1;text-align:left;font-size:13px;color:#fff0bd;font-weight:700;padding:4px 2px 1px}.airShow #filmMenu .crewCard{background:#ac654d;color:#fff8e6}.airShow #filmMenu .crewCard.current{background:#ffdfa0;color:#543b30}.airShow #filmMenu .crewCard.current:before{content:'✓ '}.airShow #filmMenu{max-height:calc(100dvh - 182px);overflow:auto;overscroll-behavior:contain}
+.inkTour{display:flex;gap:6px;margin:3px 0 6px}.inkTour .btn{min-height:43px;flex:1;padding:6px 4px;font-size:14px}.inkTour .btn:nth-child(1){color:#246055;background:#d7e9d0}.inkTour .btn:nth-child(2){color:#8b4040;background:#ffddcb}.inkTour .btn:nth-child(3){color:#28556a;background:#d4e8ee}.guideTour{margin:11px 0 5px;color:#533c32;font-weight:700}@media(max-height:480px){.airShow #filmMenu{max-height:calc(100dvh - 141px)}}
 </style></head>
 <body>
 <span hidden id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div><div id="cabinPlane" aria-hidden="true" hidden></div></div>
@@ -6013,9 +6038,9 @@ function tintHull(record,s,gradual){
 // Keep the high-resolution hull source for zoom and postcards. The displayed texture is
 // rendered once for the current magnification, so that a wide view does not resample
 // the full-size vessel every time it moves by a fraction of a pixel.
-// Keep a single immutable hull canvas. Move an overflow clip around that canvas
-// in local coordinates, with enough padding that even a fast pan needs few style
-// changes. In particular, never copy the multi-megapixel source while moving.
+// Move a CSS clip on the original canvas while the player drags. Once at rest,
+// the compositor can switch to a same-resolution bitmap with padding.
+// Invalidations cover painting, rebuilding, resizing and superseded async jobs.
 let hullWindow=null
 function displayCabins(image,tx,ty,scaleImage){
  const {c,layer,hull,z}=image
@@ -6030,14 +6055,16 @@ function displayCabins(image,tx,ty,scaleImage){
   if(image.onScreen!==c){
    c.style.position='';c.style.left='';c.style.top=''
    layer.replaceChildren(c);image.onScreen=c
-   if(hullWindow?.image){hullWindow.image=null;hullWindow.c.replaceChildren()}
+   if(hullWindow?.image){clearBitmap(hullWindow);hullWindow.image=null;hullWindow.c.replaceChildren()}
   }
   return
  }
- const part=hullWindow??={c:document.createElement('div')},slice=part.c
- if(part.image!==image||left<part.x||top<part.y||right>part.x+part.w||bottom>part.y+part.h||part.w*part.h>1.8*sw*sh){
+ const part=hullWindow??={c:document.createElement('div'),revision:0,count:0,stable:0},slice=part.c
+ if(part.image!==image||part.rev!==hull.rev||left<part.x||top<part.y||right>part.x+part.w||bottom>part.y+part.h||part.w*part.h>1.8*sw*sh){
   const x=Math.max(0,Math.min(w-sw,Math.floor((left+right-sw)/2))),y=Math.max(0,Math.min(h-sh,Math.floor((top+bottom-sh)/2)))
-  if(part.image!==image){
+  const change=part.image!==image||part.cropped
+  clearBitmap(part)
+  if(change){
    slice.style.position='absolute';slice.style.overflow='hidden';slice.style.contain='strict'
    c.style.position='absolute'
    slice.replaceChildren(c)
@@ -6045,10 +6072,58 @@ function displayCabins(image,tx,ty,scaleImage){
   slice.style.left=x*fx+'px';slice.style.top=y*fy+'px'
   c.style.left=-x*fx+'px';c.style.top=-y*fy+'px'
   slice.style.width=sw*fx+'px';slice.style.height=sh*fy+'px'
-  Object.assign(part,{image,x,y,w:sw,h:sh})
+  Object.assign(part,{image,x,y,w:sw,h:sh,rev:hull.rev,touchX:left,touchY:top,stable:0})
  }
  if(image.onScreen!==slice){layer.replaceChildren(slice);image.onScreen=slice}
+ if(part.cropped||part.blocked||part.waiting||!canSnapshot||w*h<2250000||part.w*part.h>=Math.min(1900000,w*h*.39))return
+ // No readback on the pan path. A fast-moving camera just stays in CSS.
+ if(Math.abs(left-part.touchX)>.27||Math.abs(top-part.touchY)>.52)part.stable=0
+ else if(++part.stable===21)queueBitmap(part)
+ part.touchX=left;part.touchY=top
 }
+
+const canSnapshot=typeof createImageBitmap==='function'
+function clearBitmap(p){
+ p.revision++;p.stable=0
+ if(p.cropped){
+  p.cropped=false
+  p.tile.width=p.tile.height=1
+ }
+}
+function queueBitmap(part){
+ const rev=part.revision,image=part.image
+ const current=()=>rev===part.revision&&image===part.image&&image===hullImage&&image.hull.rev===part.rev
+ part.waiting=true
+ const run=()=>{
+  if(!current()||document.hidden){part.waiting=false;part.stable=0;return}
+  const start=performance.now()
+  let pending
+  try{
+   pending=createImageBitmap(image.c,part.x,part.y,part.w,part.h)
+  }catch{
+   part.waiting=false;part.blocked=true;return
+  }
+  // Some implementations of this ostensibly asynchronous API perform the
+  // initial snapshot synchronously. Don't ask again on a slow device.
+  if(performance.now()-start>5.3)part.blocked=true
+  pending.then(tile=>{
+   try{
+    if(!current()||tile.width!==part.w||tile.height!==part.h)return
+    const c=part.tile??=document.createElement('canvas')
+    c.width=part.w;c.height=part.h
+    const p=part.receiver??=c.getContext('bitmaprenderer')
+    if(!p?.transferFromImageBitmap){part.blocked=true;return}
+    c.style.width=part.c.style.width;c.style.height=part.c.style.height
+    p.transferFromImageBitmap(tile)
+    part.c.replaceChildren(c)
+    part.cropped=true;part.count++
+   }finally{tile.close?.()}
+  }).catch(()=>{part.blocked=true}).finally(()=>{part.waiting=false;part.stable=0})
+ }
+ if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:700})
+ else requestAnimationFrame(run)
+}
+
 // A panoramic view can occupy less than one quarter of a tall phone. Shrinking
 // the actual moving surface avoids uploading otherwise fully transparent rows.
 // The original viewport stays in place for touch, mouse and pinch events.
@@ -6197,7 +6272,79 @@ function startTogether(q,p){
   p.x=360+(i-6)*15;p.y=-6;p.needs=[26,22,96-i];p.dir=-1
  }
 }
+// A shared lift call is only made by companions leaving the same deck.
+// Reasons to split include joining the outing from a different deck or
+// already riding elsewhere. Do not drag a person out of an occupied car.
+const groupTransfers=new WeakMap()
+function ridePlan(s,p,create=false){
+ if(!s.invites||p.mode!=='walk'||p.y===p.floor)return null
+ const m=guestMeeting(s,p)
+ if(!m||p.key!==m.k||p.stairWait>11.8)return null
+ const cached=groupTransfers.get(m)
+ if(cached&&cached.y===p.y&&cached.floor===p.floor&&s.cars[cached.x]&&shaftCost(s,cached.x,p.y,p.floor)<400)return cached
+ if(!create)return null
+ const a=parties[m.f]
+ let x0=p.x,x1=p.x,adopt=null
+ for(let j=0;j<a.n;j++){
+  const q=s.guests[a.first+j]
+  if(q===p)continue
+  if(!q||q.y!==p.y||q.riding||q.board!=null||q.mode==='use'&&q.timer>3||q.stairWait&&q.key!==p.key)return null
+  if(q.lift!=null&&q.key===p.key&&q.floor===p.floor&&q.stairWait<9)adopt=q.lift
+  x0=Math.min(q.x,x0);x1=Math.max(q.x,x1)
+ }
+ if(x1-x0>289)return null
+ let best=adopt,score=Infinity
+ if(best==null){
+  const dest=roomCenter(s,m.k)
+  for(const x of liftStops(s)){
+   const block=shaftCost(s,x,p.y,p.floor)
+   if(block>=400)continue
+   const lines=doorScratch.lines[x]||emptyLine
+   let waiting=0
+   for(const q of lines)if(q.lift===x&&!shareParty(q,p)&&q.y===p.y)waiting++
+   const eta=predictedPickup(s,p,x,lines)
+   const walk=Math.max(Math.abs(x-x0),Math.abs(x-x1))/34
+   const cost=Math.max(walk,eta)+.36*eta+.62*walk+Math.abs(dest-x)*.024+waiting*2.8+block
+   if(cost<score){score=cost;best=x}
+  }
+ }
+ if(best==null||shaftCost(s,best,p.y,p.floor)>=400)return null
+ const r={x:best,y:p.y,floor:p.floor,a}
+ groupTransfers.set(m,r)
+ return r
+}
+// Issue a single boarding ticket when a whole travel party reaches the
+// landing. Other riders can use the car while the group is gathering.
+function boardingLine(s,here,x,aboard,assigned){
+ const served=new Set(),next=[]
+ let waiting=0
+ for(const p of here){
+  const plan=ridePlan(s,p,true)
+  if(!plan||plan.x!==x){next.push(p);continue}
+  if(served.has(plan))continue
+  served.add(plan)
+  const a=plan.a,ready=[]
+  let incoming=0
+  for(let j=0;j<a.n;j++){
+   const q=s.guests[a.first+j]
+   if(!q||q.board!=null||q.riding||q.y!==p.y||q.lift!=null&&q.lift!==x)continue
+   if(q.key===p.key&&q.lift===x&&here.includes(q)&&Math.abs(q.x-x)<=55)ready.push(q)
+   else if(q.key===p.key&&q.mode==='walk'||q.mode==='exit'||q.mode==='choose'||q.mode==='use'&&q.timer<2)incoming++
+  }
+  const occupied=assigned.length+aboard.length+next.length
+  if((!incoming&&ready.length+occupied<=3)||p.stairWait>10.72){
+   for(const q of here)if(ready.includes(q))next.push(q)
+  }else if(incoming)waiting++
+ }
+ here.length=0
+ for(const q of next)here.push(q)
+ return waiting
+}
 function travelTogether(s,p){
+ if(s.invites){
+  const shared=ridePlan(s,p,true)
+  if(shared)return shared.x
+ }
  const a=partyFor(p)
  if(!a?.type||p.mode!=='walk'||!p.key)return null
  let best=null,d=215
@@ -6222,6 +6369,7 @@ function groupSpeed(p,s){
  if(!band?.type||!p.key)return base
  const to=p.lift??p.goal
  if(Math.abs(to-p.x)<23)return base
+ if(s.invites&&guestMeeting(s,p))return companyPace(s,p,band,base,to)
  let speed=base
  for(let i=band.first;i<band.first+band.n;i++){
   const q=s.guests[i]
@@ -6271,6 +6419,164 @@ function recordTogether(q,p,list){
 // is a free bed. High hunger or fatigue still takes priority over social plans.
 // Prefer a table for two only when a companion is also looking for a meal.
 // An urgent need wins over a social invitation and nobody drops an activity.
+// Reservations are intentions. Nobody in a lift or already doing something
+// is interrupted. The people walk to a venue with enough usable seats.
+const partyPlans=['同桌吃饭','同住一间','一起游玩']
+const bespokenRoom=a=>a.type===1?35:a.type===2?36:37
+function meeting(s,first){
+ const pending=s.invites
+ if(pending)for(let j=0;j<pending.length;j++)if(pending[j].f===first)return pending[j]
+ return null
+}
+function elsewhere(s,k,a){
+ const pending=s.invites
+ if(pending)for(let j=0;j<pending.length;j++){
+  const v=pending[j]
+  if(v.k===k&&a?.first!==v.f)return true
+ }
+ return false
+}
+function fitsParty(s,a,k,id){
+ if(!a?.type||s.guests?.length<a.first+a.n||!s.guests?.[a.first+a.n-1])return false
+ if(typeof k!=='string'||!posByBay[k]||!Number.isInteger(id)||id<0||id===2||!plans[id])return false
+ const r=s.rooms?.[k]
+ return r?.id===id&&!r.due&&bayCapacity(id,r)>=a.n
+}
+function checkInvitations(q){
+ if(q.invites===undefined)return
+ const clean=[]
+ if(Array.isArray(q.invites))for(const it of q.invites.slice(0,partyBook.length)){
+  if(!it||!Number.isInteger(it.f)||!Number.isInteger(it.in)||it.in<0||!Number.isFinite(it.left)||it.left<=0||it.left>120)continue
+  const a=parties[it.f]
+  if(!a||a.first!==it.f||it.in>=(1<<a.n)-1||!fitsParty(q,a,it.k,it.id))continue
+  if(clean.some(c=>c.f===it.f||c.k===it.k))continue
+  clean.push({f:it.f,k:it.k,id:it.id,left:it.left,in:it.in,later:Number.isInteger(it.later)?it.later&((1<<a.n)-1):0})
+ }
+ if(clean.length)q.invites=clean
+ else delete q.invites
+}
+function guestMeeting(s,p){
+ const b=s.invites&&parties[p.i]
+ if(!b?.type)return null
+ const v=meeting(s,b.first)
+ return v&&!(v.in&(1<<(p.i-v.f)))?v:null
+}
+function awayFromRoom(p){
+ return p.mode==='choose'||p.mode==='stroll'||p.mode==='walk'||p.mode==='queue'
+}
+function gatherGuests(s,dt){
+ const items=s.invites
+ for(let n=items.length-1;n>=0;n--){
+  const v=items[n],a=parties[v.f]
+  if(!fitsParty(s,a,v.k,v.id)||(v.left-=dt)<=0){
+   items.splice(n,1)
+   continue
+  }
+  for(let j=0;j<a.n;j++){
+   const p=s.guests[a.first+j]
+   if(v.later&(1<<j)){
+    if(p.key===v.k&&p.id===v.id&&(p.mode==='enter'||p.mode==='use'))continue
+    v.later&=~(1<<j)
+   }
+   if(p.key===v.k&&p.id===v.id){
+    if(p.mode==='use')v.in|=1<<j
+    continue
+   }
+   if(v.in&(1<<j)||p.riding||p.board!=null||p.stairWait||p.alight||!atFloor(p)||!awayFromRoom(p))continue
+   go(p,v.k,v.id,s)
+  }
+  if(v.in===(1<<a.n)-1)items.splice(n,1)
+ }
+ if(!items.length)delete s.invites
+}
+function holdForParty(s,p){
+ if(!s.invites||p.timer>23)return false
+ const v=guestMeeting(s,p)
+ if(!v||p.key!==v.k||v.in)return false
+ const a=partyFor(p)
+ if(v.later)return true
+ let occupied=0
+ for(const q of manifest(s)){
+  if(q.key===v.k&&partyFor(q)!==a&&(q.mode==='use'||q.mode==='enter'))occupied++
+ }
+ if(occupied&&p.id===1&&a.n===3&&p.timer<14)return true
+ if(occupied+a.n>bayCapacity(p.id,s.rooms[p.key]))return true
+ for(let i=0;i<a.n;i++){
+  const q=s.guests[a.first+i]
+  if(q.key!==v.k||q.mode!=='queue'&&q.mode!=='enter'&&q.mode!=='use')return true
+ }
+ return false
+}
+function reserveVenue(q,a,k){
+ const id=q.rooms[k]?.id
+ if(!fitsParty(q,a,k,id)||elsewhere(q,k,a))throw Error('这间舱室现在不能接待，请换一间')
+ if(meeting(q,a.first))throw Error('已有约定，可先取消再选')
+ let later=0
+ for(let j=0;j<a.n;j++){
+  const p=q.guests[a.first+j]
+  if(p.key===k&&(p.mode==='use'||p.mode==='enter'))later|=1<<j
+ }
+ const v={f:a.first,k,id,left:120,in:0,later}
+ ;(q.invites??=[]).push(v)
+ return v
+}
+function cancelVenue(q,first){
+ if(!q.invites)return
+ q.invites=q.invites.filter(v=>v.f!==first)
+ if(!q.invites.length)delete q.invites
+}
+function partyVenues(q,a){
+ const all=[[],[],[]],busy=Object.create(null)
+ for(const p of manifest(q))if(p.key&&p.mode!=='exit'&&partyFor(p)!==a)busy[p.key]=(busy[p.key]||0)+1
+ for(const o of choiceBoard(q)){
+  const {k,id,x,y,kind,seats}=o
+  if(seats<a.n||elsewhere(q,k,a))continue
+  let distance=0,repeat=false
+  for(let j=0;j<a.n;j++){
+   const p=q.guests[a.first+j]
+   if(p?.key===k&&(p.mode==='use'||p.mode==='enter'))repeat=true
+   if(p)distance=Math.max(distance,Math.abs(p.x-x)+Math.abs(p.y-y)*.72+(p.y!==y?89:0))
+  }
+  const crowd=busy[k]||0
+  const best=id===bespokenRoom(a)?430:kind===0?(id===1?272:id===12?238:0):kind===2?partyTaste(a,id)*12:0
+  all[kind].push({k,id,seats,crowd,score:distance+crowd*183-best+(repeat?265:0)})
+ }
+ for(const row of all)row.sort((a,b)=>a.score-b.score)
+ return all
+}
+function gathered(a,v){
+ const group=partyMembers(a)
+ let at=0
+ for(const p of group)if(p.key===v.k&&(p.mode==='use'||p.mode==='queue'||p.mode==='enter'))at++
+ return at
+}
+function meetStatus(a,v){
+ return '相约'+named(s.rooms[v.k])+' · 到场 '+gathered(a,v)+'/'+a.n
+}
+// A party receives one position in line when its last member arrives.
+// Meanwhile a couple waiting for a table does not block walk-in guests.
+function queueAge(s,p){
+ if(!s.invites)return p.timer
+ const m=guestMeeting(s,p)
+ if(!m||m.k!==p.key||p.timer>23)return p.timer
+ const a=parties[m.f]
+ let age=p.timer
+ for(let j=0;j<a.n;j++){
+  const q=s.guests[m.f+j]
+  if(m.in&(1<<j))continue
+  if(q.key!==p.key||m.later)return -1
+  if(q.mode==='enter'||q.mode==='use')continue
+  if(q.mode!=='queue')return -1
+  if(q.timer<age)age=q.timer
+ }
+ return age
+}
+function earlier(s,q,p){
+ if(!s.invites)return q.timer>p.timer||q.timer===p.timer&&q.i<p.i
+ const a=queueAge(s,q),b=queueAge(s,p)
+ if(a===b&&partyFor(q)===partyFor(p))return q.timer>p.timer||q.timer===p.timer&&q.i<p.i
+ return a>b||a===b&&q.i<p.i
+}
 function inviteDinner(s,p,a,urgency){
  if(!a?.type||p.needs[0]<43||p.needs[0]<urgency-10||p.mode==='use')return 0
  let desire=0
@@ -6321,7 +6627,7 @@ function findDestination(s,p,list,choices){
  const curiosity=s.decks<5?0:Math.max(0,(p.sameFloor||0)-1)*8.5
  for(const opt of choices||choiceBoard(s)){
   const {k,id:n,seats,x,y,kind}=opt,crowd=reserved[k]||0
-  if(crowd>=seats+1||kind===1&&(owner[k]||crowd>=seats))continue
+  if(crowd>=seats+1||kind===1&&(owner[k]||crowd>=seats)||s.invites&&elsewhere(s,k,group))continue
   const weight=p.needs[kind]
   const canJoin=group?.type&&friendly[k]&&crowd<seats&&p.prev!==k&&weight>=30&&weight>=urgent-34
   const taste=((p.i+1)*(n+3)+s.happy+n*7)%11
@@ -6599,7 +6905,102 @@ function entryX(s,k,x){
 }
 // A reservation is a preference, not a lock. Walk to the entrance beside
 // your bed or table and recheck the available places when it's your turn.
+// A party that's deliberately made a reservation can plan its seats together.
+// The usher rechecks actual occupancy at the door. No diner already sitting,
+// or guest already getting into bed, is ever moved to accommodate the booking.
+function bookingPlace(q,p,k,block=0){
+ const v=guestMeeting(q,p)
+ if(v?.k!==k)return
+ const a=parties[v.f],r=q.rooms[k],cap=bayCapacity(r.id,r)
+ if(a.n>cap)return
+ const i=p.i-v.f
+ if((r.id===35||r.id===37||r.id===11||r.id===23||r.id===29)&&a.n===3&&cap===3){
+  const bed=a.type===1?[0,2,1][i]:i
+  if(!(block&(1<<bed)))return bed
+ }
+ if(r.id===36&&a.type===2)return i
+ if(r.id!==1&&r.id!==12)return
+ // Prefer the intact pair of chairs for the child and a parent. Colleagues
+ // who unfold a map also need to be sitting opposite one another.
+ let used=block,here=0,mates=0
+ for(let j=0;j<a.n;j++){
+  const q0=q.guests[v.f+j]
+  if(q0.key!==k||q0.mode!=='use'&&q0.mode!=='enter')continue
+  used|=1<<q0.slot;here|=1<<j;mates|=1<<q0.slot
+ }
+ const twin=a.type===1&&a.n===3?2:1
+ if(i===0||i===twin){
+  const mate=i===0?twin:0
+  if(here&(1<<mate)){
+   const other=q.guests[v.f+mate].slot^1
+   if(other<cap&&!(used&(1<<other)))return other
+  }
+  const first=q.guests[a.first],side=cap===4&&first.x>roomCenter(q,k)?2:0
+  let start=side
+  if(used&(3<<start))start=2-side
+  if(start+1<cap&&!(used&(3<<start)))return start+(i===twin?1:0)
+ }else if(cap===4){
+  const right=mates?!!(mates&12):q.guests[a.first].x>roomCenter(q,k)
+  const pref=right?1:2
+  if(!(used&(1<<pref)))return pref
+  if(!(used&(1<<(pref^1))))return pref^1
+ }
+}
+// The two tables are linked with a leaf only while a three-person party
+// occupies them. Staff can remove it as soon as everyone stands up.
+function partyTable(r,list){
+ if(!r.full||r.id!==1||list.length!==3)return
+ const p=list[0],a=partyFor(p)
+ if(!a||a.n!==3||a!==partyFor(list[1])||a!==partyFor(list[2]))return
+ let n=1
+ for(const q of list)n=Math.min(n,ease((duration[1]-q.timer)/.4),ease(q.timer/.38))
+ if(n<.01)return
+ const tone=a.type===1?'#c77943':'#39797c'
+ g.save();g.globalAlpha=n
+ box(83.6,34.5,39.8,5,timber,1.4)
+ box(83.2,32.48,40.6,5.62,'#fff4d9',1.36,'#d9b98a',.49)
+ box(83.2,36.1,40.6,2.82,'#e8c397',.77)
+ box(84.88,34.91,37.48,1.29,tone,.36)
+ for(let k=0;k<=6;k++)rect(88.76+k*4.63,37.05,2.18,1.86,'#c7765c7f')
+ oval(103.5,34,8.3,1.86,'#935841')
+ oval(103.5,33.55,8.15,1.7,'#fffbda')
+ if(a.type===1){
+  for(const [x,y,c] of [[99.3,32.5,'#c54130'],[104,32.47,'#de7838'],[107.6,32.8,'#7ca044'],[102.2,30.3,'#e45b42']]){
+   disk(x,y,1.94,c);oval(x+.61,y-1.96,1.15,.63,'#51865b');disk(x-.72,y-.58,.49,'#ffe59a')
+  }
+ }else{
+  box(100,25.8,6,8.17,'#f1d69b',1.2,timber,.6)
+  box(100.8,27,4.4,4.41,tone,.53)
+  rect(102.35,28.44,1.6,1.6,vanilla)
+  for(const x of [97.45,109]){box(x-1.51,30,3.12,3.84,vanilla,.59,timber,.56);oval(x,30,1.4,.57,'#964d3e')}
+ }
+ g.restore()
+}
+function companyPace(s,p,band,base,to){
+ let ahead=Infinity,behind=0
+ const dir=Math.sign(to-p.x)
+ for(let j=0;j<band.n;j++){
+  const q=s.guests[band.first+j]
+  if(!q||p===q||q.y!==p.y||q.key!==p.key||q.mode!=='walk'||q.stairWait||q.board!=null||q.riding)continue
+  const goal=q.lift??q.goal
+  if(Math.sign(goal-q.x)!==dir||Math.abs(goal-q.x)<16||Math.abs(goal-to)>85)continue
+  const dx=(q.x-p.x)*dir
+  if(dx>0||dx===0&&q.i<p.i)ahead=Math.min(ahead,dx)
+  else if(dx> -122)behind=Math.max(behind,-dx)
+ }
+ const stride=walkingSpeed(s.guests[band.first])*.46+18.2
+ if(ahead!==Infinity&&ahead<21)return Math.max(9,Math.min(base+7,stride+1.85*(ahead-15)))
+ if(behind>24)return Math.max(19,stride-.56*(behind-24))
+ return ahead<106?Math.min(base+8,stride+6):stride
+}
+function viewPass(person,focus,x,y){
+ if(!focus||focus.i===person.i)return 1
+ const a=parties[person.i],b=parties[focus.i]
+ if(a?.type&&a===b)return 1
+ return passingOpacity(focus,x,y,7.5,17)
+}
 function choosePlace(q,p,k){
+ if(q.invites){const fixed=bookingPlace(q,p,k);if(fixed!=null)return fixed}
  const room=q.rooms[k],id=room?.id
  if(id==null||id<0||!(id===1||id===12||id>=35||id===11||id===23||id===30||id===29))return
  const count=bayCapacity(id,room)
@@ -6841,6 +7242,8 @@ function serviceCars(s,people,dt){
    }
    for(const p of requests)if(p.y===c.y)here.push(p)
    for(const p of incoming)if(p.y===c.y&&remainingWalk(p,x)<.37)locals.push(p)
+   const delayed=s.invites&&here.length?boardingLine(s,here,x,aboard,assigned):0
+   if(delayed&&!here.length&&!assigned.length&&!aboard.length&&!remote&&c.time<1.69)continue
    let nextHere
    if(remote&&!aboard.length&&!assigned.length)for(const p of here)if((lead.y-c.y)*(p.floor-c.y)>0){nextHere=p;break}
    const first=aboard[0]||assigned[0]||nextHere||here[0]||locals[0]
@@ -6916,7 +7319,7 @@ function nextCall(c,requests){
  }
  return best
 }
-const alternateStop=new WeakSet()
+const alternateStop=new WeakMap()
 function predictedPickup(s,p,x,users){
  const c=s.cars?.[x]||liftEmpty()
  const dir=Math.sign(p.floor-p.y)
@@ -6956,24 +7359,46 @@ function nearestLift(s,p){
  }
  return best
 }
+// Divert to a neighbouring car once. Ticketed parties stay together.
+// Do not treat an empty car closing its doors or an approaching car 
+// finishing a prior trip as if it had a full line.
 function switchIfDelayed(s,p,list,lines){
- // A guest may walk to an adjacent available car once per trip. Never move someone who is boarding.
  if(!(p.stairWait>=1.08)||p.board!==undefined||alternateStop.has(p))return
  const c=s.cars[p.lift]
  if(!c||c.to===p.y&&c.phase==='move'||c.phase==='doors'&&c.y===p.y)return
- const eta=predictedPickup(s,p,p.lift,lines?.[p.lift]||list)
- if(eta<2.1)return
+ const own=lines?.[p.lift]||list,eta=predictedPickup(s,p,p.lift,own)
+ // A matching hall call above us may already be coming our way.
+ // Don't abandon our queue behind a single earlier passenger.
+ if(c.phase==='move'&&Math.abs(c.to-p.y)<=300){
+  let older=0,connect=false
+  const dir=Math.sign(p.floor-p.y)
+  for(const q of own){
+   if(p===q||q.lift!==p.lift)continue
+   if(q.riding||q.board!=null||q.stairWait&&liftFIFO(q,p)<0)older++
+   if((q.floor-q.y)*dir>0&&(p.y-c.to)*dir>=0&&q.y===c.to&&q.stairWait)connect=true
+  }
+  if(older<=1&&connect)return
+ }
+ if(eta<2.1||p.stairWait>5.5)return
  let target,cost=eta-.22
- for(const x of [p.lift-84,p.lift+84]){
-  if(!s.cars[x]||shaftCost(s,x,p.y,p.floor)>=400||!['idle','move','close'].includes(s.cars[x].phase)||(lines?lines[x]?.some(o=>o.lift===x):list.some(o=>o.lift===x)))continue
+ const limit=eta>=6.6?2:1
+ for(let step=1;step<=limit;step++)for(let side=-1;side<=1;side+=2){
+  const x=p.lift+84*side*step,car=s.cars[x]
+  if(!car||shaftCost(s,x,p.y,p.floor)>=400)continue
+  const qs=lines?lines[x]||emptyLine:list
+  let booked=0
+  for(const q of qs)if(q.lift===x&&q!==p)booked++
+  if(booked>1||booked&&eta<5.65)continue
   const detour=(Math.abs(x-p.goal)-Math.abs(p.lift-p.goal))/walkingSpeed(p)
-  const time=Math.max(remainingWalk(p,x),predictedPickup(s,p,x,emptyLine))+Math.max(-.96,detour*.69)
+  const time=Math.max(remainingWalk(p,x),predictedPickup(s,p,x,qs))+Math.max(-.96,detour*.69)+booked*1.29+(step-1)*.78
   if(time<cost){target=x;cost=time}
  }
  if(target!=null){
-  alternateStop.add(p);offStairs(p);p.lift=target
+  const priority=Math.min(5,p.stairWait+remainingWalk(p,target))
+  alternateStop.set(p,priority);offStairs(p);p.lift=target
  }
 }
+
 function travel(s,p,ds,dt,list,groups=null,lines=null){
  if(p.riding){
   if(p.seat===undefined){
@@ -6999,7 +7424,7 @@ function travel(s,p,ds,dt,list,groups=null,lines=null){
  }
  if(!atFloor(p)){p.riding=true;return false}
  const prior=p.lift
- if(p.lift==null){alternateStop.delete(p);p.lift=travelTogether(s,p)??nearestLift(s,p)}else if(p.stairWait>=1.08&&p.board===undefined)switchIfDelayed(s,p,list,lines)
+ if(p.lift==null){alternateStop.delete(p);p.lift=travelTogether(s,p)??nearestLift(s,p)}else if(p.stairWait>=1.08&&p.board===undefined&&(!s.invites||!ridePlan(s,p,true)))switchIfDelayed(s,p,list,lines)
  indexLift(lines,p,prior)
  if(p.board!==undefined){
   const c=s.cars[p.lift]
@@ -7017,7 +7442,7 @@ function travel(s,p,ds,dt,list,groups=null,lines=null){
  const pos=p.lift+side*(20+Math.min(4,ahead)*14.34)
  if(walk(p,pos,ds)){
   p.dir=-side
-  if(!p.stairWait){p.stairWait=dt||.01;p.hold=side}
+  if(!p.stairWait){p.stairWait=dt+(alternateStop.get(p)||0)||.01;p.hold=side}
  }
  return false
 }
@@ -7152,6 +7577,7 @@ function lineUp(id,n){
 function sim(s,dt){
  s.happy??=0
  const list=manifest(s)
+ if(s.invites)gatherGuests(s,dt)
  for(const p of list){if(p.mode==='queue')p.timer+=dt;if(p.stairWait)p.stairWait+=dt}
  const lines=serviceCars(s,list,dt)
  let choices
@@ -7190,23 +7616,30 @@ function sim(s,dt){
    let occupied=0,ahead=0
    for(const q of groups?.[p.key]||list){
     if(q===p||q.key!==p.key)continue
-    if(q.mode==='enter'||q.mode==='use')occupied|=need(p.id)===1&&!shareParty(p,q)?255:1<<q.slot
-    if(q.mode==='queue'&&(q.timer>p.timer||q.timer===p.timer&&q.i<p.i))ahead++
+    if(q.mode==='enter'||q.mode==='use'){
+     const joined=p.id===1&&q.banquet&&partyFor(q)?.n===3
+     occupied|=(need(p.id)===1||joined)&&!shareParty(p,q)?255:1<<q.slot
+    }
+    if(q.mode==='queue'&&earlier(s,q,p))ahead++
    }
    const room=s.rooms[p.key],capHere=bayCapacity(p.id,room)
    let slot=capHere,distance=Infinity
+   const reserved=s.invites?bookingPlace(s,p,p.key,occupied):undefined
+   const priority=reserved??p.place
    for(let j=0;j<capHere;j++)if(!(occupied&(1<<j))){
-    const a=p.place===j?-1:Math.abs(leftOf(p.key)+seatOffset(room,j)-p.x)
+    const a=priority===j?-1:Math.abs(leftOf(p.key)+seatOffset(room,j)-p.x)
     if(a<distance){slot=j;distance=a}
    }
-   if(slot<capHere&&!ahead){
+   if(slot<capHere&&!ahead&&!holdForParty(s,p)){
     p.slot=slot;p.goal=leftOf(p.key)+seatOffset(room,slot);p.mode='enter'
+     if(s.invites&&p.id===1&&guestMeeting(s,p)&&partyFor(p)?.n===3)p.banquet=true
+     else if(p.banquet)delete p.banquet
      p.door=doorNearSeat(s,p,p.goal,slot);delete p.place;p.threshold=0
 
    }else{
     const x=queueX(s,p,ahead)
     if(walk(p,x,ds))p.dir=x>roomCenter(s,p.key)?-1:1
-    if(p.timer>9&&p.i<guestLimit&&openTo(s,p.id).length>1){p.prev=p.key;p.key=null;p.mode='choose'}
+    if(p.timer>9&&p.i<guestLimit&&(!s.invites||p.timer>26||!guestMeeting(s,p))&&openTo(s,p.id).length>1){p.prev=p.key;p.key=null;p.mode='choose'}
    }
   }else if(p.mode==='enter'){
    if(p.threshold!=null&&p.threshold<1){
@@ -7272,6 +7705,7 @@ function walkBeside(p,m,x,y,i,t,a){
  disk(tx,ty,child?1.13:1.38,skinOf(i))
 }
 function guestText(p){
+ if(p.mode==='queue'&&holdForParty(s,p))return '等同伴到齐'
  if(p.threshold>0&&p.threshold<1)return (p.mode==='enter'?'走进':'走出')+plans[p.id][0]
  if(p.riding)return p.floor===-6?'乘电梯去甲板':'乘电梯去 '+Math.round((p.floor+6)/60)+' 层'
  if(p.board!==undefined)return '进电梯 · '+(p.floor===-6?'去甲板':'去'+Math.round((p.floor+6)/60)+'层')
@@ -7287,6 +7721,7 @@ function guestText(p){
  if(p.mode==='use'&&(p.id===1||p.id===12)){
   const peer=teaWith(p)
   if(peer)return lunchBeat(p,peer)
+  const third=watchTable(p);if(third)return tableLine(third)
   if(p.tableWait>0&&placeForGuest(s,p))return '翻着菜单等同伴'
  }
  if(p.mode==='use'&&p.id===1&&Number.isInteger(p.dish)&&localDishes[p.dish])return '吃饭 · '+localDishes[p.dish]
@@ -7334,6 +7769,7 @@ function normalise(s){
  if(Array.isArray(s.guests))for(const p of s.guests){
   if(p&&typeof p==='object'&&p.sameFloor!=null&&(!Number.isInteger(p.sameFloor)||p.sameFloor<0||p.sameFloor>5))delete p.sameFloor
  }
+ checkInvitations(s)
  if(s.outings!=null){
   const book=s.outings
   if(!book||typeof book!=='object'||Array.isArray(book)||Object.keys(book).length>partyBook.length)delete s.outings
@@ -7414,6 +7850,7 @@ function bellService(r,k,t,guests){
  const width=span(r)[0]*84
  if(r.id===2){engineShift(r,k,t);return}
  if(![1,12].includes(r.id))return
+ if(r.id===1&&guests.length===3)partyTable(r,guests)
  const tables=new Set()
  for(const p of guests){
   if(p.tray===false)continue
@@ -7587,6 +8024,73 @@ function napkin(x,y,i,dir,q,t){
 // Two people need compatible seats and an overlapping meal. Stage timing
 // depends on their actual remaining service time, so reloading or pausing
 // stays in sync. A guest never hands a plate to an empty chair.
+// A third person joins two companions instead of staring at an empty chair.
+// Only act once the pair is seated and there is something to observe.
+function watchTable(p){
+ if(p.id!==1||p.mode!=='use'||s.guests[p.i]!==p)return
+ const a=parties[p.i]
+ if(a?.n!==3||p.i-a.first!==(a.type===1?1:2))return
+ const lead=s.guests[a.first]
+ if(!lead||lead.key!==p.key)return
+ const mate=teaWith(lead)
+ if(!mate||mate===p)return
+ const u=lunchProgress(lead,mate)
+ return {type:a.type,dir:lead.x<p.x?-1:1,u}
+}
+function tableLine(v){
+ return v.type===1?v.u<.58?'给孩子拍张照':'翻看刚拍的照片':v.u<.51?'对照路线记笔记':'勾出想去的地方'
+}
+function thirdSeat(x,p,t,other){
+ const {type,u,dir}=other,i=p.look??p.i,y=p.y-9.6
+ const lift=interval01(u,.07,.65,.255)
+ const head=type===1?-.072*lift+.124*(1-lift):.13-.159*lift
+ g.save();g.translate(x,y);g.scale(dir,1)
+ portrait(0,0,i,0,1,1,false,{held:true,sit:true,tilt:head,shut:u>.68&&u<.75})
+ oval(8,-6.54,5.62,1.32,timber);oval(8,-6.97,5.38,1.33,vanilla)
+ oval(8,-7.18,3.3,.69,'#b87342');disk(9.71,-7.8,1.07,jade)
+ if(type===1){
+  const a=5.86,b=-7.87-4.21*lift
+  limb(-3.07,-7.07,a-2.19,b+.38,i)
+  limb(3.12,-7,a+2.61,b+1.16,i)
+  box(a-4.15,b-2.86,8.61,5.92,'#27434b',.92,'#deae67',.46)
+  box(a-2.77,b-3.94,2.73,1.55,'#896747',.22)
+  box(a-3.36,b-1.9,1.57,1.17,vanilla,.26)
+  ring(a+.71,b+.07,2.36,'#7badb8','#eec585')
+  disk(a+.91,b+.08,1.32,'#244155');disk(a+1.21,b-.53,.48,'#eff9f3')
+  if(u>.425&&u<.571){
+   const n=sin((u-.425)/.146*pi)
+   haze(a+3,b-2,8.5*n+.18,'#fffad0ba');gleam(a+3,b-2,3.9*n,'#fffceb')
+  }
+ }else{
+  const raised=sin(u*pi)
+  g.save();g.translate(4.3,-7.87-raised*1.46);g.rotate(.12)
+  box(-4,-2.8,8.31,5.9,'#345965',.46,timber,.51)
+  box(-3.33,-2.49,7.02,4.8,vanilla,.37)
+  for(let j=0;j<3;j++)rect(-2.28,-1.61+j*1.39,4.99,.35,'#9db597')
+  if(u>.37)stroke(copper,.53,-1.38,-.24,-.41,.48,1.31,-1.13)
+  g.restore()
+  limb(-3.26,-8.12,1.57,-7.3,i)
+  const dx=4.11+sin(u*36),dy=-8.41-1.24*raised
+  limb(3.4,-7,dx+1.73,dy-.77,i)
+  line(dx,dy,dx+2.53,dy-3.91,'#ac5242',1.14);line(dx,dy,dx+.71,dy-.87,deep,.68)
+ }
+ g.restore()
+}
+function staggerBoarding(group,k){
+ // When opening a new tour, offer an alternative to walkers who have
+ // not boarded yet. There is no change to anybody's position.
+ if(reelTime>0)return
+ for(const p of s.guests){
+  if(p.key!==k||partyFor(p)===group||p.mode!=='walk'||p.lift!=null||p.board!=null||p.riding)continue
+  let offer,best=Infinity
+  for(const h of choiceBoard(s)){
+   if(h.k===k||h.kind!==0)continue
+   const score=Math.abs(h.x-p.x)+Math.abs(h.y-p.y)+(h.y===p.y?0:66)
+   if(score<best){offer=h;best=score}
+  }
+  if(offer)go(p,offer.k,offer.id,s)
+ }
+}
 function teaWith(p){
  if((p.id!==1&&p.id!==12)||p.mode!=='use'||!p.key||p.i>=guestLimit||s.guests[p.i]!==p)return null
  const group=parties[p.i]
@@ -7704,6 +8208,8 @@ function supper(x,y,p,t,pose){
  const i=p.look??p.i,q=pose.progress,dir=p.slot%2?-1:1,dish=p.dish??s.port
  const partner=teaWith(p)
  if(partner)return shareLunch(x,y,p,t,partner)
+ const third=watchTable(p)
+ if(third)return thirdSeat(x,p,t,third)
  const nearPeer=companions.get(p)
  if(q<.155)return menu(x,y,i,dir,q,t)
  if(q>.752){
@@ -7956,6 +8462,7 @@ function littleAmenities(r,k,t,list){
 function activityBeat(p){
  const peer=teaWith(p)
  if(peer)return lunchBeat(p,peer)
+ const third=watchTable(p);if(third)return tableLine(third)
  if(p.tableWait>0&&placeForGuest(s,p))return '帮同伴留个座'
  const q=clamp01(1-p.timer/duration[p.id])
  switch(p.id){
@@ -8478,31 +8985,64 @@ function littleStrip(i,frame){
  }
  return a.c
 }
-// Finish all writes to each sheet before the first draw from it. Keeps WebKit
-// from flushing a following pose upload between two readers of the same sheet.
-// Dispatch is still in depth order, interleaved with both faces of each lift.
-const guestPages=[],tinyCopies=[]
+// Portrait strips share an atlas. Finish all drawings to it before
+// downsampling, and finish all downsampling before displaying the first
+// passenger. Each page is small enough for mobile software canvases too.
+const guestPages=[],tinyCopies=[],fineCopies=[]
 let queuedCopies=0
 function tinyGuest(i,frame,x,y,dir){
  const ix=i>>3,b=dir<0?1:0,flag=1<<(2*frame+b),row=i&7
  let a=guestPages[ix]
  if(!a){
   const c=document.createElement('canvas')
-  c.width=256;c.height=256
-  a=guestPages[ix]={c,pen:c.getContext('2d'),bands:[0,0,0,0,0,0,0,0]}
+  c.width=c.height=256
+  a=guestPages[ix]={c,pen:c.getContext('2d'),bands:new Array(8).fill(0)}
  }
- const sx=frame*16,sy=(2*row+b)*16
- if(!(a.bands[row]&flag)){
-  const k=littleStrip(i,frame),pen=a.pen
-  pen.setTransform(dir,0,0,1,sx+16*b,sy)
-  pen.drawImage(k,40*frame,0,40,40,0,0,16,16)
-  a.bands[row]|=flag
- }
+ const sx=frame*16,sy=(row*2+b)*16
  const j=queuedCopies++
  let c=tinyCopies[j]
- if(!c)tinyCopies[j]=c={src:a.c,sx,sy,x,y,opacity:1}
+ if(!c)tinyCopies[j]=c={src:a.c,sx,sy,x,y,opacity:1,make:null,page:null,dir:1,sy0:0,sx0:0}
  else{c.src=a.c;c.sx=sx;c.sy=sy;c.x=x;c.y=y}
+ if(!(a.bands[row]&flag)){
+  c.make=littleStrip(i,frame)
+  c.page=a.pen;c.dir=dir;c.sx0=frame*40;c.sy0=0
+  a.bands[row]|=flag
+ }
  c.opacity=g.globalAlpha
+}
+function finishPages(){
+ for(let j=0;j<queuedCopies;j++){
+  const c=tinyCopies[j]
+  if(c.make){
+   c.page.setTransform(c.dir,0,0,1,c.sx+(c.dir<0?16:0),c.sy)
+   c.page.drawImage(c.make,c.sx0,c.sy0,40,40,0,0,16,16)
+   c.make=null;c.page=null
+  }
+ }
+}
+function fineGuest(i,frame,x,y,dir,p,quiet){
+ const j=queuedCopies++
+ let a=fineCopies[j]
+ if(!a)a=fineCopies[j]={src:null,sx:0,sy:0,x:0,y:0,opacity:1,dir:0,reward:0}
+ a.src=littleStrip(i,frame);a.sx=frame*40;a.sy=0
+ a.x=x;a.y=y;a.dir=dir;a.opacity=g.globalAlpha
+ a.reward=!quiet&&p.mode==='exit'&&p.timer>0&&scale>.53?p.earned:0
+}
+function drawFine(lo,hi){
+ const w=scale<.43?35:32
+ for(let j=lo;j<hi;j++){
+  const a=fineCopies[j],x=a.x,y=a.y
+  if(a.opacity!==1)g.globalAlpha=a.opacity
+  if(a.dir>0)g.drawImage(a.src,a.sx,a.sy,40,40,x-w/2,y-w*.825,w,w)
+  else{
+   g.save();g.translate(x,y);g.scale(-1,1)
+   g.drawImage(a.src,a.sx,a.sy,40,40,-w/2,-w*.825,w,w);g.restore()
+  }
+  if(a.reward){
+   g.fillStyle=cream;g.font='bold 9px sans-serif';g.fillText('+'+a.reward,x-6,y-30)
+  }
+  if(a.opacity!==1)g.globalAlpha=1
+ }
 }
 function drawCopies(lo,hi){
  for(let j=lo;j<hi;j++){
@@ -8528,17 +9068,9 @@ function miniature(p,x,y,i,t,loc,quiet,tiny){
  else if(mode==='lookout'||p.hello>0)frame=14
  else frame=Math.round(2+2*sin((t*(.9+(i%5)*.045)+i)*10))
  if(tiny){tinyGuest(i,frame,x,y,dir);return}
- const strip=littleStrip(i,frame)
- const w=scale<.43?35:32
- if(dir>0)g.drawImage(strip,40*frame,0,40,40,x-w/2,y-w*.825,w,w)
- else{
-  g.save();g.translate(x,y);g.scale(-1,1)
-  g.drawImage(strip,40*frame,0,40,40,-w/2,-w*.825,w,w);g.restore()
- }
- if(!quiet&&mode==='exit'&&p.timer>0&&scale>.53){
-  g.fillStyle=cream;g.font='bold 9px sans-serif';g.fillText('+'+p.earned,x-6,y-30)
- }
+ fineGuest(i,frame,x,y,dir,p,quiet)
 }
+
 // When the whole ship fits, the transparent animation layer is updated a few bays
 // at a time and combined once below the passengers. No activity is paused by zoom.
 let ambientPlate=null
@@ -8651,6 +9183,24 @@ function badgeSurface(){
 // Mid / near views need only a screenful of moving interior details. Keep their
 // native resolution under magnification. Moving equipment tied to a passenger
 // (balls, slides, climbing ropes) is still drawn with the current simulation time.
+function steadyLighting(id,guests){
+ let fading=false
+ if(id>=35){
+  let still=false,asleep=false
+  for(let i=0;i<guests.length;i++){
+   const t=guests[i].timer,d=duration[id]
+   if(t/d>.11&&t/d<.88)asleep=true
+   if(t>=2&&d-t>=1.85)still=true
+  }
+  return !asleep?0:still?1:-1
+ }
+ for(let i=0;i<guests.length;i++){
+  const a=guests[i].timer/duration[id]
+  if(a>=.213&&a<=.804)return 1
+  if(a>.132&&a<.891)fading=true
+ }
+ return fading?-1:0
+}
 function cabinMotionPlane(t,live){
  if(!separateLayers||screenSetting===2||!s.flight||scale>2.52||bodyCache.items.length<64||follow>=0){
   hidePlane(ambientPlate,ambientPlate?.hull!==bodyCache)
@@ -8671,6 +9221,14 @@ function cabinMotionPlane(t,live){
   const hz=need(id)===1?8:id===6||id===2?18:smallDetails?11:15
   const phase=dark?-1:!passengers.length&&(id===19||id===20||id===21)?-2:Math.floor(t*hz+i*.61803)*8+passengers.length
   if(q.phase[i]===phase)continue
+  // Don't repaint an identically lit cabin, but advance its own clock.
+  // Curtains and light fades still use the original sample times.
+  if(!dark&&(id===23||id===27||id===28||id>=35)){
+   const stable=steadyLighting(id,passengers)
+   const moods=q.moods??=[]
+   if(q.phase[i]>=0&&stable!==-1&&moods[i]===stable){q.phase[i]=phase;continue}
+   moods[i]=stable
+  }
   const ax=(x-q.x)*z,ay=(y-q.y)*z
   if(q.phase[i]!=null)brush.clearRect(ax,ay,w*z,h*z)
   q.phase[i]=phase
@@ -8708,13 +9266,23 @@ function venuePlate(t,live){
   const hz=rest?2:low?4:7
   const key=vacant?-1:!list.length&&(id===19||id===20||id===21)?-2:Math.floor(t*hz+index*.61803)*8+list.length
   if(q.phase[index]===key)continue
+  let tucked=false
+  if(rest&&!vacant){
+   tucked=list.some(p=>p.timer/duration[id]>.12&&p.timer/duration[id]<.86)
+   const shades=q.shades??=[]
+   if(q.phase[index]>=0&&shades[index]===tucked){
+    q.phase[index]=key
+    if(--budget<=0)break
+    continue
+   }
+   shades[index]=tucked
+  }
   const ax=(x-u)*z,ay=y*z,bw=84*cols*z,bh=60*rows*z
   if(q.phase[index]!=null)brush.clearRect(Math.floor(ax),Math.floor(ay),Math.ceil(bw),Math.ceil(bh))
   q.phase[index]=key
   if(vacant)continue
   brush.save();brush.setTransform(z,0,0,z,ax,ay)
   if(rest){
-   const tucked=list.some(p=>p.timer/duration[id]>.12&&p.timer/duration[id]<.86)
    if(tucked){rect(2,2,84*cols-4,60*rows-6,'#14264869');disk(13,60*rows-27,2.8,'#ffdd87')}
   }else if(low&&[18,32,26,14,10,15,9,7].includes(id)){
    const bright=id===18?'#ffe7ba':id===15?'#d9ef95':'#c3f0fc'
@@ -8912,8 +9480,8 @@ function drawPeople(s,t,quiet=false,persons=null){
  let back=0,front=0
  queuedCopies=0
  for(let n=0;n<9;n++){
-  if(n===3){if(tiny)back=queuedCopies;else{screens();drawCars(s,t,false,groups,focalPoint)}}
-  if(n===6){if(tiny)front=queuedCopies;else drawCars(s,t,true,groups,focalPoint)}
+  if(n===3){if(isOverview)back=queuedCopies;else{screens();drawCars(s,t,false,groups,focalPoint)}}
+  if(n===6){if(isOverview)front=queuedCopies;else drawCars(s,t,true,groups,focalPoint)}
   for(const p of layers[n]){
   let i=p.look??p.i,mode=p.mode
   if(!inFrame(p))continue
@@ -8932,7 +9500,7 @@ function drawPeople(s,t,quiet=false,persons=null){
   if(p.threshold>0&&p.threshold<1){doorstep(p,loc,i,t);continue}
   if(onLadder(p)){if(!restFrame(p,0,x,y,t))rider(x,y,p,t);continue}
   if(mode==='lookout'){if(!restFrame(p,2,x,y,t))horizonGuest(x,y,i,p,t);continue}
-  const fade=focalPoint&&focalPoint.i!==p.i?passingOpacity(focalPoint,x,y):1;g.globalAlpha=fade*visible
+  const fade=viewPass(p,focalPoint,x,y);g.globalAlpha=fade*visible
   oval(x,y-1,7,1.77,'#41284261')
   const blink=(t+i*.73)%4.5<.13
   const waiting=(mode==='queue'||p.stairWait)&&!steppingAside.has(p)&&p.board==null
@@ -8960,10 +9528,12 @@ function drawPeople(s,t,quiet=false,persons=null){
   }
  }
  }
- if(tiny){
-  drawCopies(0,back);screens();drawCars(s,t,false,groups,focalPoint)
-  drawCopies(back,front);drawCars(s,t,true,groups,focalPoint)
-  drawCopies(front,queuedCopies)
+ if(isOverview){
+  if(tiny)finishPages()
+  const draw=tiny?drawCopies:drawFine
+  draw(0,back);screens();drawCars(s,t,false,groups,focalPoint)
+  draw(back,front);drawCars(s,t,true,groups,focalPoint)
+  draw(front,queuedCopies)
  }
  cachePortraits=false
 }
@@ -9001,7 +9571,7 @@ function watch(i){
  if(!p){toast('这位访客已经离艇');return}
  const starting=!touring||follow<0
  setTour(true)
- follow=i;snapTo=true;closeSheet()
+ follow=i;snapTo=true;manualWatch=false;closeSheet()
  s.lastWatch=[i,p.look??i,i<guestLimit?0:s.turns?.[i-guestLimit]||0]
  if(starting)zoom=(W<660?Math.min(3.5,W/110):Math.min(4.85,W/190))/baseScale
  watchHUD()
@@ -9049,7 +9619,8 @@ function watchHUD(){
   const nowDoing=p.mode==='use'?activityBeat(p):guestText(p)
   updateText(title,aliasFor(p)+' · '+nowDoing+(mate?'':level))
   const meta=mate?briefParty(p)+(p.mode==='use'?' · '+named(s.rooms[p.key]):level):needsText(p)
-  updateText(detail,meta)
+  const appointment=mate&&guestMeeting(s,p)
+  updateText(detail,appointment&&s.rooms[appointment.k]?.id===appointment.id?meetStatus(partyFor(p),appointment):meta)
   title.title=aboutGuest(p)+' · '+statusOf(p)+level+' · '+needsText(p)
   progress.style.width=p.mode==='lookout'?clamp01(1-p.timer/5.8)*100+'%':p.mode==='use'?(100*clamp01(1-p.timer/duration[p.id])).toFixed(1)+'%':'0%'
  }else{
@@ -9113,13 +9684,7 @@ function tapWorld(x,y,duration){
  }
  if(hit)run(hit.a,String(hit.b))
 }
-function renderCamera(p,m,ext,t,dt){
- const {x,y}=placeGuest(p,t)
- const bias=p.mode==='use'&&p.key?(bayMid(s,p.key)-x)*.17:0
- const mx=(m-10-x-bias)*scale,my=(18-y+ext/2)*scale
- const a=snapTo?1:1-Math.exp(-dt*9)
- dx+=(mx-dx)*a;dy+=(my-dy)*a;snapTo=false
-}
+
 function takePicture(){
  const card=document.createElement('canvas')
  card.width=view.width;card.height=view.height
@@ -9171,6 +9736,96 @@ const albumLink=()=>button('album',albumTitle(),'','wide albumLink'+(badgesReady
 const roster=()=>[...(s.visitors||[]).filter(Boolean),...s.guests]
 const snapList=()=>roster().map(p=>p.i+'-'+(p.look??p.i)).join(',')
 const matches=(p,n)=>n===3?p.riding||!!p.stairWait:p.mode==='use'&&need(p.id)===n
+// The roster owns a single face per passenger. Moving between tabs and
+// an invitation reuses the portrait instead of repainting a hundred canvases.
+const travelFaces=new Map()
+function showFaces(){
+ const pen=g
+ document.querySelectorAll('[data-person]').forEach(a=>{
+  const look=+a.dataset.person
+  let c=travelFaces.get(look)
+  if(!c){
+   c=document.createElement('canvas');c.width=76;c.height=96;c.style.width='38px';c.style.height='48px'
+   g=c.getContext('2d');g.scale(4,4);g.lineCap='round';g.lineJoin='round';portrait(9.5,23,look)
+   travelFaces.set(look,c)
+  }
+  a.append(c)
+ })
+ g=pen
+}
+let savedListY=0,picksAtMeet=[0,0,0],meetList=null
+function inviteBanner(a,members){
+ const text=members.length===a.n?meeting(s,a.first)?'查看约定':'相约':'候客中'
+ const btn=button('crew',text,a.first,'flat',members.length!==a.n)
+ return '<div class="teamRow withDate tier'+a.type+'"><div><b>'+a.name+'</b><small data-outing="'+a.first+'"></small></div>'+btn+'</div>'
+}
+function backToList(){
+ ledger();active='ledger';arg='';$('#inner').scrollTop=savedListY
+}
+function nextActivity(a,b){
+ const choices=meetList[b],v=picksAtMeet[b]||0
+ const selected=choices[v],kind=partyPlans[b]
+ if(!selected){
+  const id=b===1?bespokenRoom(a):b===0?1:4
+  const chart=s.known.includes(id)||plans[id][4]<0,gift=giftPlans.includes(id)&&!chart
+  const open=openTo(s,id)[0],busy=open&&bayCapacity(id,s.rooms[open])>=a.n&&elsewhere(s,open,a)
+  const action=busy?button('crew', '刷新',a.first,'flat'):chart||gift?button('crewPlan',gift?'领图纸':'选址',id,'flat'):button('route','看图纸',plans[id][4],'flat')
+  const note=busy?'已有旅伴相约':dims(sizes[id])+' · 可接待 '+bayCapacity(id,fullRoom(id))+' 人'
+  return '<div class="gatherChoice locked"><i>'+blueprint(fullRoom(id),'')+'</i><div><b>'+kind+'</b><small>'+plans[id][0]+'<br>'+note+'</small></div>'+action+'</div>'
+ }
+ const {k,id,seats}=selected
+ const more=choices.length>1?'<button class="venueNext" data-a="crewNext" data-b="'+a.first+'|'+b+'" aria-label="换一间'+kind+'的舱室">换一间 ›</button>':''
+ const book=button('crewMeet','相约',a.first+'|'+k+'|'+id,'blue')
+ return '<div class="gatherChoice"><i>'+blueprint(s.rooms[k],k)+'</i><div><b>'+kind+'</b><span>'+named(s.rooms[k])+'</span><small>'+roomName(k)+' · '+seats+' 人</small></div><div class="gatherActions">'+book+more+'</div></div>'
+}
+function crewSheet(f,cycle=-1){
+ const a=parties[f]
+ if(!a?.type||a.first!==f)return
+ const fromRoster=active==='ledger'
+ if(fromRoster)savedListY=$('#inner').scrollTop
+ const before=active==='crew'?$('#inner').scrollTop:0
+ const guests=partyMembers(a)
+ if(guests.length<a.n){backToList();return}
+ const v=meeting(s,f)
+ if(!meetList||cycle<0||active!=='crew'||arg!==String(f)){
+  meetList=partyVenues(s,a)
+  picksAtMeet=[0,0,0]
+ }else if(cycle<3&&meetList[cycle]?.length){
+  picksAtMeet[cycle]=(picksAtMeet[cycle]+1)%meetList[cycle].length
+ }
+ const head='<div class="meetTeam tier'+a.type+'"><div>'+guests.map(p=>'<button data-a="follow" data-b="'+p.i+'"><i data-person="'+(p.look??p.i)+'"></i><b>'+aliasFor(p)+'</b></button>').join('')+'</div><p>'+groupNames[a.type]+' · 已同游 '+(s.outings?.[f]?.count||0)+' 次</p></div>'
+ const at=v&&s.rooms[v.k]?.id===v.id
+ const show=at?'<div class="invDetail">'+blueprint(s.rooms[v.k],v.k)+'<div><b>'+named(s.rooms[v.k])+'</b><small>'+roomName(v.k)+'</small><span id="meetStatus">'+meetStatus(a,v)+'</span></div></div>'+
+  '<div class="twins">'+button('crewCancel','取消约定',f,'flat')+button('follow','跟随看集合',f,'blue')+'</div>':
+  [0,1,2].map(kind=>nextActivity(a,kind)).join('')
+ const detail=at?'同伴会等一会儿，来得晚的人可以随后加入。房间移走或停业，约定自动取消。':'点「相约」就会跟随领队。旅客做完手上的事再去集合，按正常营业结算。'
+ sheet(a.name+' · 相约',head+'<small class="meetHint">'+detail+'</small>'+show+button('crewBack','返回旅客名册','','wide flat'),'pilot')
+ active='crew';arg=String(f)
+ showFaces();drawPlans();$('#inner').scrollTop=before
+}
+function updateMeeting(f){
+ const v=meeting(s,f),a=parties[f]
+ if(!v&&$('#inner').querySelector('#meetStatus')){crewSheet(f);return}
+ if(v&&a&&s.rooms[v.k]?.id===v.id)updateText($('#meetStatus'),meetStatus(a,v))
+}
+function inviteGuests(f,k,id){
+ const a=parties[f]
+ if(!a?.type||f!==a.first||!fitsParty(s,a,k,id)||elsewhere(s,k,a)){
+  if(a)crewSheet(f)
+  toast('舱室状态变了，请重新选择');return
+ }
+ if(meeting(s,f)){crewSheet(f);return}
+ reserveVenue(s,a,k)
+ watch(f);save()
+ toast(a.name+'相约去'+named(s.rooms[k]))
+}
+function inviteToBuild(id){
+ if(!s.known.includes(id)){
+  if(!giftPlans.includes(id))return
+  s.known.push(id);save()
+ }
+ openStudio(0,'',{id,to:bestSite(id)})
+}
 let rosterID='',listKind=-1
 function partyMembers(a){
  if(!a)return []
@@ -9189,8 +9844,8 @@ function partyRows(all){
   const a=partyFor(p)
   if(a!==prev&&a?.type){
    const members=partyMembers(a)
-   const caption=a.type===2?'双人旅行':a.type===1?'亲子旅行':'公司出游'
-   text+='<div class="teamRow tier'+a.type+'"><div><b>'+a.name+'</b><span>'+caption+' · '+members.length+' 人</span></div><small data-outing="'+a.first+'"></small></div>'
+   text+=inviteBanner(a,members)
+
   }
   prev=a
   const on=p.i===follow
@@ -9209,15 +9864,15 @@ function ledger(){
   (resume&&resume.i!==follow?button('follow','继续跟随 · '+aliasFor(resume),resume.i,'wide blue'):'')+
   '<div class="guestChooser"><div class="guestTabs">'+tabs+'</div>'+
   '<div class="quickLook">'+['用餐','休息','娱乐','电梯'].map((label,n)=>button('spot',label,n,'flat')).join('')+'</div></div>'+
-  '<small class="gHint">点活动找人，或跟随同伴看他们的旅程。'+s.guests.length+' / '+guestLimit+' 位住客，另有 '+(all.length-s.guests.length)+' 位访客。</small>'+
+  '<small class="gHint">点「相约」安排同伴一起吃饭、住宿或游玩。'+s.guests.length+' / '+guestLimit+' 位住客，另有 '+(all.length-s.guests.length)+' 位访客。</small>'+
   partyRows(list),'pilot')
- document.querySelectorAll('[data-person]').forEach(a=>{
-  const c=document.createElement('canvas');c.width=76;c.height=96;c.style.width='38px';c.style.height='48px'
-  g=c.getContext('2d');g.scale(4,4);g.lineCap='round';g.lineJoin='round';portrait(9.5,23,+a.dataset.person);a.append(c)
- })
+ showFaces()
+
  ledgerTick()
 }
 function currentOuting(a){
+ const v=meeting(s,a.first)
+ if(v&&s.rooms[v.k]?.id===v.id)return meetStatus(a,v)
  const members=partyMembers(a)
  const log=s.outings?.[a.first],suffix=' · 已同游 '+(log?.count||0)+' 次'
  for(const p of members){
@@ -9370,6 +10025,7 @@ function load(){
 }
 function save(){
  if(isFilm)return true
+ if(s.invites)checkInvitations(s)
  if(!checkOwner())return false
  try{
   if(keepOld&&prev){
@@ -9477,6 +10133,16 @@ function makeAirship(){
  }
  if(airSize>=144){
   q.left=7
+  for(const [key,old,id] of [['0,1',11,35],['0,2',0,36],['6,5',30,37]]){
+   if(q.rooms[key]?.id!==old)continue
+   const [x,y]=gridPos(key)
+   put(x,y,[id])
+   for(const p of q.guests)if(p.key===key&&p.mode==='use'){
+    p.id=id;p.grand=!!q.rooms[key].full
+    p.x=p.goal=leftOf(key)+seatOffset(q.rooms[key],p.slot)
+    p.timer=Math.min(duration[id],p.timer*duration[id]/duration[old])
+   }
+  }
   ;[[0,35,36],[28,37],[23,11],[0,0,28,28],[35,27,28],[30,0],[33,0,0],[32,17,19]].forEach((row,y)=>put(-7,y,row))
  if(airSize>=220){
    q.decks=10;q.left=9;q.right=9;q.paint=3
@@ -9495,22 +10161,160 @@ function makeAirship(){
   }
  }else if(airSize===40){
   q.rooms={};q.left=3;q.right=3;q.decks=4
-  ;[[28,17,22,4,27,20,31],[1,35,36,32,34,11],[19,24,3,28,0,33,27],[30,6,5,17,21]].forEach((row,y)=>put(-3,y,row))
+  ;[[28,17,22,4,27,20,31],[1,35,36,32,12,11],[19,24,3,28,0,33,27],[37,6,5,17,21]].forEach((row,y)=>put(-3,y,row))
  }else{
-  put(3,1,[31]);put(0,2,[27,17,19]);put(4,2,[34])
+  q.rooms={}
+  ;[[0,1,4],[35,36,5,31],[37,2]].forEach((row,y)=>put(0,y,row))
  }
  populate(q);frameGroup(q);readyLifts(q)
  return q
 }
+// These are live excursions on the sightseeing ship. Only the initial boarding
+// position is staged. Invitations are the same ones offered in the guest book.
+const tourTypes=[['family',0],['couple',4],['team',6]]
+let liveOuting=null
+function scenicMenu(){
+ const cards=tourTypes.map(([id,first])=>'<button class="crewCard" data-a="outing" data-b="'+id+'">'+groupNames[parties[first].type]+'</button>').join('')
+ return '<b>跟着旅伴出发</b>'+cards+'<b>沿途风景</b>'+
+  airPaths.map(([a,b],n)=>'<button data-a="sceneCut" data-b="'+n+'">'+passageNames[n]+'</button>').join('')
+}
+function stopOuting(){
+ if(!liveOuting)return
+ cancelVenue(s,liveOuting.a.first)
+ liveOuting=null
+}
+function pickStop(o,kind){
+ const choices=partyVenues(s,o.a)[kind]
+ if(!choices.length)return null
+ const fav=kind===0?o.a.type===2?12:1:kind===1?bespokenRoom(o.a):[4,18,7,10,14,9,26][(o.turn+o.a.type)%7]
+ const nearby=kind===0&&o.turn===1&&airSize>=144
+ const start=nearby&&(a=>a.type===2?'2,1':a.type===3&&airSize>=220?'11,3':'1,0')(o.a)
+ const v=nearby&&choices.find(v=>v.k===start&&v.id===fav)||choices.find(v=>v.id===fav&&v.k!==o.last)||kind===0&&choices.find(v=>v.id===1)||choices.find(v=>v.k!==o.last)||choices[0]
+ return v
+}
+function bookStop(o,opening=false){
+ let place,kind
+ for(let j=0;j<3&&!place;j++){
+  kind=[0,1,2][o.turn++%3];place=pickStop(o,kind)
+ }
+ if(!place)return false
+ const k=place.k,a=o.a
+ if(opening){
+  staggerBoarding(a,k)
+  const right=leftOf(k)+84*span(s.rooms[k])[0]
+  const dir=right+78<(4+s.right)*84?-1:1
+  const x=dir<0?right+21:leftOf(k)-21
+  for(let i=0;i<a.n;i++){
+   const p=s.guests[a.first+i]
+   offStairs(p);p.x=x-dir*16*i;p.y=floorOf(k);p.dir=dir;p.timer=0;p.key=null;p.mode='choose';p.needs=[95-i,36,25]
+   delete p.prev;delete p.slot;delete p.threshold;delete p.door
+  }
+ }
+ reserveVenue(s,a,k)
+ o.k=k;o.kind=kind;o.last=k;o.due=0
+ return true
+}
+function startOuting(id,opening=false){
+ const pick=tourTypes.find(p=>p[0]===id)
+ if(!pick)return
+ const a=parties[pick[1]]
+ if(a.first+a.n>s.guests.length)return
+ if(liveOuting?.a===a){stopOuting();refreshScenic(true);return}
+ changeLens()
+ const o={a,turn:0,id}
+ if(!bookStop(o,opening))return
+ liveOuting=o
+ follow=a.first+(a.type===1?2:0)
+ reelWide=false;airLens.manual=false
+ snapTo=opening||reelPause
+ if(reelPause)scenicZoom=0
+ refreshScenic(true)
+}
+function progressOuting(){
+ const o=liveOuting
+ if(!o||meeting(s,o.a.first))return
+ // Book the next stop just before the first companion leaves. This
+ // prevents early finishers boarding a car for a different destination.
+ let leaving=false
+ for(let j=0;j<o.a.n;j++){
+  const p=s.guests[o.a.first+j]
+  if(p.key!==o.k||p.mode!=='use'||p.timer<=2.35){leaving=true;break}
+ }
+ if(!leaving)return
+
+ if(!bookStop(o))stopOuting()
+}
+// A two-person or three-person shot opens gradually at a doorway.
+// Keep one world-space anchor while the lens changes. Screen-space
+// smoothing alone can shift a traveller off screen at the far bow.
+let actorZoom=0,manualWatch=false
+function partyShot(p){
+ if(!p||!p.key||p.riding||p.board!=null||p.stairWait||p.mode==='walk'&&p.y!==p.floor)return null
+ const a=partyFor(p)
+ if(!a?.type||sightseeing&&liveOuting?.a!==a)return null
+ if(p.mode!=='use'&&p.mode!=='enter'&&p.mode!=='exit'&&p.mode!=='queue'&&p.mode!=='walk')return null
+ const r=s.rooms[p.key]
+ if(!r||r.id!==p.id)return null
+ let near=0
+ for(let j=0;j<a.n;j++){
+  const q=s.guests[a.first+j]
+  if(q&&q.key===p.key&&!q.riding&&q.y===p.y&&Math.abs(q.x-p.x)<305)near++
+ }
+ if(near<2)return null
+ const room=span(r),meal=r.id===1&&r.full
+ const center=frameLeft(p.key)+room[0]*BAY*.5+(meal?19.5:0)
+ const f=p.mode==='walk'?ease((48-Math.abs(p.x-p.goal))/44):1
+ if(f<=0)return null
+ const bound=meal?132:r.id===37?231:r.id===35?189:room[0]*BAY+16
+ const width=Math.max(119,bound,Math.abs(quayX(p.x)-center)*2+31)
+ return {key:p.key,span:room,center,weight:f,field:119+f*(width-119)}
+}
+function scenicField(){
+ const view=liveOuting&&partyShot(tripOf(s,follow))
+ return Math.min(W/(view?view.field:119),H/142,4.1)
+}
+function witnessZoom(dt){
+ if(!touring||follow<0||manualWatch)return
+ const shared=partyShot(tripOf(s,follow))
+ const natural=W<660?Math.min(3.5,W/110):Math.min(4.85,W/190)
+ const goal=Math.min(natural,(H-38)/105,shared?W/shared.field:natural)
+ const old=zoom*baseScale
+ const ratio=snapTo||old<=0?1:1-Math.exp(-dt*4.65)
+ zoom=(old+(goal-old)*ratio)/baseScale
+}
+function renderCamera(p,m,ext,t,dt){
+ const {x,y}=placeGuest(p,t)
+ const shared=(!isFilm||liveOuting)&&partyShot(p)
+ let offset=shared?(shared.center-x)*.966*shared.weight:p.mode==='use'&&p.key?(bayMid(s,p.key)-x)*.17:0
+ const margin=Math.max(8,W*.5-31)/scale
+ offset=Math.min(margin,Math.max(-margin,offset))
+ if(!snapTo&&actorZoom&&scale!==actorZoom){
+  const ratio=scale/actorZoom
+  dx*=ratio;dy*=ratio
+ }
+ actorZoom=scale
+ const base=(m-10-x)*scale,mx=base-offset*scale,my=(18-y+ext/2)*scale
+ const a=snapTo?1:1-Math.exp(-dt*9)
+ dx+=(mx-dx)*a;dy+=(my-dy)*a;snapTo=false
+ dx=Math.min(base+margin*scale,Math.max(base-margin*scale,dx))
+ if(H<560){
+  const low=Math.max(22,H/2-99)
+  dy=Math.min(my+low,Math.max(my-low,dy))
+ }
+}
+
 function startAir(){
  document.body.classList.add('cinema','airShow')
  $('#filmBar').hidden=false
  touring=true;reelWide=airParams?.get("near")!=="1";follow=-1
- $('#filmMenu').innerHTML=airPaths.map(([a,b],n)=>`<button data-a="sceneCut" data-b="${n}">${passageNames[n]}</button>`).join('')
+ $('#filmMenu').innerHTML=scenicMenu()
+ $('#filmRoute').setAttribute('aria-label','旅伴与风景')
+
  $('.filmButtons [data-a="prevScene"]').textContent='换飞艇'
  $('.filmButtons [data-a="nextScene"]').textContent='下一程'
  $('#switchView').textContent='看近景'
  setAirPath(airIndex)
+ startOuting(airParams?.get('outing'),true)
 }
 function setAirPath(idx){
  if(!airPaths[idx])return
@@ -9535,14 +10339,16 @@ function refreshScenic(force=false){
   $('.filmHead strong').textContent='试飞 · '+airSize+' 格 · '+s.guests.length+' 人'
   $('#filmPause').textContent=reelPause?'继续':'暂停'
   $('#switchView').textContent=reelWide?'看近景':'看全艇'
-  $('#filmMenu').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('current',i===q.via?.n))
+  $('#filmMenu').querySelectorAll('[data-a=sceneCut]').forEach((b,i)=>b.classList.toggle('current',i===q.via?.n))
+  $('#filmMenu').querySelectorAll('[data-a=outing]').forEach(b=>{const on=liveOuting?.id===b.dataset.b;b.classList.toggle('current',on);b.setAttribute('aria-pressed',String(on))})
  }
  if($('#filmAction').textContent!==status)$('#filmAction').textContent=status
- const phase=q.phase+'　⌄'
+ const phase=(liveOuting?groupShort[liveOuting.a.type]:q.phase)+'　⌄'
  if($('#filmRoute').textContent!==phase)$('#filmRoute').textContent=phase
  $('#filmTime').style.transform='scaleX('+q.u.toFixed(5)+')'
 }
 function airControls(a,b){
+ if(a==='outing'){startOuting(b);return}
  if(a==='life'){toggleLens();return}
  if(a==='chapters'){$('#filmMenu').hidden=!$('#filmMenu').hidden;return}
  if(a==='sceneCut'){setAirPath(+b);return}
@@ -9570,7 +10376,7 @@ function animateAir(dt){
   s.flight=voyage(s,to,now());airIndex=voyageFeature(city,to).n
   refreshScenic(true)
  }
- if(reelTime-airElapsed>.177){refreshScenic();airElapsed=reelTime}
+ if(reelTime-airElapsed>.177){if(liveOuting)progressOuting();refreshScenic();airElapsed=reelTime}
 }
 // Pick a real cluster of people, not a sweeping pan over unused cabins.
 // Re-score at scene changes. The simulation is never stepped to match a shot.
@@ -9636,6 +10442,7 @@ function planView(force=false){
  lens.next=reelTime+(first&&pick.id===35?10.3:7.8)
 }
 function changeLens(manual=false){
+ if(liveOuting)stopOuting()
  airLens.manual=manual;airLens.next=-1;airLens.i=-1;follow=-1
 }
 function toggleLens(){
@@ -9688,7 +10495,7 @@ function airCamera(dt){
   scenicZoom=Math.max(overview*.96,Math.min(5.6,zoom*baseScale))
   zoom=scenicZoom/baseScale;return
  }
- const close=follow>=0?Math.min(W/119,H/142,4.1):Math.min(W/192,H/190,2.95)
+ const close=follow>=0?scenicField():Math.min(W/192,H/190,2.95)
  const goal=reelWide?overview:Math.max(overview,close)
  const first=scenicZoom===0
  const easing=first?1:reelPause?0:1-Math.exp(-dt*4.36)
@@ -9747,7 +10554,7 @@ function controlsFilm(a,b){
  switch(a){
  case 'openYard':case 'resumeInn':{
   const url=new URL(location.href)
-  for(const key of ['demo','chapter','air','size','fps','portrait','expand','near','hz'])url.searchParams.delete(key)
+  for(const key of ['demo','chapter','air','size','fps','portrait','expand','near','hz','outing'])url.searchParams.delete(key)
   if(a==='openYard')url.searchParams.set('expand','1')
   location.assign(url.href)
   return
@@ -9994,6 +10801,7 @@ function resize(){
 window.addEventListener('resize',resize);resize()
 function fit(){suspendSailing();dx=dy=0;zoom=1;rescale=false}
 function adjust(f,x=W/2,y=H/2){
+ if(touring&&follow>=0&&!isFilm)manualWatch=true
  suspendSailing()
  if(!zoom||!baseScale)return
  const z=Math.max(.78,Math.min(5.6/baseScale,zoom*f)),u=z/zoom
@@ -10038,7 +10846,7 @@ function frame(ms){
  baseScale=Math.max(.1,Math.min(W/(n+10),(H-top-bot)/(356+ext+upperCloth(s)),3.1))
  if(rescale){zoom=Math.max(.78,Math.min(5.6,scale)/baseScale);rescale=false}
  if(!zoom)zoom=W<660&&!lowWide()?Math.min(4.5,Math.max(1,Math.min(1.21,(H-top-bot)/(325+ext+upperCloth(s)))/baseScale)):1
- if(isFilm)filmCamera(dt);else flightCamera()
+ if(isFilm)filmCamera(dt);else if(touring&&follow>=0)witnessZoom(dt);else flightCamera()
  scale=baseScale*zoom
  const rise=upperCloth(s)*(1-ease((zoom-1)/.64))
  if(follow>=0&&tripOf(s,follow))renderCamera(tripOf(s,follow),m,ext-rise,t,isFilm&&reelPause?0:dt)
@@ -11397,6 +12205,7 @@ function book(){
  sheet('航行手册',button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
  '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。上限为 12 层、26 列、312 格。增加床位后，最多可住 112 位旅客。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
  `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。名册可以按亲子、情侣、团建筛选，同行人能相约用餐、乘梯和休息。占用中的卧室有屏风，跟拍路人时会看到关着的房门。</p><p>相邻指上下左右。点房间可换位、升级，每间可升到十级。点「搭配建议」能直接在相邻空位选址，开工前可查看每轮实际收益。五级起可另选专属改装，增加 20% 收益，继续升级也会保留。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 15 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
+  '<p class="guideTour">满船实景 · 选一组旅伴同行</p><div class="inkTour">'+tourTypes.map(([key,f])=>button('tourGroup',groupNames[parties[f].type],key,'flat')).join('')+'</div><small>观景独立运行，返回后继续原来的经营。</small>'+
   button('demoMode','看麦麦的一天 · 无需视频播放器','','wide blue')+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
 }
@@ -11431,6 +12240,12 @@ function run(a,b=''){
    case 'meet':{const p=patronsAt(k)[0];if(p)watch(p.i);else roomTour(k);return}
    case 'close':closeSheet();return
    case 'ledger':listKind=-1;ledger();break
+   case 'crew':crewSheet(v);return
+   case 'crewNext':crewSheet(+k,+j);return
+   case 'crewPlan':inviteToBuild(v);return
+   case 'crewBack':backToList();return
+   case 'crewMeet':inviteGuests(+k,j,+b.split('|')[2]);return
+   case 'crewCancel':cancelVenue(s,v);save();crewSheet(v);toast('约定已取消，旅客可以继续自己的行程');return
    case 'guestKind':listKind=v;ledger();active='ledger';return
    case 'mate':{const q=nextCompanion(follow);if(q)watch(q.i);return}
    case 'spot':watchActivity(v);return
@@ -11497,6 +12312,11 @@ function run(a,b=''){
     const el=$('#inner'),pos=el.scrollTop,name=$('#rename').value;s[a]=v;save();dock();$('#rename').value=name;el.scrollTop=pos;return
    }
    case 'rename':s.name=$('#rename').value.trim()||'白鸥号';commit('外观已保存');return
+   case 'tourGroup':{
+    if(!save()){toast('当前无法保存，暂不跳转。');return}
+    const url=new URL(location.href);url.searchParams.set('air','1');url.searchParams.set('size','312');url.searchParams.set('outing',b)
+    url.searchParams.delete('fps');location.assign(url.href);return
+   }
    case 'airTour':{
     if(!save()){toast('当前无法保存，暂不跳转。');return}
     const url=new URL(location.href)
@@ -11566,6 +12386,7 @@ function tick(){
  }
  if(active==='room')roomTick(arg)
  if(active==='ledger')ledgerTick()
+ if(active==='crew')updateMeeting(+arg)
  if(active==='portFinder'&&portSource!==(s.flight?.to??s.port))updatePortFinder()
  if(['ledger','book','album'].includes(active))albumTick()
 }
