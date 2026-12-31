@@ -577,7 +577,7 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .yardShort .btn{font-size:13px;min-height:40px;padding:7px}
 .yardShort .btn:disabled{opacity:.76}
 .yardPreview{display:flex;flex-direction:column;justify-content:center}
-.yardPreview small{font-size:13px;line-height:1.45;color:#6c5136;text-align:center}
+.yardPreview>small{font-size:13px;line-height:1.45;color:#6c5136;text-align:center}
 .yardPreview #plotScroll.compactPlot{padding:6px;margin:0 0 6px}
 .yardPreview #plotScroll.compactPlot #deckGrid{width:min(100%,var(--fitwidth));min-height:calc(var(--rows)*24px);max-height:calc(var(--rows)*49px)}
 .yardPreview #deckGrid .extraBay,.yardPreview .yardEmpty{font-size:13px}
@@ -608,11 +608,32 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
  .yardForm .splitRow{margin-block:4px}.yardDir .choice,.yardQty .choice{min-height:34px;font-size:14px;padding:5px 2px}
  .yardDir em{display:none}.yardForm .btn.wide{min-height:40px;margin-top:4px;font-size:15px}
  .yardPreview #plotScroll.compactPlot #deckGrid{min-height:calc(var(--rows)*18px);max-height:min(calc(var(--rows)*36px),48vh)}
- .yardForm small,.yardPreview small{font-size:12px}
+ .yardForm small,.yardPreview>small{font-size:12px}
 }
 .yardZoom{font-size:13px;min-height:36px;color:#235f64;text-decoration:underline;text-underline-offset:3px}
 .yardPreview #plotScroll:not(.compactPlot) #deckGrid{min-height:calc(var(--rows)*45px)}
 .yardPreview #plotScroll:not(.compactPlot){max-height:min(42vh,360px);overflow:auto;overscroll-behavior:auto}
+
+.yardPreview #deckGrid .plotTile small{color:#fff8d9;background:#0a2733da;line-height:1.42}
+.yardPreview #deckGrid .plotTile.freeBay.newBay b{font-size:22px;line-height:1;font-weight:800;color:#fff3bf}
+.yardPreview #deckGrid .plotTile.freeBay .yardEmpty{color:#c4ddd9;font-size:12px}
+.yardPreview #deckGrid .plotTile.freeBay.newBay{box-shadow:inset 0 0 0 1px #7ed7b8}
+.yardPreview .compactPlot #deckGrid.manyBays .plotTile.freeBay.newBay b{font-size:15px}
+.yardLocate{margin-top:9px;padding:0 4px 4px;font-size:14px;text-decoration:underline;text-underline-offset:4px;line-height:1.4;min-height:36px;color:#186367}
+.compactPlot #deckGrid.manyBays .plotTile small{display:none}
+#deckGrid.manyBays .futurePlot{font-size:10px;letter-spacing:-.3px}
+.yardPreview .compactPlot #deckGrid.manyBays .plotTile.freeBay b,.yardPreview .compactPlot #deckGrid.manyBays .extraBay{font-size:11px}
+.yardPreview #deckGrid.manyBays>.extraBay,.yardPreview #deckGrid.manyBays>.plotTile{margin:1px}
+@media(max-width:365px){
+ .yardForm .yardOverview{font-size:13px}.yardForm .yardOverview span,.yardForm .yardOverview small{font-size:11px}
+ .yardPreview .compactPlot #deckGrid.manyBays .extraBay{font-size:10px}
+}
+.roomTiers{display:flex;gap:4px;justify-content:center;margin:8px 0 0;padding:3px;background:#eddcba;border-radius:10px}
+.roomTiers button.choice{font-size:14px;min-height:36px;padding:5px;border-radius:8px}
+.tierStatus{display:block;color:#236257;font-weight:800;text-align:center;line-height:1.45;padding-top:6px}
+.lookCard b{font-size:14px}.lookCard small{overflow-wrap:anywhere}
+@media(max-width:374px){.roomTiers button.choice{font-size:13px}.roomInfo .lookCard b{font-size:12px}.tierStatus{font-size:12px}}
+@media(max-height:470px){.roomTiers{margin:5px 0 0}.roomTiers button.choice{min-height:32px}}
 </style></head>
 <body>
 <span hidden aria-hidden="true" id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div></div>
@@ -751,7 +772,7 @@ const rank=s=>1+Math.floor(Math.sqrt(s.xp/40))
 const charge=(s,n)=>{if(s.coin<n)throw Error('金币不够啦，收取收益或完成心愿吧');s.coin-=n}
 const own=(s,id)=>Object.values(s.rooms).some(r=>r.id===id&&!r.due)
 const price=id=>Math.round(plans[id][1]*.5)
-const wings=7,floorLimit=8,guestLimit=72
+const wings=9,floorLimit=10,guestLimit=88,levelLimit=10
 const extension=s=>300+(s.left+s.right)*160
 function gleam(x,y,n,c){poly(c,x-n,y,x-.23*n,y-.22*n,x,y-n*1.4,x+.23*n,y-.22*n,x+n,y,x+.23*n,y+.22*n,x,y+n*1.4,x-.23*n,y+.22*n)}
 const specials=['星河眠舱','海港食堂','极光工坊','蓝调舞厅','翡翠书斋','夕阳球馆','青松道场','红枫山汤','雪峰岩场','月夜马戏团','珊瑚海湾','紫藤套房','草莓甜品屋','银月天台','深蓝鲸馆','绯樱蝶苑','月下灯市']
@@ -762,10 +783,10 @@ specialDetail.push("锦鲤布帘","丝绒星幕","孔雀釉瓶","花卉画框","
 specialTints.push("#b34435","#604685","#277b77","#4c8399","#be4a42","#327760","#84648b","#3b649b","#1c7b73","#287ea1","#417e94","#ad5541","#39855d","#53477d","#bd5f65","#277689","#b84631","#368367")
 function renovate(s,k,t){
  const r=s.rooms[k]
- if(!r||r.due||r.lv!==5||r.id<0||r.salon)throw Error('需要营业中的五级设施')
+ if(!r||r.due||r.lv<5||r.lv>levelLimit||r.id<0||r.salon)throw Error('五级及以上营业中的设施可改装一次')
  charge(s,450)
  if(r.stock)take(s,k,t)
- r.due=t+4000;r.buildMs=4000;r.salon=1;r.until=0
+ r.due=t+4000;r.buildMs=4000;r.salon=1;r.refinishing=1;r.until=0
  s.xp+=28;s.stats.upgrade++
 }
 function specialColors(id,p){
@@ -840,7 +861,7 @@ function validLots(s){
   if(r.id>=15&&(!sizes[r.id]||sizes[r.id][0]*sizes[r.id][1]>1&&r.full!==1))return false
   if(r.hue!==undefined&&(!Number.isInteger(r.hue)||!colourways[r.hue]||r.id<0))return false
   if(r.variant!==undefined&&(!Number.isInteger(r.variant)||r.variant<0||r.variant>2))return false
-  if(r.salon!==undefined&&(r.salon!==1||r.id<0||r.lv!==5))return false
+  if(r.salon!==undefined&&(r.salon!==1||r.id<0||r.lv<5))return false
   if(r.part!==undefined){
    if(typeof r.part!=='string'||r.full!==undefined||r.id!==-1||r.lv!==1||r.stock||r.due||r.until)return false
   }else if(r.full!==undefined){
@@ -938,7 +959,7 @@ function demolish(s,k,t){
 function expandQuote(s,side,n=1){
  if(!['left','right','floor'].includes(side)||!Number.isInteger(n)||n<1||n>4)throw Error('请选择扩建方向')
  const floor=side==='floor',len=s.left+s.right+4
- if(floor?n>3||s.decks+n>floorLimit:s[side]+n>wings)throw Error(floor?'已达到八层':'这一侧可扩建的列数不足')
+ if(floor?n>3||s.decks+n>floorLimit:s[side]+n>wings)throw Error(floor?'最多可建十层，请减少数量':'这一侧可扩建的列数不足')
  const keys=[]
  if(floor)for(let j=0;j<n;j++)for(let i=-s.left;i<4+s.right;i++)keys.push(cellAt(i,s.decks+j))
  else for(let j=1;j<=n;j++)for(let i=0;i<s.decks;i++)keys.push(cellAt(side==='left'?-s.left-j:3+s.right+j,i))
@@ -1040,6 +1061,7 @@ function undoArrangement(s,u){
 
 const yieldFor=(s,k)=>{const r=s.rooms[k];return Math.floor(plans[r.id][2]*(1+(r.lv-1)*.48)*(r.salon?1.2:1)*(r.full?1+(sizes[r.id][0]*sizes[r.id][1]-1)*.28:1)*(combo(s,k)?1.3:1)*(r.id===2?1:1+.03*(s.visited.length-1)))}
 const period=r=>plans[r.id][3]*1000
+const levelCost=r=>90*r.lv
 const cap=r=>r.lv+5
 const workingTime=(r,t)=>t-r.last+Math.max(0,Math.min(t,r.until)-r.last)
 function nextPayment(r,t){
@@ -1055,7 +1077,7 @@ function advance(s,t){
   changed=true
  }
  for(const r of Object.values(s.rooms)){
-  if(r.due&&t>=r.due){r.last=r.due;r.due=0;delete r.buildMs;changed=true}
+  if(r.due&&t>=r.due){r.last=r.due;r.due=0;delete r.buildMs;delete r.refinishing;changed=true}
   if(r.due||r.id<0||t<=r.last)continue
   const dt=workingTime(r,t)
   const n=Math.floor(dt/period(r))
@@ -1091,8 +1113,8 @@ function improve(s,k,t,boost=false){
   if(s.power<10||r.until>t)throw Error('电力不足或正在加速')
   s.power-=10;r.until=t+45000;r.last=t-(t-r.last)/2;s.stats.boost++
  }else{
-  if(r.lv>=5)throw Error('已满级')
-  const fee=90*r.lv
+  if(r.lv>=levelLimit)throw Error('已升到十级')
+  const fee=levelCost(r)
   charge(s,fee);if(r.stock)take(s,k,t)
   r.due=t+4000;r.lv++;r.buildMs=4000;r.until=0;s.xp+=18;s.stats.upgrade++
  }
@@ -1136,7 +1158,7 @@ function claim(s){
 }
 function valid(s){
  const ok=n=>Number.isSafeInteger(n)&&n>=0
- return s&&s.v===1&&[s.saved,s.coin,s.power,s.xp,s.done,s.left,s.right,s.served,s.visits,s.port,s.paint,s.emblem].every(ok)&&s.left<=wings&&s.right<=wings&&s.port<places.length&&s.paint<4&&s.emblem<3&&typeof s.name==='string'&&s.name.length<=16&&s.stats&&Object.keys(fresh(0).stats).every(k=>ok(s.stats[k]))&&Array.isArray(s.known)&&s.known.every(i=>ok(i)&&plans[i])&&s.known.includes(0)&&Array.isArray(s.visited)&&s.visited.includes(s.port)&&s.visited.every(i=>ok(i)&&places[i])&&Array.isArray(s.orders)&&s.orders.length===2&&s.orders.every(i=>ok(i)&&plans[i])&&(s.wait==null||Array.isArray(s.wait)&&s.wait.length===2&&s.wait.every(ok))&&(s.flight==null||[s.flight.to,s.flight.start,s.flight.end,s.flight.reward,s.flight.sec].every(ok)&&s.flight.to<places.length&&s.flight.end>s.flight.start)&&validLots(s)&&s.rooms&&[2,3,4,5,6,7,8].includes(s.decks??2)&&Object.keys(s.rooms).length===(s.decks??2)*(4+s.left+s.right)&&Object.entries(s.rooms).every(([k,r])=>{let [x,y]=k.split(',').map(Number);return k===x+','+y&&Number.isInteger(x)&&x>=-s.left&&x<=3+s.right&&(Number.isInteger(y)&&y>=0&&y<(s.decks??2))&&Number.isInteger(r.id)&&r.id>=-2&&r.id<plans.length&&[r.lv,r.stock,r.due,r.until].every(ok)&&r.lv>=1&&r.lv<=5&&r.stock<=cap(r)&&Number.isFinite(r.last)})
+ return s&&s.v===1&&[s.saved,s.coin,s.power,s.xp,s.done,s.left,s.right,s.served,s.visits,s.port,s.paint,s.emblem].every(ok)&&s.left<=wings&&s.right<=wings&&s.port<places.length&&s.paint<4&&s.emblem<3&&typeof s.name==='string'&&s.name.length<=16&&s.stats&&Object.keys(fresh(0).stats).every(k=>ok(s.stats[k]))&&Array.isArray(s.known)&&s.known.every(i=>ok(i)&&plans[i])&&s.known.includes(0)&&Array.isArray(s.visited)&&s.visited.includes(s.port)&&s.visited.every(i=>ok(i)&&places[i])&&Array.isArray(s.orders)&&s.orders.length===2&&s.orders.every(i=>ok(i)&&plans[i])&&(s.wait==null||Array.isArray(s.wait)&&s.wait.length===2&&s.wait.every(ok))&&(s.flight==null||[s.flight.to,s.flight.start,s.flight.end,s.flight.reward,s.flight.sec].every(ok)&&s.flight.to<places.length&&s.flight.end>s.flight.start)&&validLots(s)&&s.rooms&&Number.isInteger(s.decks??2)&&(s.decks??2)>=2&&(s.decks??2)<=floorLimit&&Object.keys(s.rooms).length===(s.decks??2)*(4+s.left+s.right)&&Object.entries(s.rooms).every(([k,r])=>{let [x,y]=k.split(',').map(Number);return k===x+','+y&&Number.isInteger(x)&&x>=-s.left&&x<=3+s.right&&(Number.isInteger(y)&&y>=0&&y<(s.decks??2))&&Number.isInteger(r.id)&&r.id>=-2&&r.id<plans.length&&[r.lv,r.stock,r.due,r.until].every(ok)&&r.lv>=1&&r.lv<=levelLimit&&r.stock<=cap(r)&&Number.isFinite(r.last)})
 }
 
 // 原创像素绘图。所有场景和图标只用本地 Canvas。
@@ -1513,12 +1535,154 @@ const materials=[
  [5,2,8,6],[1,3,5,7],[0,5,4,7],[0,2,4,7],[3,2,5,7],[1,3,4,8]
 ]
 materials.push([1,3,8,6],[5,0,7,3],[2,0,4,6],[3,1,5,0],[0,8,6,2],[2,8,1,5],[5,3,7,2],[0,5,4,3],[3,8,0,2],[0,2,5,7],[0,2,5,3],[3,0,8,1],[2,7,3,4],[5,8,7,0],[3,2,0,1],[0,8,3,2],[1,2,7,3],[2,1,8,0])
+// The upper levels replace the level-five chandelier. Keep the aisle and the guests' sightlines open.
+const upperLook=[['花庭','垂花藤架与陶盆'],['远洋','舵轮、铜灯与彩旗'],['晨辉','扇形彩窗与镶边'],['绒幕','丝绒垂幔与壁灯'],['天穹','鎏金穹顶与星灯']]
+function finishIndex(r){
+ const series=materials[r.id]
+ if(r.lv<=5)return series[r.lv-2]
+ return (series[3]+[2,6,1,5,8][r.lv-6])%themes.length
+}
+function upperMillwork(r,w,h){
+ const [wall,shade,light,main,plank]=fabric
+ const detail=mix(shade,'#183347',.38),edge=mix(light,'#ffe7a4',.64),glint='#fff9d6',accent=specialTints[r.id]
+ const leaf=mix('#548963',main,.17),flower=[glint,'#ffb694','#ef9aa4','#ffda78'][r.id%4]
+ const isBed=need(r.id)===1,isFood=need(r.id)===0
+ g.save();g.lineJoin='round';g.lineCap='round'
+ for(let u=0;u<w;u+=84){
+  g.save();g.translate(u+42,0)
+  const beam=(y,b,c)=>box(-40,y,80,b,c,.8)
+  const pendant=(x,y,c)=>{
+   line(x,4,x,y,edge,.75)
+   box(x-2.6,y-1.5,5.2,2.3,detail,.74,edge,.4)
+   poly(c,x-2.2,y+.8,x+2.2,y+.8,x+1.66,y+4.4,x,y+5.8,x-1.66,y+4.4)
+   line(x-.95,y+1,x-.54,y+3.4,glint,.64)
+   haze(x,y+3,7.4,'#ffdd804f')
+  }
+  beam(2.25,3,detail);beam(4.8,.66,edge)
+  if(r.lv===6){
+   beam(5,2,plank)
+   curve(leaf,1.3,-39,5,-27,10,-18,7,-5,4)
+   curve(leaf,1.3,39,5,27,10,18,7,5,4)
+   for(const a of [-1,1]){
+    g.save();g.scale(a,1)
+    for(let j=0;j<10;j++){
+     const x=6+j*3.46,y=5+sin(j*.42)*2.3
+     oval(x,y+1,2.51,1.5,j%2?'#89af69':leaf)
+     if(j%3===2)blossom(x,y+2.55,1.77,flower)
+    }
+    line(29,5,27,14,plank,.76);line(29,5,32,14,plank,.76)
+    poly('#bd6546',25,14,34,14,32,19,27,19);box(24.6,13.1,9.8,1.9,'#ed9b65',.5)
+    for(let i=0;i<4;i++){
+     const X=25+2.7*i
+     oval(X,13+i%2,2.1,2.01,i%2?leaf:'#91b979')
+     if(i===0||i===3){curve(leaf,1.1,X,12,X-1,17,X+2,16,X+.7,21);oval(X,20,1.3,1.7,leaf)}
+     blossom(X,11+sin(i*3),1.48,flower)
+    }
+    g.restore()
+   }
+   pendant(0,7,cream)
+  }else if(r.lv===7){
+   for(const a of [-1,1]){
+    g.save();g.scale(a,1)
+    curve(detail,1.52,4,4,14,11,30,9,39,4)
+    curve(edge,.71,4,4,14,11,30,9,39,4)
+    for(let i=0;i<4;i++){
+     const x=10+i*6.8,y=6.2+1.4*sin(i*.98)
+     poly([accent,glint,'#438b9a',edge][i],x-2.8,y,x+2.9,y+.4,x+1,y+5.5)
+    }
+    pendant(35,12,edge);g.restore()
+   }
+   for(let j=0;j<4;j++){const a=j*Math.PI*.25
+    line(8*cos(a),9+8*sin(a),-8*cos(a),9-8*sin(a),timber,1.52)
+    line(7.6*cos(a),9+7.6*sin(a),-7.6*cos(a),9-7.6*sin(a),edge,.59)
+   }
+   g.strokeStyle=timber;g.lineWidth=2.75;g.beginPath();g.arc(0,9,5.63,0,Math.PI*2);g.stroke()
+   g.strokeStyle=edge;g.lineWidth=1.04;g.stroke();ring(0,9,2.55,edge,detail)
+  }else if(r.lv===8){
+   const glass=['#90d6cb','#d48e74','#9fb4d9',glint,'#eec775','#89c5bd']
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/12,b=(i+1)*Math.PI/12,mid=(a+b)*.5
+    const x=37*cos(a),y=5+10.8*sin(a)
+    poly(detail,0,4,x,y,37*cos(b),5+10.8*sin(b))
+    poly(glass[(i+r.id)%6],.8*cos(mid),4.2,35.2*cos(a+.016),4.6+10.4*sin(a+.016),35.2*cos(b-.016),4.6+10.4*sin(b-.016))
+    line(x,y,0,4,edge,.43)
+   }
+   curve(detail,1.73,-37,5,-32,19,32,19,37,5)
+   curve(edge,.84,-37,5,-32,19,32,19,37,5)
+   for(let i=-2;i<=2;i++)ring(i*12.4,15.1-i*i*.94,1.28,glint,detail)
+   pendant(0,14,'#9be2dd')
+  }else if(r.lv===9){
+   const velvet=mix(accent,'#8f3044',.54),fold=mix(velvet,'#281736',.46)
+   for(const a of [-1,1]){
+    g.save();g.scale(a,1)
+    g.beginPath();g.moveTo(.1,3);g.bezierCurveTo(6,13,28,15,35,9)
+    g.quadraticCurveTo(31,19,36,27);g.lineTo(32,34);g.lineTo(40,35);g.lineTo(40,3);g.closePath();g.fillStyle=velvet;g.fill()
+    curve(edge,1.25,0,4,6,13,26,17,36,9)
+    curve(fold,1.35,4,4,14,10,26,11,33,5)
+    curve(mix(velvet,glint,.31),.77,3,4,7,8,29,15,35,5)
+    line(38,7,37.5,26,fold,1.16);box(34.6,24,5,1.6,edge,.63)
+    line(34.5,25,32,27,brass,.7);poly(edge,32,26,34,30,30,30)
+    for(let i=0;i<3;i++)disk(13+i*6,12.8+(i===1?.94:0),1.1,edge)
+    g.restore()
+   }
+   pendant(-19,12,cream);pendant(19,12,cream)
+   ring(0,6,3.1,edge,detail);disk(0,6,1.35,main)
+  }else{
+   const night=mix(main,'#162b52',.83)
+   g.beginPath();g.moveTo(-39,3);g.lineTo(39,3);g.lineTo(39,22);g.bezierCurveTo(24,2,-24,2,-39,22);g.closePath();g.fillStyle=night;g.fill()
+   for(const a of [-1,1]){
+    g.save();g.scale(a,1)
+    curve(detail,3.1,0,6,25,6,33,12,39,24)
+    curve('#e9b766',1.78,0,6,25,6,33,12,39,24)
+    curve(glint,.46,0,7,25,7,33,13,39,25)
+    for(let j=0;j<5;j++)line(13+j*5,3,7+j*6,5.8+j*j*.45,brass,.71)
+    for(let j=0;j<4;j++){const x=15+j*6.4,y=4.5+j*j*.83
+     gleam(x,y,1.26,glint)
+     if(j<3)line(x,y,x+6.4,4.5+(j+1)*(j+1)*.83,'#fff1c899',.39)
+    }
+    for(let i=0;i<3;i++){
+     const y=6+i*2.2
+     poly(i===1?edge:'#edb85c',2,y,15-i*2,y-1.3,9-i,y+1.1,3,y+2)
+    }
+    g.restore()
+   }
+   ring(0,7.7,5.55,night,edge);gleam(0,7.7,3.53,glint)
+   for(const j of [-1,0,1]){const y=13+(j===0?3:0);pendant(j*6,y,j===0?edge:'#9ed6c7')}
+  }
+  g.restore()
+ }
+ const X=(r.id%2?w-10:10),Y=h-9
+ g.save();g.translate(X,Y)
+ const c=mix(main,shade,.39)
+ box(-6.5,-2,13,3.5,detail,.6);box(-6.2,-2,12.4,.96,edge,.5)
+ if(isBed){
+  for(let i=0;i<3;i++){
+   box(-5.5+i*.57,-5-i*2.6,11-1.14*i,2.7,i===1?wall:glint,1.27,c,.47)
+   line(-3.5,-4-i*2.6,.77,-4-i*2.6,plank,.38)
+  }
+  if(r.lv>=9)blossom(2,-10,2,flower)
+ }else if(isFood){
+  oval(0,-3,6,1.1,vanilla)
+  g.beginPath();g.arc(0,-3.6,4.68,Math.PI,2*Math.PI);g.fillStyle='#b1d5d1';g.fill()
+  box(-5,-4.3,10,1.14,deep,.3);disk(0,-8.6,1.13,edge)
+  oval(-2,-6.23,1.05,.56,glint)
+ }else if(r.id===2){
+  box(-4,-6,8,4,plank,1);ring(0,-8,4.3,glint,detail);line(-1.6,-6.6,1.55,-10,red,.7)
+ }else{
+  box(-4,-5,8,3,c,.86,edge,.45);line(0,-5,0,-9,edge,1.34)
+  poly(edge,-3.4,-11,3.4,-11,1.44,-7,-1.44,-7)
+  for(let j of [-1,1])curve(edge,.8,j*3,-10,j*6,-11,j*5,-7,j*2,-8)
+  line(-1.6,-10,-.63,-8,glint,.65)
+ }
+ g.restore();g.restore()
+}
 function atelier(r,base){
  if(!(r?.lv>1)||!materials[r.id]||r.salon)return base
- const t=themes[materials[r.id][r.lv-2]]
+ const t=themes[finishIndex(r)]
  return base.map((col,i)=>mix(col,t[i+1],i===2?.87:.85))
 }
 function finishLabel(r){
+ if(r.lv>5)return upperLook[r.lv-6][0]
  if(r.hue)return colourways[r.hue][0]
  if(r.lv<2||!materials[r.id])return '初航'
  return themes[materials[r.id][r.lv-2]][0]
@@ -1616,7 +1780,11 @@ function roomThreads(r,w,h){
 const colourways=[['原色','#b6845e','#86422c'],['湖蓝','#68b5c0','#176272'],['樱桃','#ebad9c','#ac415e'],['蜂蜜','#eabe6d','#b25830'],['紫藤','#bb9dcb','#6a487a'],['苔绿','#8bb190','#346956']]
 const hereStyle=(r,k)=>r?.variant??(k?styleAt(k):0)
 function surfaceColour(r,k){
- const base=r.salon?specialColors(r.id,roomPalette(r.id,r.lv)):atelier(r,roomPalette(r.id,r.lv))
+ let base=r.salon?specialColors(r.id,roomPalette(r.id,r.lv)):atelier(r,roomPalette(r.id,r.lv))
+ if(r.salon&&r.lv>5){
+  const theme=themes[finishIndex(r)]
+  base=base.map((c,i)=>mix(c,theme[i+1],i===3?.12:.34))
+ }
  const row=colourways[r.hue]
  if(!r.hue||!row)return base
  const [name,wall,trim]=row
@@ -1721,13 +1889,14 @@ const furnitureNames=['旅行箱','餐具柜','备用气缸','铜号','藏书梯
 const accessories=['帷幔与床头灯','花格遮篷','黄铜管线','舞池灯带','黄铜阅读灯','计时灯','训练灯','花枝与纸灯','攀岩导向灯','金色吊灯','海滨彩旗','花藤灯','花边雨篷','星座吊灯','海蓝导览灯','高空吊兰','彩色宫灯']
 furnitureNames.push("酱料碟","放映机","描金花瓶","笔筒","彩色球架","咖啡豆罐","锦缎坐垫","代币筐","印章盒","冰鞋架","书桌与台灯","旅行背包","木雕松鼠","晴雨仪","竹篮","茶壶","红陶酱罐","青花茶壶")
 accessories.push("朱红灯笼","星光壁灯","釉彩灯","玻璃顶灯","球道跑灯","铜罩吊灯","和纸灯","霓虹灯带","铜制邮管","极光彩灯","黄铜壁灯","两盏小夜灯","林间提灯","水晶吊灯","樱花小灯","浮波灯","烤炉灯","竹编灯")
-const tierNote=(id,l)=>l<=1?'原木内装':l===2?furnitureNames[id]:l===3?accessories[id]:l===4?'雕花壁板与新地面':'金饰拱廊与琉璃灯'
+const tierNote=(id,l)=>l>5?upperLook[l-6][1]:l<=1?'原木内装':l===2?furnitureNames[id]:l===3?accessories[id]:l===4?'雕花壁板与新地面':'金饰拱廊与琉璃灯'
 let fabric=null
 function mix(a,b,t){
  const av=parseInt(a.slice(1),16),bv=parseInt(b.slice(1),16)
  return '#'+[16,8,0].map(sh=>Math.round((av>>sh&255)*(1-t)+(bv>>sh&255)*t).toString(16).padStart(2,'0')).join('')
 }
 function roomPalette(id,lv=1){
+ lv=Math.min(5,lv)
  const p=palettes[id]
  if(!p)return ['#8aa6a5','#475d60','#d6ae73','#6da0a1','#a58264']
  const [a,b,c,d,e]=p
@@ -1745,6 +1914,7 @@ function roomIllustration(r,k,night=false){
  else if(id===16)canalVillage(r,w,h)
  else grandSalon(r,w,h,style)
  if(id>=0){varyWalls(r,w,h);tierDetails(r,w,h);roomThreads(r,w,h);if(h>60)glassWalk(w,h,r)}if(r.salon)decoration(r,w,h)
+ if(id>=0&&lv>5)upperMillwork(r,w,h)
  g.restore();moonlight=oldMoon;fabric=oldFabric
 }
 function tierDetails(r,w,h){
@@ -1809,7 +1979,7 @@ function tierDetails(r,w,h){
   for(let x=7;x<w-5;x+=8)poly(jade,x,h-4.3,x+2.5,h-2.9,x,h-1.5,x-2.5,h-2.9)
   for(let x=7;x<w-8;x+=10)line(x,h-6,x+4,h-9,'#fff7e05c',.57)
  }
- if(lv>=5){
+ if(lv===5){
   for(let i=0;i<w;i+=84){
    const x=i+42
    for(let m of [-1,1]){
@@ -4728,7 +4898,7 @@ function roomMotion(r,k,t,list){
 }
 // Layout comparisons are numeric. Inventory and traveller updates never invalidate paint.
 let pendingHull=null
-const paintCode=r=>((r.due?0:r.id+3)*1024+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
+const paintCode=r=>((r.due?0:r.id+3)*2048+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
 function sameInterior(cache,s,l,r){
  if(!cache||cache.rooms!==s.rooms||cache.l!==l||cache.r!==r||cache.decks!==s.decks||cache.paint!==s.paint||cache.mark!==s.emblem||cache.trim!==s.trims)return false
  for(const it of cache.items){
@@ -4826,6 +4996,7 @@ function hull(l,r,t,s){
 }
 const people=['青禾','阿杉','晴子','麦麦','小悠','宁宁','阿棠','云帆','秋白','可可','凌风','小森','诺拉','杨桃','春卷','阿岛','海芋','小满','一帆','茉莉','小枫','冬青','岚岚','素素','陆鸣','林檎','鹿鸣','芽芽','柳叶','南星','晓荷','子衿','梧桐','月白','冬梨','苇苇','子夏','松风','白露','远山','朵朵','天冬','弥生','衣衣','芒果','绒绒','苏苏','立秋']
 people.push('霜叶','江潮','佑宁','筱雨','景深','阿桐','云雀','锦鲤','可心','山竹','霖霖','小棠','宝蓝','金柚','小榆','晚星','羽衣','雪芽','时安','飞絮','琥珀','风铃','穗穗','七月')
+people.push('栖夏','安芷','远舟','芒种','柳青','西柚','茉香','梅雨','小桃','日和','澄星','青团','瑞雪','灯花','水月','归帆')
 const acts=['睡觉','吃饭','参观','听唱片','看书','打球','举铁','泡温泉','攀岩','骑木马','玩水','睡觉','吃蛋糕','观星','看鱼','浇花','泛舟']
 const need=id=>id===0||id===11||id===23||id>=27&&id<=30?1:id===1||id===12||id===17||id===22||id>=31?0:2
 const duration=[13,10,5,10,11,7,10,11,7,10,7,15,8,10,9,12,14]
@@ -4836,7 +5007,8 @@ const capacity=id=>id>=17?alcoves[id-17].length:[0,11,1,12,5,7,6].includes(id)?2
 const floorOf=k=>Number(k.split(',')[1])*60+54
 const leftOf=k=>parseInt(k)*84
 function populate(s){
- const available=Math.min(guestLimit,48+Math.floor(Math.max(0,s.decks*(s.left+s.right+4)-84)*.4))
+ const bays=s.decks*(s.left+s.right+4)
+ const available=Math.min(guestLimit,bays<=144?48+Math.floor(Math.max(0,bays-84)*.4):72+Math.floor((bays-144)*16/76))
  let n=Math.min(available,5+Object.values(s.rooms).reduce((n,r)=>n+(!r.due&&need(r.id)===1?bayCapacity(r.id,r):0),0))
  if(!Array.isArray(s.guests)||s.guests.length>guestLimit)s.guests=[]
  n=Math.max(n,s.guests.length)
@@ -5110,10 +5282,10 @@ function readyLifts(s){
 function arriveLift(c){
  c.y=c.to;c.phase='doors';delete c.unloading;c.time=0;c.start=c.y
 }
-function rollLift(c,to){
+function rollLift(c,to,high=false){
  c.start=c.y;c.to=to;c.time=0
  if(c.y===to){arriveLift(c);return}
- c.span=liftTime(to-c.y)
+ c.span=liftTime(to-c.y,high)
  c.phase='move'
 }
 function offStairs(p){
@@ -5129,7 +5301,7 @@ function hallway(s,x,y){
 }
 const walkingSpeed=p=>31.5+p.i%5*2.35
 const remainingWalk=(p,x)=>Math.max(0,Math.abs(p.x-x)-18)/walkingSpeed(p)
-const liftTime=d=>.184+Math.abs(d)/133
+const liftTime=(d,high=false)=>.184+Math.abs(d)/133-(high?Math.max(0,Math.abs(d)-120)*(1/133-1/188):0)
 function serviceCars(s,people,dt){
  if(!s.cars)readyLifts(s)
  const calls={}
@@ -5189,11 +5361,11 @@ function serviceCars(s,people,dt){
    if(passengers.length<3)for(const q of requests){
     if((q.y-c.y)*c.sign>0&&Math.sign(q.floor-q.y)===c.sign)stops.push(q.y)
    }
-   rollLift(c,stops.sort((a,b)=>(a-b)*c.sign)[0])
+   rollLift(c,stops.sort((a,b)=>(a-b)*c.sign)[0],s.decks>8)
   }else{
-   const call=requests[0]||incoming.find(p=>remainingWalk(p,x)<(p.y===c.y?.21:liftTime(p.y-c.y)+.12))
+   const call=requests[0]||incoming.find(p=>remainingWalk(p,x)<(p.y===c.y?.21:liftTime(p.y-c.y,s.decks>8)+.12))
    if(call){
-    c.sign=Math.sign(call.floor-call.y);rollLift(c,call.y)
+    c.sign=Math.sign(call.floor-call.y);rollLift(c,call.y,s.decks>8)
    }else if(c.phase!=='idle'){c.phase='idle';c.sign=0;c.time=0}
   }
  }
@@ -5518,10 +5690,10 @@ function validActor(s,p,i,visiting=false){
  return ['walk','queue','enter','use','exit'].includes(p.mode)&&typeof p.key==='string'&&Object.prototype.hasOwnProperty.call(s.rooms,p.key)&&num(p.goal)&&num(p.floor)&&Number.isInteger(p.id)&&!!plans[p.id]&&(!['enter','use'].includes(p.mode)||(Number.isInteger(p.slot)&&p.slot>=0&&p.slot<Math.max(capacity(p.id),bayCapacity(p.id,s.rooms[p.key]))))
 }
 function normalise(s){
- // V1 boarders used indices 48 and 49. Change references together, even while riding.
+ // Earlier boarders used 48/49 and 72/73. Change references together, even while riding.
  if(Array.isArray(s.visitors))for(let i=0;i<2;i++){
   const p=s.visitors[i]
-  if(p?.i===48+i&&Number.isInteger(p.look)&&p.look>=48&&p.look<56){
+  if((p?.i===48+i||p?.i===72+i)&&Number.isInteger(p.look)&&p.look>=48&&p.look<56){
    if(Array.isArray(s.lastWatch)&&s.lastWatch[0]===p.i&&s.lastWatch[1]===p.look)s.lastWatch[0]=guestLimit+i
    p.i=guestLimit+i
   }
@@ -5534,7 +5706,7 @@ function normalise(s){
  if(!Number.isSafeInteger(s.happy)||s.happy<0)s.happy=0
  if(s.visitors!=null&&(!Array.isArray(s.visitors)||s.visitors.length!==2||!s.visitors.every((p,i)=>p==null||validActor(s,p,i+guestLimit,true))))delete s.visitors
  if(s.turns!=null&&(!Array.isArray(s.turns)||s.turns.length!==2||!s.turns.every(n=>Number.isSafeInteger(n)&&n>=0)))delete s.turns
- if(s.album!=null&&(!s.album||typeof s.album!=='object'||Array.isArray(s.album)||!Object.entries(s.album).every(([k,p])=>memoryIDs.includes(Number(k))&&p&&[p.look,p.port,p.count].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.look<80&&places[p.port])))delete s.album
+ if(s.album!=null&&(!s.album||typeof s.album!=='object'||Array.isArray(s.album)||!Object.entries(s.album).every(([k,p])=>memoryIDs.includes(Number(k))&&p&&[p.look,p.port,p.count].every(n=>Number.isSafeInteger(n)&&n>=0)&&p.look<guestLimit+8&&places[p.port])))delete s.album
  for(const k of ['prizes','trims'])if(s[k]!=null&&(!Number.isInteger(s[k])||s[k]<0||s[k]>7))delete s[k]
  recoverCars(s)
  return s
@@ -6928,7 +7100,7 @@ function checkOwner(){
  return true
 }
 function load(){
- for(let key of [saveKey,saveKey+'.bak',saveKey+'.manual',saveKey+'.beforeRestore',saveKey+'.before144',saveKey+'.before84',saveKey+'.beforeStudio']){
+ for(let key of [saveKey,saveKey+'.bak',saveKey+'.manual',saveKey+'.beforeRestore',saveKey+'.before220',saveKey+'.before144',saveKey+'.before84',saveKey+'.beforeStudio']){
   try{
    const raw=localStorage.getItem(key)
    if(key===saveKey)lastPrimary=raw
@@ -6936,7 +7108,8 @@ function load(){
    const a=JSON.parse(raw)
    if(valid(a)){
     if(key===saveKey&&!a.bayEdition){try{if(!localStorage.getItem(saveKey+'.beforeStudio'))localStorage.setItem(saveKey+'.beforeStudio',raw)}catch{}}
-    if(key===saveKey&&a.bayEdition!==2){try{if(!localStorage.getItem(saveKey+'.before144'))localStorage.setItem(saveKey+'.before144',raw)}catch{}}
+    if(key===saveKey&&a.bayEdition!==3){try{if(!localStorage.getItem(saveKey+'.before220'))localStorage.setItem(saveKey+'.before220',raw)}catch{}}
+    if(key===saveKey&&!(a.bayEdition>=2)){try{if(!localStorage.getItem(saveKey+'.before144'))localStorage.setItem(saveKey+'.before144',raw)}catch{}}
     prev=raw;loaded=true;keepOld=(a.decks??2)<=4
     return normalise(a)
    }
@@ -6953,7 +7126,7 @@ function save(){
    try{if(!localStorage.getItem(saveKey+'.before84'))localStorage.setItem(saveKey+'.before84',prev);keepOld=false}catch{}
   }
   if(lastPrimary&&!prev&&recovered&&!localStorage.getItem(saveKey+'.unreadable'))localStorage.setItem(saveKey+'.unreadable',lastPrimary)
-  s.saved=now();s.bayEdition=2
+  s.saved=now();s.bayEdition=3
   const next=JSON.stringify(s)
   localStorage.setItem(saveKey,next)
   lastPrimary=next
@@ -6974,11 +7147,12 @@ function summaryLine(p){
  return date+'<br>'+(p.decks??2)+' 层 '+Object.keys(p.rooms).length+' 舱 · '+p.coin+' 金币 · '+place(p.port)
 }
 function checkpointMenu(){
- const studioBackup=readSlot('.beforeStudio'),p=readSlot('.manual'),before=readSlot('.beforeRestore')
+ const beforeFleet=readSlot('.before220'),studioBackup=readSlot('.beforeStudio'),p=readSlot('.manual'),before=readSlot('.beforeRestore')
  sheet('本机备份','<p>在改建或出发前留一份进度。自动存档不会覆盖这里的手动备份。</p><small>当前旅馆</small><p>'+summaryLine(s)+'</p>'+
  button('checkpoint',p?'更新手动备份':'创建手动备份','','wide')+
  (p?row('手动备份',summaryLine(p),button('previewSlot','载入','.manual','flat')):'')+
  (before?row('上次恢复前',summaryLine(before),button('previewSlot','载入','.beforeRestore','flat')):'')+
+ (beforeFleet?row('开启十层飞艇前',summaryLine(beforeFleet),button('previewSlot','载入','.before220','flat')):'')+
  (studioBackup?row('启用新工坊前',summaryLine(studioBackup),button('previewSlot','载入','.beforeStudio','flat')):'')+
  '<small class="intro">仅保存在当前浏览器。切换设备或清理浏览记录前，可下载存档文件。</small>'+
  button('export','下载当前存档','','wide flat')+button('book','返回航行手册','','wide blue'),'book')
@@ -7031,13 +7205,13 @@ const phoneHost=airParams?.get('portrait')==='1'&&window.top===window&&window.in
 const sightseeing=airParams?.get('air')==='1'
 const isFilm=phoneHost||sightseeing||airParams?.get('demo')==='1'
 const airPaths=[[18,25],[7,28],[0,28],[10,19],[6,28],[0,27]]
-let airIndex=4,airSize=[15,40,144].includes(Number(airParams?.get('size')))?Number(airParams.get('size')):40
+let airIndex=4,airSize=[15,40,144,220].includes(Number(airParams?.get('size')))?Number(airParams.get('size')):40
 let scenicZoom=0,airElapsed=-4
 function makeAirship(){
- const q=airSize===144?tourShip(0):fresh(10000)
+ const q=airSize>=144?tourShip(0):fresh(10000)
  guestItineraries.delete(q)
  q.known=plans.map((p,n)=>n);q.visited=places.map((_,i)=>i);q.light=1;q.paint=airSize===40?2:airSize===15?0:1
- q.trims=airSize===144?7:3
+ q.trims=airSize>=144?7:3
  q.wait=[1e14,1e14]
  const put=(start,y,ids)=>{
   let x=start
@@ -7049,9 +7223,17 @@ function makeAirship(){
    lay(q.rooms,cellAt(x,y),r);x+=w
   }
  }
- if(airSize===144){
+ if(airSize>=144){
   q.left=7
   ;[[0,11,0],[28,30],[23,11],[0,0,28,28],[11,27,28],[30,0],[33,0,0],[32,17,19]].forEach((row,y)=>put(-7,y,row))
+ if(airSize===220){
+   q.decks=10;q.left=9;q.right=9;q.paint=3
+   ;[[23],[12,34],[32],[0,19],[20],[3],[27,31],[24]].forEach((row,y)=>put(-9,y,row))
+   ;[[28,28],[5,17],[11],[1],[0,17],[33],[12,28],[22]].forEach((row,y)=>put(11,y,row))
+   // Seven two-storey venues under the original promenade, with a suite and a bowling lane aft.
+   put(-9,9,[10,18,7,29,14,26,9])
+   put(8,8,[30,27,31]);put(8,9,[21,23])
+  }
  }else if(airSize===40){
   q.rooms={};q.left=3;q.right=3;q.decks=4
   ;[[28,17,22,4,27,20,31],[1,23,0,32,34,11],[19,24,3,28,0,33,27],[30,6,5,17,21]].forEach((row,y)=>put(-3,y,row))
@@ -7103,7 +7285,7 @@ function airControls(a,b){
  if(a==='nextScene'){setAirPath((airIndex+1)%airPaths.length);return}
  if(a==='prevScene'){
   const {port,flight}=s
-  airSize=airSize===144?15:airSize===15?40:144
+  airSize=airSize===220?15:airSize===15?40:airSize===40?144:220
   s=makeAirship();s.port=port;s.flight=flight
   if(!reelWide)reelWide=true
   scenicZoom=0;motionScale();lastFrame=performance.now()
@@ -7326,7 +7508,7 @@ function displayOptions(){
  const controls=modeNames.map((m,i)=>tabBtn('screen',m,i,i===screenSetting)).join('')
  const label=showCounter?'关闭帧率显示':'在主画面显示帧率'
  const note=['根据绘制负载调节移动画面的分辨率，保留船舱细节。','降低动态画面分辨率，减少飞行时的绘制开销。','提高人物和物件的分辨率。大船上可能更耗电。'][screenSetting]
- sheet('飞行画面','<p>动态画质</p><div class="splitRow">'+controls+'</div><p>'+note+'</p>'+button('showRate',label,'','wide blue')+button('airTour','试飞大艇 · 独立体验，不改存档','','wide flat')+'<small>数字显示最近几秒的游戏绘制帧率。飞行或观景时目标为每秒 60 帧。靠港、打开面板或进入后台会自动节电。屏幕刷新率、设备发热和低电量模式也会影响流畅度。</small>'+button('book','航行手册','','wide flat'),'book')
+ sheet('飞行画面','<p>动态画质</p><div class="splitRow">'+controls+'</div><p>'+note+'</p>'+button('showRate',label,'','wide blue')+button('airTour','试飞 220 格大艇 · 不改存档','','wide flat')+'<small>数字显示最近几秒的游戏绘制帧率。飞行或观景时目标为每秒 60 帧。靠港、打开面板或进入后台会自动节电。屏幕刷新率、设备发热和低电量模式也会影响流畅度。</small>'+button('book','航行手册','','wide flat'),'book')
 }
 function allowDraw(ms){
  const rate=separateLayers&&!$('#overlay').hidden?16:s.flight||touring?60:32,step=1000/rate
@@ -7478,7 +7660,7 @@ isOverview=overviewMode()
   }else if(!touring&&a.id>=0){
    if(a.stock)bubbles.push([x+w/2,y+8+sin(3*t+i)*1.25,a.id===2?'bolt':'coin',k])
    if(a.until>now())bolt(w-11,16,.77)
-   if(a.lv>1)quickArt('grade'+a.lv,3,3,16,10,1,()=>{box(1,1,14,8,deep,2,brass);g.fillStyle=cream;g.textAlign='center';g.font='bold 6px sans-serif';g.fillText(['','I','II','III','IV','V'][a.lv],8,7)})
+   if(a.lv>1)quickArt('grade'+a.lv,3,3,16,10,1,()=>{box(1,1,14,8,deep,2,brass);g.fillStyle=cream;g.textAlign='center';g.font=a.lv===8?'bold 5px sans-serif':'bold 6px sans-serif';g.fillText(['','I','II','III','IV','V','VI','VII','VIII','IX','X'][a.lv],8,7)})
   }
   g.restore()
  }
@@ -7559,7 +7741,7 @@ function row(title,desc,action='',pic=''){
 }
 const thumb=id=>iconHTML('r:'+id,65)
 const sec=end=>`<span data-until="${end}">${secs(end)}</span> 秒`
-const roomName=k=>{let [x,y]=k.split(',').map(Number);return ['一','二','三','四','五','六','七','八'][y]+'层 '+(x+s.left+1)+' 号'}
+const roomName=k=>{let [x,y]=k.split(',').map(Number);return '一二三四五六七八九十'[y]+'层 '+(x+s.left+1)+' 号'}
 const place=i=>places[i][0]
 const opened=()=>Object.keys(s.rooms).filter(k=>s.rooms[k].id===-1&&!s.rooms[k].part&&!s.rooms[k].due)
 const comboText=id=>'搭配 '+plans[id][5].map(n=>plans[n][0]).join('、')+'，各增收 30%'
@@ -7755,7 +7937,7 @@ function layoutTools(cols,d,expandTab,rows){
 function floorAddress(k,r){
  const [x,y]=gridPos(k),[w,h]=span(r)
  if(w===1&&h===1)return roomName(k)
- const n='一二三四五六七八';return (h===1?n[y]:n[y-h+1]+'至'+n[y])+'层 '+(x+s.left+1)+(w>1?'–'+(x+s.left+w):'')+' 号'
+ const n='一二三四五六七八九十';return (h===1?n[y]:n[y-h+1]+'至'+n[y])+'层 '+(x+s.left+1)+(w>1?'–'+(x+s.left+w):'')+' 号'
 }
 const baseYield=id=>{const [w,h]=sizes[id],p=plans[id];return Math.floor(p[2]*(1+(w*h-1)*.28)*(id===2?1:1+.03*(s.visited.length-1)))}
 const areaMark=(shape)=>{
@@ -7774,7 +7956,7 @@ function drawPlans(){
  for(const c of document.querySelectorAll('[data-sketch]')){
   const mark=c.dataset.sketch,[n,v,f,k,ac,hue,variant]=mark.split('|'),r={id:+n,lv:+v,full:+f,salon:+ac,hue:+hue,variant:+variant===-1?undefined:+variant}
   const [w,h]=span(r)
-  const z=c.classList.contains('tiny')?1.85:3.25
+  const z=c.classList.contains('tiny')?(c.closest?.('.compactPlot .manyBays') ? .9:c.closest?.('.manyBays')?1.42:1.85):3.25
   const key=[n,v,f,ac,hue,variant,k&&[0,1,11,12].includes(+n)?styleAt(k):0,z].join()
   c.width=Math.ceil(w*84*z);c.height=Math.ceil(h*60*z)
   g=c.getContext('2d');g.lineJoin='round';g.lineCap='round'
@@ -7812,6 +7994,10 @@ function showStudio(preserve=false){
  if(pin){
   const a=pin.getBoundingClientRect(),b=el.getBoundingClientRect()
   if(a.left<b.left||a.right>b.right)el.scrollLeft+=a.left-b.left+(a.width-b.width)*.5
+ }
+ if(pin&&d.tab===2&&d.magnify){
+  const a=pin.getBoundingClientRect(),b=el.getBoundingClientRect()
+  if(a.top<b.top||a.bottom>b.bottom)el.scrollTop+=a.top-b.top+(a.height-b.height)*.5
  }
  if(!d.tidy&&(d.tab===1||d.tab===0&&d.id>=0))handlePlot(el)
 }
@@ -7876,7 +8062,7 @@ function floorPlan(q=null,exp=null){
    art.push(plotted('div','landHere'+(q.reason?' badPlot':''),key,shape,shift,(placing&&!q.reason?blueprint(r,key,'tiny'):'')+'<b>'+(q.reason?'×':'✓')+'</b>'))
   }
  }
- return (expandTab?'':layoutTools(cols,d,expandTab,rows))+`<div id="plotScroll" class="${moving?'moveFlow ':''}${(expandTab?!d.magnify:d.overview)?'compactPlot':''}"><div id="deckGrid" style="--columns:${cols};--rows:${rows};--fitwidth:${cols*88}px;--minwidth:${cols*47}px;--rowmax:${Math.round(362/rows)}px">${art.join('')}${hitboxes.join('')}</div></div>`
+ return (expandTab?'':layoutTools(cols,d,expandTab,rows))+`<div id="plotScroll" class="${moving?'moveFlow ':''}${(expandTab?!d.magnify:d.overview)?'compactPlot':''}"><div id="deckGrid" class="${cols>10?'manyBays':''}" style="--columns:${cols};--rows:${rows};--fitwidth:${cols*88}px;--minwidth:${cols*47}px;--rowmax:${Math.round(362/rows)}px">${art.join('')}${hitboxes.join('')}</div></div>`
 }
 // Saved rooms use a bottom-left anchor. A tap marks the top-left visible bay.
 function tapPlot(k,shape){return clampPlot(s,offsetKey(k,0,shape[1]-1),shape)}
@@ -7912,7 +8098,7 @@ function placement(){
  const r=fullRoom(id,refit?s.rooms[refit].lv:1)
  const old=refit?'展开 '+roomName(refit)+' · 保留等级与收益':'建造需 '+(5+q.boxes)+' 秒'
  const desc=(refit?'免改装费':plans[id][1]+' 金币')+(q.boxes?' ＋ 清理 '+q.boxes+' 格 '+55*q.boxes+' 金币':'')
- const status=q.reason?(all.length?q.reason:'暂无连续 '+dims(shape)+' 空位。'+(s.left+s.right===2*wings&&s.decks===floorLimit?'已满 144 格。':'')+freeEstimate(s,d.to,id,refit)):floorAddress(q.k,r)+' · '+desc
+ const status=q.reason?(all.length?q.reason:'暂无连续 '+dims(shape)+' 空位。'+(s.left+s.right===2*wings&&s.decks===floorLimit?'已满 220 格。':'')+freeEstimate(s,d.to,id,refit)):floorAddress(q.k,r)+' · '+desc
  const detail=q.reason?status:old+'<br>'+status
  const ok=litButton('commitBuild',(refit?'确认展开':'开工')+' · '+q.fee+' 金币','',q.fee,'wide')
  const full=s.decks===floorLimit&&s.left===wings&&s.right===wings
@@ -7998,6 +8184,25 @@ function recentYard(){
   return q.side==='floor'?y>=s.decks-q.n:q.side==='left'?x<s.left*-1+q.n:x>=cols-s.left-q.n
  })
 }
+// Keep the new row/wing inside the playable area, clear of fixed HUD controls.
+function revealYard(keys){
+ if(!keys.length)return
+ closeSheet()
+ if(touring)setTour(false)
+ follow=-1;suspendSailing();rescale=false
+ const [top,bot]=padding(),visible=Math.max(140,H-top-bot)
+ const x=keys.map(leftOf),y=keys.map(floorOf)
+ const a=Math.min(...x),b=Math.max(...x)+84,h=Math.min(...y)-54,j=Math.max(...y)+6
+ const middle=168+(s.right-s.left)*42,ext=(s.decks-2)*60
+ baseScale=Math.max(.16,Math.min(W/((4+s.left+s.right)*84+226),visible/(356+ext+upperCloth(s)),3.1))
+ const factor=Math.min(2.3,(W-26)/(b-a+16),(visible-18)/(j-h+16))
+ zoom=Math.max(.8,factor/baseScale)
+ const z=baseScale*zoom,rise=upperCloth(s)*(1-ease((zoom-1)/.64))
+ dx=(middle-(a+b)/2-10)*z;dy=(ext-rise-h-j)*.5*z
+ const empty=keys.filter(k=>s.rooms[k]?.id===-1&&!s.rooms[k].part&&!s.rooms[k].due)
+ yardFlash(empty)
+ toast(empty.length?'新增区域 · 点金边加号建造':'上次扩建的 '+keys.length+' 格已全部使用')
+}
 function yardLimit(side){
  return side==='floor'?Math.min(3,floorLimit-s.decks):side==='left'||side==='right'?Math.min(4,wings-s[side]):0
 }
@@ -8010,7 +8215,7 @@ function yardDefault(prefer=''){
 const yardLabel=(q,done=false)=>(q.side==='floor'?'向下':q.side==='left'?'向左':'向右')+(done?'加了 ':'加 ')+q.n+(q.side==='floor'?' 层':' 列')
 function yardAddress(k,q){
  const [x,y]=gridPos(k)
- return '一二三四五六七八'[y]+'层 '+(x+1+s.left+(q.side==='left'?q.n:0))+' 号'
+ return '一二三四五六七八九十'[y]+'层 '+(x+1+s.left+(q.side==='left'?q.n:0))+' 号'
 }
 function yardCash(){
  let coins=0
@@ -8052,7 +8257,7 @@ function yardResult(d){
  const moreBtn=more?button('yardMore','继续扩建','','blue'):button('tabBuild','布局换位','1','blue')
  const back=button('yardView','查看新舱','','flat')
  const buttons=`${button('yardBegin',place,'','wide')}<div class="twins">${back}${moreBtn}</div>`
- const notes=!more?'<small>已达到 8 层 18 列，全艇共 144 格。</small>':d.resume&&!project?'<small>这张图纸还需更多相连空舱，可继续扩建或重新选图。</small>':''
+ const notes=!more?'<small>已达到 10 层 22 列，全艇共 220 格。</small>':d.resume&&!project?'<small>这张图纸还需更多相连空舱，可继续扩建或重新选图。</small>':''
  return yardPlanBody(info+buttons+notes,floorPlan(),'绿色的「＋」是刚扩好的空舱，点任意一格就能建造。','yardFinished')
 }
 function extensionPlan(){
@@ -8061,7 +8266,7 @@ function extensionPlan(){
  const cols=s.left+s.right+4,slots=cols*s.decks
  if(!side){
   d.quote=null
-  return yardPlanBody(`<div class="yardDone"><strong>已建成 8 层 144 格</strong><span>两翼和下层都已扩至上限</span><small>空舱 ${opened().length} 格，可建造、换位或清理储物间。</small></div><div class="twins">${button('tabBuild','选图建造','0')}${button('tabBuild','布局换位','1','blue')}</div>`,floorPlan(),'最大船体 · 8 层 18 列')
+  return yardPlanBody(`<div class="yardDone"><strong>已建成 10 层 220 格</strong><span>两翼和下层都已扩至上限</span><small>空舱 ${opened().length} 格，可建造、换位或清理储物间。</small></div><div class="twins">${button('tabBuild','选图建造','0')}${button('tabBuild','布局换位','1','blue')}</div>`,floorPlan(),'最大船体 · 10 层 22 列')
  }
  const q=d.quote=expandQuote(s,side,d.n),floor=side==='floor'
  const opts=[['left','向左加列'],['floor','向下加层'],['right','向右加列']]
@@ -8070,7 +8275,7 @@ function extensionPlan(){
   return tabBtn('growDir',off?title.slice(0,2)+'已满':title+'<em>每'+(k==='floor'?'层':'列')+' +'+support+' 格</em>',k,side===k,off)
  }).join('')
  const count=(floor?[1,2,3]:[1,2,3,4]).map(i=>tabBtn('growCount',i+(floor?' 层':' 列'),i,d.n===i,i>yardLimit(side))).join('')
- const intro=`<div class="yardOverview"><b>现有 ${s.decks} 层 ${cols} 列 · ${slots} 格</b>${q.discount?'<span>首层或首列免费</span>':'<small>上限 144 格</small>'}</div>`
+ const intro=`<div class="yardOverview"><b>现有 ${s.decks} 层 ${cols} 列 · ${slots} 格</b>${q.discount?'<span>送 1 层或 1 列</span>':'<small>上限 220 格</small>'}</div>`
  const choices=`<div class="splitRow yardDir">${dir}</div><div class="splitRow yardQty">${count}</div>`
  const result=`<div class="yardTotals"><b>扩至 ${q.height} 层 ${q.width} 列</b><strong>${slots} → ${q.width*q.height} 格</strong></div>`
  const bill=yardBill(q);d.lastBill=bill.key
@@ -8149,30 +8354,35 @@ function handlePlot(el){
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,finish)
 }
-function roomSheet(k){
+function roomSheet(k,viewSpecial=false){
  k=anchor(s,k)
  const r=s.rooms[k],id=r.id
  if(r.due){
-  const t=r.id<0?'正在清理':(r.lv===1?'正在建造':r.salon?'正在改装':'正在升级')+named(r)
+  const t=r.id<0?'正在清理':(r.lv===1?'正在建造':r.refinishing||r.salon&&r.lv===5?'正在改装':'正在升级')+named(r)
   sheet(roomName(k),row(t,'还需 '+sec(r.due)+'，完工后自动开放。','',id<0?thumb(-2):blueprint({...r,due:0},k))+
    button('build','继续布置其他房间','','wide flat'),'build')
   drawPlans();return
  }
  if(id===-2)return sheet('清理储物间',row(roomName(k),'清理需 3 秒。也可以在建造工坊把它与其他舱位一起清理。','',thumb(-2))+litButton('clear','清理 · 55 金币',k,55,'wide')+button('move','移动储物间',k,'wide flat'),'build')
  if(id===-1)return buildSheet(k)
- const next=r.lv<5?{...r,lv:r.lv+1}:{...r,salon:1}
- const full=r.lv===5&&!r.salon,special=!!r.salon
+ const special=!!r.salon,canImprove=r.lv<levelLimit,canFinish=r.lv>=5&&!special
+ const preview=canFinish&&(viewSpecial||!canImprove)
+ const next=preview?{...r,salon:1}:canImprove?{...r,lv:r.lv+1}:null
  const unit=id===2?'电力':'金币',p=plans[id],bonus=combo(s,k),patrons=patronsAt(k)
  const card=(b,n)=>{
   const value=yieldFor({...s,rooms:{...s.rooms,[k]:b}},k)
-  return `<div class="lookCard${n?' plusLv':''}"><b>${b.salon?specials[id]:'Lv.'+b.lv+' · '+finishLabel(b)}</b>${blueprint(b,k)}<small>${b.salon?specialDetail[id]:tierNote(id,b.lv)}</small><small>每轮 ${value} ${unit} · 存 ${cap(b)} 轮</small></div>`
+  const finish=n&&preview?specials[id]:finishLabel(b)
+  const desc=n&&preview?specialDetail[id]:tierNote(id,b.lv)
+  return `<div class="lookCard${n?' plusLv':''}"><b>Lv.${b.lv} · ${finish}</b>${blueprint(b,k)}<small>${desc}</small><small>每轮 ${value} ${unit} · 存 ${cap(b)} 轮</small></div>`
  }
- const u=full?450:r.lv*90
- const levelup=special?'<b class="good">专属内装已完成，每轮收入加成 20%</b>':litButton(full?'renovate':'upgrade',(full?'改装'+specials[id]+' +20%':'升至 Lv.'+(r.lv+1))+' · '+u+' 金币 · 4 秒',k,u,'wide blue')
- const earn=r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<small class="incomeNext">下一轮还需 '+sec(nextPayment(r,now()))+'</small>'
+ const tabs=canFinish&&canImprove?`<div class="roomTiers">${tabBtn('room','等级提升',k,!preview)}${tabBtn('specialPreview','专属改装 +20%',k,preview)}</div>`:''
+ const info=(special||!canImprove)?'<small class="tierStatus">'+(!canImprove?'已达 10 级':'')+(special?(!canImprove?' · ':'')+'专属内装已生效，收益 +20%':' · 还能选配专属内装')+'</small>':''
+ const cost=preview?450:levelCost(r),action=preview?'改装'+specials[id]+' +20%':'升至 Lv.'+(r.lv+1)
+ const levelup=info+tabs+(next?litButton(preview?'renovate':'upgrade',action+' · '+cost+' 金币 · 4 秒',k,cost,'wide blue'):'')
+const earn=r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<small class="incomeNext">下一轮还需 '+sec(nextPayment(r,now()))+'</small>'
  const addon=isOldMini(r)?button('refit','展开为 '+dims(sizes[id])+' · 保留当前等级',k,'wide flat'):''
  const canEdit=r.id!==0||Object.values(s.rooms).filter(r=>r.id===0).length>1
- const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${special?'':'<b>›</b>'+card(next,true)}</div>${levelup}${earn}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${colorBar(k,r)}<div class="roomDetails"><small class="${bonus?'good':''}">${bonus?'搭配生效 · ':''}${comboText(id)}</small>${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
+ const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${next?'<b>›</b>'+card(next,true):''}</div>${levelup}${earn}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${colorBar(k,r)}<div class="roomDetails"><small class="${bonus?'good':''}">${bonus?'搭配生效 · ':''}${comboText(id)}</small>${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
  sheet(named(r)+balanceBar(),body,'build');$('#sheet').classList.add('roomInfo');drawPlans()
 }
 function doStudio(a,b,t){
@@ -8308,14 +8518,11 @@ openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
    openStudio(0,k,{overview:d.overview,added:d.added});break
   }
   case 'yardView':{
-   if(d?.tab!==2||!d.receipt)break
-   closeSheet()
-   const [top,bot]=padding()
-   centerRoom(d.pin,Math.max(.65,Math.min(2.25,W/280,(H-top-bot)/152)))
-   toast(roomName(d.pin)+' · 点发光的空舱建造')
+   if(d?.tab===2&&d.receipt)revealYard(d.receipt.keys)
    break
   }
-case 'room':active='room';arg=k;roomSheet(k);break
+  case 'lastYard':revealYard(recentYard());break
+case 'specialPreview':case 'room':active='room';arg=k;roomSheet(k,a==='specialPreview');break
   case 'hue':{
    const [key,n]=b.split('|'),prior=$('#inner').scrollTop
    colorRoom(s,key,+n);save();roomSheet(key);$('#inner').scrollTop=prior;break
@@ -8325,7 +8532,7 @@ case 'room':active='room';arg=k;roomSheet(k);break
    if(a==='renovate')renovate(s,k,t)
    else improve(s,k,t,a==='boost')
    if(a!=='boost')focusWork(k)
-   commit(a==='boost'?'已开启双倍速度':a==='renovate'?'开始改装 · 已自动收取收益':'升级中 · 已自动收取收益');break
+   commit(a==='boost'?'已开启双倍速度':a==='renovate'?'开始改装 · 已自动收取收益':'正在升至 '+r.lv+' 级 · 已自动收取收益');break
   case 'remove':active='remove';arg=k;sheet('确认拆除','拆除'+named(r)+'会失去等级。将自动收取收益，并退回 '+price(r.id)+' 金币。'+button('delete','确认拆除',k,'wide danger')+button('room','保留设施',k,'wide flat'),'build');break
   case 'delete':demolish(s,k,t);commit('已腾出舱位');break
   default:return false
@@ -8557,7 +8764,8 @@ function market(){
 }
 
 function dock(){
- sheet('船坞 · 涂装与改装','<p>现有 '+s.decks+' 层 '+Object.keys(s.rooms).length+' 格 · 上限 8 层 144 格</p>'+(recentYard().length?'<small>上次扩建'+yardLabel(s.lastYard,true)+'，新增 '+recentYard().length+' 格</small>':'')+button('tabBuild','扩建飞艇 · 加列或加层','2','wide')+
+ sheet('船坞 · 涂装与改装','<p>现有 '+s.decks+' 层 '+Object.keys(s.rooms).length+' 格 · 上限 10 层 220 格</p>'+button('tabBuild','扩建飞艇 · 加列或加层','2','wide')+
+ (recentYard().length?'<button class="yardLocate" data-a="lastYard">定位上次新增的 '+recentYard().length+' 格 · '+yardLabel(s.lastYard,true)+' ›</button>':'')+
 
  `<div class="bar">天色 ${['自动','晴空','夜色'].map((name,i)=>button('light',name,i,s.light===i?'':'flat')).join('')}</div><div class="bar">飞艇名称</div><input id="rename" maxlength="8" aria-label="飞艇名称"><div class="bar">涂装 ${colors.map((c,i)=>`<button aria-label="涂装 ${i+1}" class="swatch ${s.paint===i?'active':''}" style="background:${c[1]}" data-a="paint" data-b="${i}"></button>`).join('')}</div><div class="bar">徽章 ${['星辰','弯月','爱心'].map((a,i)=>button('emblem',a,i,s.emblem===i?'':'flat')).join('')}</div>`+
  trimControls()+button('rename','保存外观','','wide blue'),'dock')
@@ -8565,8 +8773,8 @@ function dock(){
 }
 function book(){
  sheet('航行手册',button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
- '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
- `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。</p><p>相邻指上下左右。点房间可换位、升级，五级后可改装专属内饰。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 10 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
+ '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。上限为 10 层、22 列、220 格。增加床位后，最多可住 88 位旅客。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
+ `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。</p><p>相邻指上下左右。点房间可换位、升级，每间可升到十级。五级起可另选专属改装，增加 20% 收益，继续升级也会保留。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 15 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
   button('demoMode','看麦麦的一天 · 无需视频播放器','','wide blue')+
  button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input type="file" id="file" hidden accept=".json,application/json">'+button('reset','重新开始','','wide flat'),'book')
 }
@@ -8663,7 +8871,7 @@ function run(a,b=''){
    case 'airTour':{
     if(!save()){toast('当前无法保存，暂不跳转。');return}
     const url=new URL(location.href)
-    url.searchParams.set('air','1');url.searchParams.set('size','144');url.searchParams.set('fps','1')
+    url.searchParams.set('air','1');url.searchParams.set('size','220');url.searchParams.set('fps','1')
     location.assign(url.href);return
    }
    case 'demoMode':{if(!save()){toast('存档未写入，暂不跳转。请先从航行手册下载备份。');return}const url=new URL(location.href);url.searchParams.set('demo','1');location.assign(url.href);return}
@@ -8678,7 +8886,7 @@ function run(a,b=''){
    case 'import':{
     pendingSave=null
     let input=$('#file');input.value=''
-    input.onchange=async()=>{try{let file=input.files[0];if(!file)return;if(file.size>100000)throw Error()
+    input.onchange=async()=>{try{let file=input.files[0];if(!file)return;if(file.size>256000)throw Error()
       const a=JSON.parse(await file.text())
       if(input.isConnected===false||$('#overlay').hidden||!checkOwner())return
       if(!valid(a))throw Error()
