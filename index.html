@@ -1946,7 +1946,8 @@ function actionFrame(x,y,p,t,loc){
 function drawPeople(s,t,quiet=false){
  cachePortraits=separateLayers&&scale*d<=2.60&&s.guests.length>=18
  const list=manifest(s).slice()
- const weight=p=>p.i===follow?4:p.mode==='use'?0:p.mode==='queue'?1:2
+ // The corridor stays in front of the beds and tables, even when following a seated guest.
+ const weight=p=>p.mode==='use'?(p.i===follow?1:0):p.i===follow?4:p.mode==='queue'?2:3
  list.sort((a,b)=>weight(a)-weight(b))
  for(let p of list){
   let i=p.look??p.i,mode=p.mode
