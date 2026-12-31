@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#659cb0"><meta name="inn-edition" content="956062585dee2df1">
+<meta name="theme-color" content="#659cb0"><meta name="inn-edition" content="dd719cec34c21304">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="云上旅馆">
 <meta name="mobile-web-app-capable" content="yes">
@@ -790,6 +790,15 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 .datePlace14 small{font-size:12px;color:#d0eada;display:block;margin-top:3px}
 .datePlace14:active{background:#ac6248}
 @media(max-height:480px){.airShow #filmMenu{max-height:calc(100dvh - 139px)}}
+.bedSelect15{margin:12px 0 6px;padding:9px 10px 10px;border:1px solid #bba8817d;border-radius:15px;background:#ebddbf94}
+.caption15{display:flex;align-items:center;justify-content:space-between;color:#385352;line-height:1.4}
+.caption15 small{font-size:12px;margin:0;color:#605747}
+.bedSelect15 section{display:flex;gap:7px;padding-top:6px}
+.choiceBed15{flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:start;gap:3px;padding:4px 2px;border:2px solid #c5b192;border-radius:10px;line-height:1.43;font-size:13px;background-color:#fff3d4;color:#405653}
+.choiceBed15[aria-pressed=true]{border-color:#28756f;background-color:#d3ecdc;color:#15524f;box-shadow:0 1.5px #28756f}
+.choiceBed15 canvas.bedSample15{width:100%;max-width:150px;height:55px;object-fit:contain;border-radius:5px}
+@media(max-width:365px){.choiceBed15{font-size:12px}.bedSelect15{padding-inline:5px}.bedSelect15 section{gap:4px}}
+@media(max-height:520px){.choiceBed15 canvas.bedSample15{height:44px}.bedSelect15{margin-top:7px}}
 
 #pocketBadge14{display:flex;align-items:center;gap:.72em;padding:12px 14px;background:#e6dac3;color:#554435;border-radius:14px;margin-bottom:11px;text-align:left;font-size:14px}
 #pocketBadge14.ok{background:#d5ecd5;color:#155648}
@@ -799,6 +808,28 @@ input{padding:8px;width:100%;border-radius:9px;background:#fffbeb;user-select:te
 #pocketSteps14 li+li{margin-top:6px}
 #pocketSteps14 li::marker{color:#247268;font-weight:800}
 #pocketNote14{display:block;line-height:1.6;font-size:12.6px;margin:10px 1px;color:#69533e}
+html{overflow:hidden;overscroll-behavior:none}
+body.quarter15{position:absolute;top:0;left:0;transform-origin:0 0}
+.orientation15{padding:11px 0 5px;text-align:left;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.orientation15>div:first-child{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.orientation15 small{margin:0;display:inline;font-size:12px;color:#556660}
+.select15{background:#e9dcc1;border:1px solid #cdb68c;padding:3px;display:grid;grid-template-columns:repeat(3,1fr);border-radius:13px;gap:3px}
+.select15 button{min-height:40px;line-height:1.25;font-size:14px;border-radius:10px;color:#405648}
+.select15 button[aria-pressed=true]{background:#246c70;color:#fff7d7;box-shadow:0 2px 2px #41331838}
+@media (min-width:520px) and (max-height:580px){
+ header{left:max(10px,calc(env(safe-area-inset-left) + 4px));right:max(10px,calc(env(safe-area-inset-right) + 4px))}
+ body:not(.tour) #guests{left:max(10px,calc(env(safe-area-inset-left) + 4px));bottom:calc(var(--bottom) + 69px)}
+ body:not(.tour) #hint{bottom:calc(var(--bottom) + 4px);left:max(10px,calc(env(safe-area-inset-left) + 4px))}
+ .zoom{bottom:calc(var(--bottom) + 8px);right:max(10px,calc(env(safe-area-inset-right) + 4px))}
+ footer nav{max-width:calc(100vw - 225px)}
+ #destination{top:var(--top)}
+ #sheet #inner{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .orientation15{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+ .orientation15 small{display:none}
+ .select15{flex:auto}
+ .select15 button{min-height:35px}
+}
+.portraitStage #flip15{position:fixed;top:6px;left:10px;color:#f8e1b9;z-index:2;padding:4px 11px;background:#234c53;border-radius:12px;font-size:14px}
 </style></head>
 <body>
 <span hidden id="rateMeter"></span><div id="scenery" aria-hidden="true"><canvas id="skyView"></canvas><div id="airBands"></div><div id="bodyLayer"></div><div id="cabinPlane" aria-hidden="true" hidden></div></div>
@@ -1107,6 +1138,7 @@ function validLots(s){
   if(!r||typeof r!=='object'||Array.isArray(r))return false
   if(r.id>=15&&(!sizes[r.id]||sizes[r.id][0]*sizes[r.id][1]>1&&r.full!==1))return false
   if(r.hue!==undefined&&(!Number.isInteger(r.hue)||!colourways[r.hue]||r.id<0))return false
+  if(r.bearing!==undefined&&(!sleepingRoom15(r.id)||!Number.isInteger(r.bearing)||r.bearing<1||r.bearing>choices15(r.id)))return false
   if(r.variant!==undefined&&(!Number.isInteger(r.variant)||r.variant<0||r.variant>2))return false
   if(r.salon!==undefined&&(r.salon!==1||r.id<0||r.lv<5))return false
   if(r.part!==undefined){
@@ -2614,13 +2646,305 @@ function roomPalette(id,lv=1){
  return [mix(a,['','#ffffff','#fff3ce',d,b,'#fff5c4'][lv]||a,[0,.02,.2,.28,.25,.14][lv]),mix(b,'#241f36',lv>=4?.3:.05),
   lv>=4?'#f7c770':c,lv===2?mix(d,c,.26):lv>=4?mix(d,b,.27):d,mix(e,b,lv>=4?.46:.11)]
 }
+// Bed position belongs to the room. Suggestions vary by hull column and deck.
+// The logical reservation stays attached to its slot, including while asleep.
+function joinBeds15(id){return id===0||id===11||id===23||id===30||id===35||id===37}
+function joinAt15(r){
+ if(r.id===11&&r.full)return 78
+ if(r.id===23||r.id===35)return 84
+ if(r.id===30||r.id===37)return 126
+ return 42
+}
+function pillow15(p){
+ const a=partyFor(p)
+ return a?.type===2?p.i-a.first:p.slot?1:0
+}
+function choices15(id){return id===27||id===28||id===29?2:3}
+function sleepingRoom15(id){return id===0||id===11||id===23||id===27||id===28||id===29||id===30||id>=35&&id<=37}
+function angle15(r,k){
+ if(!r||!sleepingRoom15(r.id))return 0
+ if(r.bearing>=1&&r.bearing<=choices15(r.id))return r.bearing
+ if(!k||!posByBay[k])return r.id===36?3:1
+ const [x,y]=posByBay[k],n=choices15(r.id)
+ return 1+((Math.floor(x/span(r)[0])+y+(r.id===35?2:0))%n+n)%n
+}
+function flipHead15(r,k,j){
+ const way=angle15(r,k),id=r?.id
+ if(id===27||id===28||id===36)return way===2
+ if(way===3)return false
+ let right=id===0||id===11&&!r?.full?j===1:id===37?j!==0:id===30?j>=2:j===2
+ return way===2?!right:right
+}
+function personAngle15(p){return typeof s==="undefined"?0:angle15(s?.rooms?.[p.key],p.key)}
+function flipNap15(p){return typeof s==="undefined"?false:flipHead15(s?.rooms?.[p.key],p.key,p.slot)}
+function layoutNames15(r){
+ if(r.id===36)return ['床头靠左','床头靠右','花窗双人床']
+ if(r.id===27)return ['右边书桌','左边书桌']
+ if(r.id===28)return ['右侧爬梯','左侧爬梯']
+ if(r.id===29)return ['迎风吊床','背风吊床']
+ if(r.id===35)return ['环抱小屋','向内相望','并排树屋']
+ if(r.id===37)return ['围坐舷窗','头靠地图','并排舷窗']
+ if(r.id===23)return ['外侧枕席','内侧枕席','朝窗榻榻米']
+ return ['枕头朝外','枕头朝内','床尾朝前']
+}
+function chooseBeds15(k,r){
+ if(!sleepingRoom15(r.id))return ''
+ const o=angle15(r,k)
+ return '<div class="bedSelect15"><div class="caption15"><b>床位朝向</b><small>点图切换 · 免费</small></div><section>'+
+ layoutNames15(r).map((label,i)=>'<button class="choiceBed15" data-a="orientBed" data-b="'+k+'|'+(i+1)+'" aria-pressed="'+(o===i+1)+'">'+blueprint({...r,bearing:i+1},k,'bedSample15')+'<span>'+label+'</span></button>').join('')+'</section></div>'
+}
+function setBed15(k,n){
+ const r=s.rooms[k]
+ if(!r||r.due||!sleepingRoom15(r.id)||!Number.isInteger(n)||n<1||n>choices15(r.id))return
+ const old=r.bearing
+ if(old===n)return
+ r.bearing=n
+ if(!save()){
+  if(old===undefined)delete r.bearing
+  else r.bearing=old
+  return
+ }
+ invalidateLayout(s.rooms)
+ const prior=$('#inner').scrollTop
+ roomSheet(k)
+ $('#inner').scrollTop=prior
+}
+// Rooms with an end-on bed use an upright pillow and a deep quilt. Side rooms
+// retain the transverse berths, with a reading light at each actual pillow.
+function upwardBed15(x,y,v,b,c,lux,child=false,mat=false){
+ const d=mat?1.4:0
+ g.save();g.translate(x,y+d)
+ const white='#fff5df',h=child?2.6:0
+ oval(0,2.5,13.7,2.47,'#2a1b2744')
+ if(!mat){
+  for(const i of [-1,1]){
+   box(i*10.3-1.15,.25,2.3,4,b,.73)
+   box(i*11.4-1.19,-21,2.38,21,b,.89)
+   disk(i*11.4,-21,1.48,c)
+  }
+  box(-11.77,-21+h*.4,23.54,18,b,4.6,timber,.61)
+  box(-10.48,-19.87+h*.4,20.96,15,c,4)
+  box(-9.5,-19+h*.4,19,13.5,mix(v,white,.35),3.65)
+  if(lux||child){oval(0,-20,5.1,2.1,b);gleam(0,-20,1.65,c)}
+ }
+ box(-12.05,-16.71+h,24.1,18.3-h,white,2.43,b,.56)
+ box(-8.05,-17.77+h,16.1,8.93,'#efd7b0',2.6)
+ box(-7.72,-18.22+h,15.44,8.13,white,2.58,'#dbbd8d',.39)
+ for(const d of [-1,1])rect(d*6.12,-16.9+h,.69,5.53,'#ead0a7')
+ box(-12.03,-10.33+h*.39,24.06,13.26-h*.39,v,1.88,b,.65)
+ for(let i=-2;i<=2;i++){
+  line(i*4.4,-7,i*4.8,1,'#fff4da42',.79)
+  if(lux&&i%2)gleam(i*5,-3.22,1.23,c)
+ }
+ box(-11.93,-10.94+h*.39,23.86,3.75,white,1.62)
+ rect(-11.23,-8.11+h*.39,22.46,.55,'#e4bf8c')
+ if(child){teddy9(0,-3.25,.5)}else if(mat)blossom(0,-3.35,2.35,c);else gleam(0,-3.33,2.3,mix(c,white,.42))
+ if(!mat){box(-12.07,1.46,24.14,2.4,b,.7);rect(-11.2,1.77,22.4,.54,c)}
+ g.restore()
+}
+function sideLamp15(x,y,c,v){
+ const m='#fff3c8'
+ rect(x-.53,y-5,1.06,6,timber);oval(x,y+1,2.41,.59,timber)
+ haze(x,y-4.6,6.9,'#ffcc7b74')
+ poly(v,x-3.54,y-2.72,x-2.12,y-7.62,x+2.12,y-7.62,x+3.54,y-2.72)
+ rect(x-3.5,y-3,7,1.14,c);oval(x,y-2.06,1.24,.71,m)
+}
+function bedroomBase15(r,w,h){
+ const [a,b,c,v,f]=fabric,top=mix(a,vanilla,.22)
+ box(0,0,w,h,b)
+ rect(1.86,3,w-3.72,42,grad(3,42,mix(a,b,.4),top,a))
+ for(let X=4;X<w-2;X+=6.88){
+  rect(X,5,.82,26,'#ffffff36');rect(X+1,5,.51,26,'#3f263929')
+ }
+ box(2,h-31,w-4,17,b,1)
+ for(let X=4;X<w-11;X+=10)box(X,h-28,8.21,10,'#ffffff15',.96,'#fff9c52a',.49)
+ rect(1,h-31,w-2,1.37,c)
+ rect(2,h-17,w-4,12,grad(h-17,h-4,mix(f,b,.42),mix(f,vanilla,.29),f))
+ for(let y=h-16;y<h-4;y+=3.55)line(3,y,w-3,y,b+'75',.52)
+ for(let i=0;i<3;i++)for(let x=4+i%2*9;x<w-5;x+=21)line(x,h-16+i*3.5,x-1,h-13+i*3.5,b+'65',.5)
+ rect(0,3,w,1.26,c);rect(0,h-6,w,1.23,c)
+}
+function seaRooms15(r,k,w,h,style){
+ const [a,b,c,d,f]=fabric,v=fabric.linen||cabColor(r.id,style),plan=angle15(r,k),front=plan===3
+ const at=r.full?[28,78,128]:[25,56],mid=w===84?40.5:79,glassR=moonlight?'#e5bc71':'#f5e9bd'
+ if(front){
+  studioVista(9,7,w-18,19,b,1)
+  for(const i of [-1,1]){
+   const x=i<0?7:w-12
+   box(x,6,5,22,v,1.47);line(x+1.2,6,x+1.2,27,'#ffffff4c',.8);rect(x-.5,17,6,2,c)
+  }
+  for(let x=11;x<w-7;x+=6.7){box(x-1.6,6,7,3.9+(x%2)*.62,mix(v,b,.21),1.62)}
+  for(let j=0;j<at.length;j++){
+   const x=at[j]
+   oval(x,48.73,14.44,3.98,b);oval(x,48.3,13.22,3.23,c);oval(x,48.3,12.54,2.56,v)
+   upwardBed15(x,44,v,b,c,!!r.salon||r.lv>=3)
+  }
+  for(const x of r.full?[53,103]:[40.5]){
+   box(x-3.27,34,6.54,10,b,1)
+   for(let y=35;y<42;y+=3.72){rect(x-2.47,y,4.94,3.14,'#bb8252');disk(x,y+1.54,.51,c)}
+   box(x-3.75,33,7.5,1.77,c,.5);sideLamp15(x,31.5,c,'#ef9c57')
+  }
+  if(r.id===11)for(let x=18;x<w-14;x+=16)ivy(x,6,4.5,.91)
+  sprig(w-7.64,49,.86)
+ }else{
+  for(let j=0;j<at.length;j++){
+   const x=at[j],flip=flipHead15(r,k,j)
+   if(plan===2){
+    ring(x,16.87,10.5,b,c,.85);ring(x,16.86,8.93,c,b,.68)
+    disk(x,16.89,7.9,grad(9,24,moonlight?'#3d507b':'#88bfc9',moonlight?'#9c83a6':'#f6e5bc'))
+    disk(x+(flip?3.42:-3.42),14.71,2.37,glassR)
+    oval(x-.5,19.34,5.8,.71,'#fff1de99')
+    line(x-7.44,16.71,x+7.44,16.71,b,.78);line(x,9.21,x,24.05,b,.65)
+    for(let i=0;i<8;i++)disk(x+9.38*cos(i*pi/4),16.84+9.38*sin(i*pi/4),.53,vanilla)
+   }else glass(x-(r.full?13.5:10),8,r.full?27:20,17,true)
+   g.save();g.translate(x,0);if(flip)g.scale(-1,1)
+   bed(-13.5,44,v);oval(-9,36,4.4,5.46,'#fff4de')
+   box(-14.57,26.27,2,19.65,b,.97);disk(-13.54,26.38,1.42,c)
+   for(const y of [48.54,50.14])oval(8.54,y,2.56,.76,style===0?'#d28754':'#f3c681')
+   g.restore()
+   if(r.id===11){for(let i=0;i<4;i++){const X=x-10+6.46*i;ivy(X,5,2.81+i%2,.84);blossom(X,7.24+sin(i*3.8),1.55,i%2?'#f79994':vanilla)}}
+  }
+  if(plan===1)wallClock(mid,15.6)
+  else{for(const x of r.full?[53,103]:[mid]){framed(x-6,10);line(x-6,10,x,6,b,.72);line(x,6,x+6,10,b,.72)}}
+  for(const x of r.full?[53,103]:[mid]){
+   box(x-2.84,37.2,5.68,7.5,b,1);box(x-2.29,38,4.58,3.48,c,.46);disk(x,39.56,.62,timber)
+   sideLamp15(x,36.2,c,plan===2?'#e7954d':'#e9b464')
+  }
+  if(plan===2){
+   for(const x of [7,w-7]){
+    box(x-2.5,31,5,13,b,.91)
+    for(let j=0;j<3;j++)rect(x-1.96,33+j*3.66,3.93,2.88,mix(c,b,.31))
+    bouquet(x,31)
+   }
+  }else sprig(w-7.66,49,.79)
+ }
+}
+function frontNap15(x,y,p,t,pose){
+ const q=pose.progress,id=p.id,i=p.look??p.i,r=s.rooms[p.key],kid=!!wardrobe[i]?.child
+ const rest=interval01(q,id>=35?.163:id===0||id===11?.065:.116,.854,.086)
+ if(id>=35&&q<.173){windDown(p,x,y,i,t,pose);tidyBed(x,y,p,t,pose);return}
+ if(id===23&&q<.112){drink(x,y,i,p.slot===2?-1:1,clamp01(q/.105),true);return}
+ const face=p.slot%2?-1:1,turn=interval01(q,.434,.626,.095)
+ const flex=interval01(q,.895,.958,.032),snore=sin(t*1.98+i)
+ const low=floorOf(p.key)-8.8+(id===23?1.5:0)+(kid&&id===35?2.26:0)
+ const level=y+(low-y)*rest+.45*snore*rest
+ const a=outfit(i)
+ g.save();g.translate(x+face*turn*.92,level-1.97*rest)
+ if(rest>.01){g.beginPath();g.rect(-13.2,-29,26.4,30.4-8.2*rest);g.clip()}
+ portrait(0,0,i,0,1,face,rest>.47,{sit:pose.settled>.5,bare:rest>.004||flex>.08,tilt:.07+.16*rest+.22*turn-.31*flex,held:true,shut:flex>.47})
+ for(const dir of [-1,1]){
+  const elbow=dir*(4.87+1.43*flex)
+  stroke(a,2.3,dir*3,-8.24,elbow,-6.5-6.42*flex,dir*5.5,-5-11.7*flex)
+  disk(dir*5.5,-5-11.7*flex,1.29,skinOf(i))
+ }
+ g.restore()
+ if(rest>.04){
+  g.save();g.globalAlpha=rest
+  g.translate(x,low-9.93+snore*.47)
+  const col=surfaceColour(r,p.key),side=face*(2.7+turn)
+  curve('#fff5de',3.6,-10,.61,-5,-.54,4,-1.28,10,.47)
+  oval(side,-.27,1.79,1.15,skinOf(i))
+  if(kid)teddy9(-side,2.37,.7)
+  else{
+   for(const n of [-1,1]){
+    const pos=n*2.2-5.67
+    oval(pos,15.07,2.11,1.09,'#482e344f')
+    oval(pos,14.65,1.86,1.09,vanilla);box(pos-1.49,12.62,3.18,2.42,col[3],.75)
+   }
+  }
+  if(rest>.92){
+   const m=(.5*t+i*.17)%1
+   g.globalAlpha=sin(m*pi)*.83;g.fillStyle=vanilla;g.textAlign='center';g.font='bold '+(4+3*m)+'px sans-serif'
+   g.fillText('z',8.6*face+1.35*turn,-8-13*m)
+  }
+  g.restore()
+ }
+}
+// Two overlapping pillows in depth. Either partner can arrive or wake first.
+// The quilt and carved short end belong to the bed, the hands to the guests.
+function sideKing15(x,y,v,b,c,way,lux,converted=false){
+ g.save();g.translate(x,y);if(way===2)g.scale(-1,1)
+ if(converted){
+  box(-32.92,-17.4,65.84,21.78,b,3);box(-32,-16.5,64,20.1,'#b67f58',2.67)
+ }
+ const col=mix(v,'#9a4054',.23),white='#fff4dd'
+ oval(0,3.7,32.5,3.7,b);oval(0,3.25,31.5,3.42,c);oval(0,3.2,30,2.78,mix(v,white,.17))
+ for(const i of [-1,1])box(21*i-1.5,1,3,4.69,b,.78)
+ box(-25.8,-22.84,50.1,23.55,b,3.4,timber,.73)
+ box(-24.51,-21.6,48.3,21.3,mix(c,v,.55),2.51)
+ box(-26.31,-24.25,6.95,26.8,b,2.18)
+ rect(-25.53,-22.4,1.32,23,c);box(-24,-24,3.25,25,mix(c,v,.56),.87)
+ for(const y of [-24,-2]){disk(-23.16,y,2.11,c);disk(-23.7,y-.58,.92,white)}
+ box(-22.3,-19.15,46.75,19.84,white,2.4,b,.54)
+ for(const i of [0,1]){
+  g.save();g.translate(-14.1+i*8.6,-17.32+i*10.24);g.rotate(-.22)
+  box(-6.53,-5.46,13.32,12.78,'#e8bc92',2.81);box(-6.31,-5.56,12.96,11.82,white,2.7)
+  line(-4.69,-4.5,-4.69,5,'#edd6ad',.68)
+  g.restore()
+ }
+ box(-3.73,-19.52,28.33,22.26,col,2.21,b,.79)
+ poly(col,-5.29,-19.37,5.6,-19.37,5.6,2.12,-1,2.12)
+ for(let j=0;j<4;j++){
+  const x=5.63+j*4.68
+  line(x,-18.92,x+2,1.1,'#ffedb843',.89)
+  if(lux)for(let h=0;h<2;h++)gleam(x+1,-14+h*7.61,1.29,'#ffe7ad')
+ }
+ curve(white,4.18,-5.91,-17.78,-4.8,-10.61,.45,-9.8,1.9,.32)
+ curve('#e9c493',.62,-4.18,-18,-3.19,-10.82,2.18,-9.63,3.51,.24)
+ box(-24.73,1.52,49.2,2.1,b,.91);rect(-23.8,1.86,47.45,.54,c)
+ box(21.82,-6.11,3.2,9,b,.96);disk(23.42,-6.13,2.12,c)
+ blossom(13.35,-7.59,3.25,white);disk(13.35,-7.59,1.36,c)
+ box(-34.5,-8,8.4,10,b,1.33);box(-34.91,-9.4,9.23,2.1,c,.47);disk(-30.36,-4.14,.83,c)
+ sideLamp15(-30.34,-10.63,c,'#fba361')
+ box(26.51,-6.6,7.6,8,b,1);rect(26.59,-6.62,7.33,1.15,c);bouquet(30,-6.39)
+ g.restore()
+}
+function sideDream15(x,y,p,t,pose,way){
+ const q=pose.progress,i=p.look??p.i,dir=way===1?1:-1
+ const pair=duetMate14(p),mate=pair?Math.min(q,1-pair.timer/duration[p.id]):0
+ const row=way===1?pillow15(p):1-pillow15(p)
+ const roll=interval01(q,.15+(row?.018:0),.823+(row?.021:0),.119)
+ if(roll<.006){doubleNight14(x,y,p,t,pose);return}
+ const hand=interval01(mate,.5,.61,.111)*roll,lean=interval01(mate,.264,.638,.125)*roll
+ const cx=leftOf(p.key)+doubleCenter14(p),bottom=floorOf(p.key)-9.4
+ const u=(x-cx)*dir,breath=.41*sin(2.04*t+i)
+ const hx=u+((-14.6+10.19*row+lean*(row?-1.06:2.57))-u)*roll
+ const hy=y-bottom-14.42+(-3.8+row*10.24+.65*lean+breath)*roll
+ const gaze=dir*(row?-1:1)
+ g.save();g.translate(cx,bottom);g.scale(dir,1)
+ g.save()
+ if(roll>.08){
+  g.beginPath();g.rect(-32,-34,65-((row?34.2:40.4)*roll),39);g.clip()
+ }
+ g.translate(hx,hy);g.rotate(-roll*(1.08+.12*lean))
+ g.translate(0,14.22)
+ portrait(0,0,i,0,1,gaze,roll>.55&&hand<.7,{bare:roll>.24,sit:true,held:true,tilt:.113*lean+.09*breath})
+ g.restore()
+ if(roll>.02){
+  g.globalAlpha=roll
+  const y0=-13.81+10.71*row+breath,edge=-3.87+5.21*row
+  curve('#fff5df',2.78,edge-1.08,y0-3.34,edge-1.3,y0+1,edge+.8,y0+1.18,edge+2,y0+4.01)
+  const f=hand*(row?-1:1),X=edge+1.27+1.75*hand
+  stroke(outfit(i),2.42,edge-2,y0,edge+.8,y0+2*f,X,y0+4.81*f)
+  oval(X,y0+4.81*f,1.59,1.14,skinOf(i))
+  if(!row&&lean>.62){
+   const m=(.45*t)%1
+   g.globalAlpha=sin(m*pi);g.fillStyle=vanilla;g.font='bold '+(4+3*m)+'px sans-serif';g.textAlign='center'
+   g.translate(-14,-26.72-6.8*m);g.scale(dir,1);g.fillText('z',0,0)
+  }
+ }
+ g.restore()
+}
 function roomIllustration(r,k,night=false){
  const [cols,rows]=span(r),w=cols*84,h=60*rows,id=r.id,lv=r.lv||1
  const style=[0,1,11,12].includes(id)?hereStyle(r,k):0
  const oldMoon=moonlight,oldFabric=fabric
  moonlight=night;fabric=surfaceColour(r,k);if(r.lv>=2||r.hue)fabric.linen=fabric[3]
  g.save();g.beginPath();g.rect(0,0,w,h);g.clip()
- if(id===-1)looseBay(k,night);else if(id>=35)groupInterior(r,w,h,k);else if(id>=17)newInterior(r,w,h,k);else if(!r.full)salon(id,style)
+ if(id===-1)looseBay(k,night)
+ else if(id===0||id===11){bedroomBase15(r,w,h);seaRooms15(r,k,w,h,style)}
+ else if((id===27||id===28)&&angle15(r,k)===2){g.save();g.translate(w,0);g.scale(-1,1);newInterior(r,w,h,k);g.restore()}
+ else if(id>=35)groupInterior(r,w,h,k);else if(id>=17)newInterior(r,w,h,k);else if(!r.full)salon(id,style)
  else if(id===15)conservatory(r,w,h)
  else if(id===16)canalVillage(r,w,h)
  else grandSalon(r,w,h,style)
@@ -3535,10 +3859,10 @@ function kingBed14(x,y,shade,frame,trim,lux,converted=false){
 }
 function shared14(p){
  if(p.id===36)return true
- return (p.id===0||p.id===11)&&partyFor(p)?.type===2&&s.guests[p.i]===p
+ return joinBeds15(p.id)&&partyFor(p)?.type===2&&typeof s!=="undefined"&&s.guests[p.i]===p
 }
-function doubleCenter14(p){return p.id===11&&p.grand?78:42}
-function doubleSpot14(p){return doubleCenter14(p)+(p.slot===0?-11:11)}
+function doubleCenter14(p){return joinAt15(s.rooms[p.key]||{id:p.id,full:p.grand})}
+function doubleSpot14(p){return doubleCenter14(p)+(pillow15(p)?11:-11)}
 function duetMate14(p){
  const a=partyFor(p)
  return a?.type===2?nearbyGuest(p,1-(p.i-a.first)):null
@@ -3556,7 +3880,7 @@ function coupleLine14(p,q){
  return '翻个身，慢慢醒来'
 }
 function doubleNight14(x,y,p,t,pose){
- const q=pose.progress,i=p.look??p.i,dir=p.slot?-1:1
+ const q=pose.progress,i=p.look??p.i,dir=pillow15(p)?-1:1
  const partner=duetMate14(p),has=!!partner,lead=has&&p.i<partner.i
  const rel=has?Math.min(q,1-partner.timer/duration[p.id]):q
  const home=floorOf(p.key)-8.35,breath=sin(2.06*t+i)*.37
@@ -3710,17 +4034,23 @@ function groupInterior(r,w,h,k){
  if(!roses)for(const x of beds){
    oval(x,48,roses?17:21,4.58,b);oval(x,47.6,roses?16:20,4.09,c)
    oval(x,47.58,roses?15.28:19.12,3.35,v);oval(x+.5,44,15.63,3.02,'#32243256')
-   if(family&&x===beds[1])treeCradle14(x,45,v,b,c)
+   if(angle15(r,k)===3)upwardBed15(x,44,v,b,c,lux||lv>=2,family&&x===beds[1])
    else{
-    const reversed=x===beds[2]||travel&&x===beds[1]
+    const reversed=flipHead15(r,k,beds.indexOf(x))
     if(reversed){g.save();g.translate(x*2,0);g.scale(-1,1)}
-    bed(x-13.5,45,v)
+    if(family&&x===beds[1])treeCradle14(x,45,v,b,c)
+    else{
+     bed(x-13.5,45,v)
+     box(x-14.7,27.13,2.13,19.25,b,.96);disk(x-13.68,27.26,1.54,c)
+     if(travel)sideLamp15(x-18.76,42,c,'#cc8455')
+    }
     if(reversed)g.restore()
    }
    for(let z=0;z<3;z++)if(family)gleam(x+1.5+z*4,38.3+z%2*3.2,1.33,c)
  }
  if(roses){
-  kingBed14(42,45,v,b,c,lux||lv>=2)
+  if(angle15(r,k)===3)kingBed14(42,45,v,b,c,lux||lv>=2)
+  else sideKing15(42,45,v,b,c,angle15(r,k),lux||lv>=2)
   for(let j=0;j<8;j++)oval(10+(j*9.52)%60,49+2*sin(j*3.24),1.03,.54,'#ffd1b3')
  }else if(family&&lv>=2){
   for(let x of [56,112]){
@@ -3866,7 +4196,7 @@ function windDown(p,x,y,i,t,pose){
 function groupBedtime(x,y,i,p,pose,t){
  const q=pose.progress,id=p.id,child=!!wardrobe[i]?.child
  if(q<.173){windDown(p,x,y,i,t,pose);tidyBed(x,y,p,t,pose)}
- else turnedBed14(x,y,p,t,pose,p.slot===2||id===37&&p.slot===1)
+ else turnedBed14(x,y,p,t,pose,flipNap15(p))
  if(child&&q>.212&&q<.871){
   const a=sin(t*1.9+i)
   g.save();g.translate(x-1.2,y+6+a*.56);g.rotate(-.24);teddy9(0,0,.72);g.restore()
@@ -4028,11 +4358,18 @@ function newInterior(r,w,h,k){
   }
   for(let [slot,X] of centres.entries()){
    if(id===29){
+    const dir=flipHead15(r,k,slot)?1:-1
+    oval(X+dir*11,Y-14.28,6.21,3.36,vanilla)
+    line(X+dir*21,Y-25.6,X+dir*21,Y-20.12,b,1)
+    disk(X+dir*21,Y-20,1.98,'#ffca73')
     for(let i of [-1,1])line(X+24*i,Y-28,X+12*i,Y-12,c,1)
     curve(b,6.2,X-18,Y-17,X-5,Y-3,X+8,Y-3,X+19,Y-17)
     curve(v,4.1,X-18,Y-17,X-5,Y-4,X+8,Y-4,X+19,Y-17)
     continue
    }
+   if((id===23||id===30)&&angle15(r,k)===3){upwardBed15(X,44,v,b,c,lux||lv>=2,false,id===23);continue}
+   const turn15=(id===23||id===30)&&flipHead15(r,k,slot)
+   if(turn15){g.save();g.translate(X*2,0);g.scale(-1,1)}
    let y=Y-(id===28?slot*21.1:0),B=id===23||id===28?7.4:10.36
    if(id!==28)oval(X,y-2,19,1.73,shadow)
    if(id!==23)box(X-18,y-B-8.9,5,B+6.91,b,1.35,c,.46)
@@ -4043,6 +4380,7 @@ function newInterior(r,w,h,k){
    box(X-3,y-B-6.2,3.8,10.55,c,.75)
    for(let i=0;i<3;i++)line(X+4+i*4,y-B-4.22,X+4+i*4,y-B+3.66,'#fff1d363',.53)
    if(id===30)gleam(X+8,y-B-1,2.22,vanilla)
+   if(turn15)g.restore()
   }
  }else if(id===24){
   for(let x=12;x<164;x+=9)gleam(x,11+sin(x*6)*3,1.43,[c,v,'#5eeee6'][Math.floor(x/9)%3])
@@ -4232,7 +4570,7 @@ function newAmbient(r,k,t,guests){
    let shade=0
    for(let p of guests){const a=p.timer/duration[id];shade=Math.max(shade,ease((a-.133)/.079)*ease((.89-a)/.085))}
    g.save();g.globalAlpha*=shade*.36;rect(2,5,w-4,h-9,'#1b2850');g.restore()
-   for(let x of seats)haze(x-11,h-29,10,'#ffbf607d')
+   for(let j=0;j<seats.length;j++)haze((id===27||id===28)&&angle15(r,k)===2?60:seats[j]+(flipHead15(r,k,j)?11:-11),h-29,10,'#ffbf607d')
   }
   if(id===30){
    for(let j=0;j<4;j++){
@@ -6634,7 +6972,7 @@ function inlaidFloor(it,r,night){
  delete it.palette
 }
 let pendingHull=null
-const paintCode=r=>((r.roomParty==null?0:r.roomParty+1)*131072+(r.due?0:r.id+3)*2048+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
+const paintCode=r=>((r.bearing||0)*33554432+(r.roomParty==null?0:r.roomParty+1)*131072+(r.due?0:r.id+3)*2048+r.lv*128+(r.hue||0)*16+(r.variant??3)*4+(r.salon?2:0)+(r.full?1:0))
 function sameInterior(cache,s,l,r,tracked=false){
  if(!cache||cache.rooms!==s.rooms||cache.l!==l||cache.r!==r||cache.decks!==s.decks||cache.paint!==s.paint||cache.mark!==s.emblem||cache.trim!==s.trims)return false
  const plan=layoutFor(s)
@@ -8545,15 +8883,15 @@ function sim(s,dt){
    const room=s.rooms[p.key],capHere=bayCapacity(p.id,room)
    let slot=capHere,distance=Infinity
    const reserved=s.invites?bookingPlace(s,p,p.key,occupied):undefined
-   const priority=p.id===10&&room.full&&reserved==null?(p.i+s.happy)%3:(p.id===0||p.id===11)&&partyFor(p)?.type===2?p.i-partyFor(p).first:reserved??p.place
+   const priority=p.id===10&&room.full&&reserved==null?(p.i+s.happy)%3:joinBeds15(p.id)&&partyFor(p)?.type===2?p.i-partyFor(p).first:reserved??p.place
    for(let j=0;j<capHere;j++)if(!(occupied&(1<<j))){
     const a=priority===j?-1:Math.abs(leftOf(p.key)+seatOffset(room,j)-p.x)
     if(a<distance){slot=j;distance=a}
    }
    if(slot<capHere&&!ahead&&!holdForParty(s,p)){
     p.slot=slot;p.goal=leftOf(p.key)+seatOffset(room,slot);p.mode='enter'
-     if((room.id===0||room.id===11)&&partyFor(p)?.type===2){
-      p.goal=leftOf(p.key)+(room.full?78:42)+(slot?11:-11)
+     if(joinBeds15(room.id)&&partyFor(p)?.type===2){
+      p.goal=leftOf(p.key)+joinAt15(room)+(pillow15(p)?11:-11)
      }
      if(p.id===1&&familyDining14(s,p,room,groups?.[p.key]||list)){
       welcomeTable14(s,p)
@@ -9474,7 +9812,7 @@ function locationInCabin(p,t,out){
   X=x+(cx-x)*date.inSeat;Y=y+(cy-y)*date.inSeat
  }else if(datePlay14(p)&&p.timer>=duration[p.id]-.25){
   X=x;Y=y
- }else switch(p.id){
+ }else if(shared14(p)){Y-=8;X=leftOf(p.key)+doubleSpot14(p)}else switch(p.id){
   case 31:case 32:case 33:case 34:case 17:case 18:case 19:case 20:case 22:case 25:Y-=4.7+.22*b;break
   case 21:X+=31*blendPose(q,.118,.718,.229);Y-=2.2*blendPose(q,.7,.781);break
   case 27:case 30:Y-=4.3+8.3*blendPose(q,.116,.847,.068);break
@@ -9526,6 +9864,7 @@ function locationInCabin(p,t,out){
   case 15:Y-=2*blendPose(q,.09,.87);X-=2*blendPose(q,.11,.57);break
   case 16:{const a=blendPose(q,.008,.875,.105);X+=a*(p.slot===1?-1:1)*27*sin(q*2*pi);Y-=a*(16+5.6*p.slot+1.01*sin(t*3.1+p.slot));break}
  }
+ if((p.id===28||p.id===27)&&personAngle15(p)===2)X=leftOf(p.key)*2+84-X
  const result=out||{};result.x=x+(X-x)*settled;result.y=y+(Y-y)*settled;result.settled=settled;result.progress=progress;result.seconds=seconds;return result
 }
 
@@ -9739,9 +10078,10 @@ function salute(x,y,i,p,t){
 }
 function ambientVenue(r,k,t,guests){
  const [w,h]=span(r),W=w*84,H=h*60,id=r.id
- if((id===0||id===11)&&guests.length&&shared14(guests[0])){
+ if(joinBeds15(id)&&guests.length&&shared14(guests[0])){
   const col=surfaceColour(r,k)
-  kingBed14(r.full?78:42,44,col[3],col[1],col[2],r.lv>1,true)
+  if(angle15(r,k)===3)kingBed14(joinAt15(r),44,col[3],col[1],col[2],r.lv>1,true)
+  else sideKing15(joinAt15(r),44,col[3],col[1],col[2],angle15(r,k),r.lv>1,true)
  }
  const asleep=(id===0||id===11||id>=35)&&guests.some(p=>p.timer/duration[id]>.11&&p.timer/duration[id]<(id>=35?.836:.88))
  if(asleep){
@@ -9841,7 +10181,10 @@ function sleepInBed(x,y,i,id,pose,t,key){
   const f=(t*.53+i*.24+j*.5)%1
   g.globalAlpha=sin(f*pi)
   g.fillStyle=light;g.font='bold '+(5+5*f)+'px sans-serif';g.textAlign='center'
-  g.fillText('z',x-7+f*6,y-8-13*f)
+  g.save()
+  g.translate(x-7+f*6,y-8-13*f)
+  if(g.getTransform?.().a<0)g.scale(-1,1)
+  g.fillText('z',0,0);g.restore()
   g.globalAlpha=1
  }
 }
@@ -9938,11 +10281,22 @@ function play(x,y,p,t,pose){
  const date=dating14(p)
  if(date)return sideBySide14(x,y,p,t,pose,date)
  if(datePlay14(p)&&p.timer>=duration[p.id]-.25){portrait(x,y,i,0,1,p.dir,false,{tilt:.24*sin(t*2)});return}
- if(shared14(p)){doubleNight14(x,y,p,t,pose);return}
+ if(shared14(p)){
+  const how=personAngle15(p)
+  if(how===1||how===2)sideDream15(x,y,p,t,pose,how)
+  else doubleNight14(x,y,p,t,pose)
+  return
+ }
+ if(sleepingRoom15(id)&&personAngle15(p)===3){frontNap15(x,y,p,t,pose);return}
  if(id>=35){groupBedtime(x,y,i,p,pose,t);return}
- if(id===0||id===11){turnedBed14(x,y,p,t,pose,p.slot===(p.grand?2:1));return}
+ if(id===0||id===11){turnedBed14(x,y,p,t,pose,flipNap15(p));return}
  if(u<.54){human(x,y,i,t,.99,p.dir);return}
- if(id>=17)return playNew(x,y,p,pose,t)
+ if(id>=17){
+  if(sleepingRoom15(id)&&flipNap15(p)){
+   g.save();g.translate(x*2,0);g.scale(-1,1);playNew(x,y,p,pose,t);g.restore();return
+  }
+  return playNew(x,y,p,pose,t)
+ }
  if(id===15){gardener(x,y,i,pose,t);return}
  if(id===16){gondolier(x,y,i,p,pose,t);return}
  if(id===1||id===12)return supper(x,y,p,t,pose)
@@ -10135,7 +10489,8 @@ function miniature(p,x,y,i,t,loc,quiet,tiny,opacity=1){
  const mode=p.mode,id=p.id
  if(mode==='use'&&loc.settled>.51){
   const phase=sin(t*5.51+i)>0?1:0
-  if(need(id)===1&&loc.progress>(id>=35?.233:.135)&&loc.progress<.857){frame=6+phase;dir=(id===0||id===11)&&p.slot===(p.grand?2:1)||id===37&&p.slot!==0||id===35&&p.slot===2?-1:1
+  if(need(id)===1&&loc.progress>(id>=35?.233:.135)&&loc.progress<.857){frame=6+phase;dir=flipNap15(p)?-1:1
+   if(personAngle15(p)===3){frame=8+phase;dir=p.slot%2?-1:1}
    if(shared14(p)){frame=8+phase;dir=p.slot?-1:1}
   }
   else if(need(id)===0||id===3||id===12){frame=8+phase;dir=p.slot%2?-1:1}
@@ -10919,8 +11274,9 @@ function updateInset(){
 }
 function jumpFromMap(e){
  if(!touring||blocked||!$('#overlay').hidden)return
- const c=$('#inset'),bounds=c.getBoundingClientRect()
- const u=e.detail===0?.5:(e.clientX-bounds.left)/bounds.width,v=e.detail===0?.5:(e.clientY-bounds.top)/bounds.height
+ const c=$('#inset'),bounds=area15(c)
+
+ const u=e.detail===0?.5:(sceneX15(e)-bounds.left)/bounds.width,v=e.detail===0?.5:(sceneY15(e)-bounds.top)/bounds.height
  const col=Math.floor(Math.max(0,Math.min(.999,(u*c.width-8)/(c.width-16)))*(4+s.left+s.right))-s.left
  const row=Math.floor(Math.max(0,Math.min(.999,(v*c.height-8)/(c.height-16)))*s.decks)
  centerRoom(col+','+row,Math.max(Math.min(2.36,W/132),scale))
@@ -11449,9 +11805,75 @@ function toast(msg){
 }
 // Standalone sightseeing flight. Its travellers, clock and ship never enter an inn save.
 const airParams=typeof location==='undefined'?null:new URLSearchParams(location.search)
-const phoneHost=airParams?.get('portrait')==='1'&&window.top===window&&window.innerWidth>620
+const devicePreview15=['iphone','ipad'].includes(airParams?.get('device'))&&window.innerWidth>620
+const phoneHost=(airParams?.get('portrait')==='1'||devicePreview15)&&window.top===window&&window.innerWidth>620
 const sightseeing=airParams?.get('air')==='1'
 const isFilm=phoneHost||sightseeing||airParams?.get('demo')==='1'
+// Physical screen motion and an explicit quarter-turn both use the same game
+// viewport. No new browsing context, extra animation loop or copied save.
+const rotateKey15='cloud-inn.v1.orientation'
+const orientationSheet15=document.querySelector('style')
+const uprightStyle15=orientationSheet15?.textContent||''
+let tilt15=0,rotW15=0,rotH15=0,wideMode15=0
+function setOrientation15(n,initial=false){
+ if(phoneHost)return
+ const mode=n===1||n===2?n:0
+ wideMode15=mode
+ if(!isFilm)try{
+  if(localStorage.getItem(rotateKey15)!==String(mode))localStorage.setItem(rotateKey15,String(mode))
+ }catch{}
+ if(initial)return
+ try{
+  const u=new URL(location.href)
+  if(mode)u.searchParams.set('wide',mode)
+  else u.searchParams.delete('wide')
+  window.history?.replaceState(null,'',u.href)
+ }catch{}
+ resize()
+ if(active==='offlineGuide')installSheet14()
+ else book()
+ toast(mode?tilt15?'横屏已开启 · 再点另一侧可换方向':'已选横屏 · 转回竖屏时仍会横放':'跟随设备旋转')
+}
+if(!phoneHost){
+ const q=airParams?.get('wide')
+ if(['1','2','0'].includes(q))setOrientation15(+q,true)
+ else try{wideMode15=[1,2].includes(+localStorage.getItem(rotateKey15))?+localStorage.getItem(rotateKey15):0}catch{}
+}
+function rotatedStyle15(css,d){
+ const sides=d>0?{left:'top',right:'bottom',top:'right',bottom:'left'}:
+  {left:'bottom',right:'top',top:'left',bottom:'right'}
+ // Translate only viewport-dependent CSS, preserving the same breakpoints.
+ return css.replace(/@media[^{]+/g,q=>q.replace(/(max-|min-)(height|width)/g,(_,a,b)=>a+(b==='height'?'width':'height')).replace(/orientation:\s*landscape/g,'orientation:portrait'))
+ .replace(/(\d)([dls]?v)(h|w)\b/g,(_,a,b,c)=>a+b+(c==='w'?'h':'w'))
+ .replace(/safe-area-inset-(left|right|top|bottom)/g,(_,side)=>'safe-area-inset-'+sides[side])
+}
+function viewport15(){
+ const w=window.innerWidth,h=window.innerHeight
+ if(!w||!h||phoneHost)return
+ const d=wideMode15&&h>w?(wideMode15===1?1:-1):0
+ if(!d&&!tilt15)return
+ if(d===tilt15&&w===rotW15&&h===rotH15)return
+ const style=document.body.style
+ if(d!==tilt15&&uprightStyle15)orientationSheet15.textContent=d?rotatedStyle15(uprightStyle15,d):uprightStyle15
+ rotW15=w;rotH15=h;tilt15=d
+ document.body.classList.toggle('quarter15',!!d)
+ style.width=d?h+'px':''
+ style.height=d?w+'px':''
+ style.transform=d>0?'translate3d('+w+'px,0,0) rotate(90deg)':d<0?'translate3d(0,'+h+'px,0) rotate(-90deg)':''
+}
+function wideChoice15(){
+ return '<section class="orientation15"><div><b>屏幕方向</b><small>可在竖排锁定时横着玩</small></div><div class="select15">'+
+ ['跟随设备','左横屏','右横屏'].map((title,i)=>'<button data-a="orient15" data-b="'+i+'" aria-pressed="'+(wideMode15===i)+'">'+title+'</button>').join('')+
+ '</div></section>'
+}
+function sceneX15(e){return tilt15>0?e.clientY:tilt15<0?rotH15-e.clientY:e.clientX}
+function sceneY15(e){return tilt15>0?rotW15-e.clientX:tilt15<0?e.clientX:e.clientY}
+function area15(el){
+ const a=el.getBoundingClientRect()
+ if(!tilt15)return a
+ const left=tilt15>0?a.top:rotH15-a.bottom,top=tilt15>0?rotW15-a.right:a.left
+ return {left,top,width:a.height,height:a.width,right:left+a.height,bottom:top+a.width}
+}
 const airPaths=[[18,25],[7,28],[0,28],[10,19],[6,28],[0,27]]
 let airIndex=4,airSize=[15,40,144,220,312].includes(Number(airParams?.get('size')))?Number(airParams.get('size')):40
 let scenicZoom=0,airElapsed=-4
@@ -11888,12 +12310,27 @@ function airCamera(dt){
  dx+=(tx-dx)*u;dy+=(ty-dy)*u
 }
 function showPhone(){
- const link=new URL(location.href);link.searchParams.delete('portrait')
+ const link=new URL(location.href);link.searchParams.delete('portrait');link.searchParams.delete('device')
  const screen=document.createElement('iframe')
  screen.title='云上旅馆 · 竖屏游玩';screen.src=link.href
  const exit=document.createElement('a');exit.href=link.href;exit.textContent='展开游玩 ›'
  document.body.classList.add('portraitStage')
  document.body.replaceChildren(screen,exit)
+ if(devicePreview15){
+  const pad=airParams.get('device')==='ipad',W=pad?1180:844,H=pad?820:390
+  const flip=document.createElement('button');flip.id='flip15'
+  screen.title='云上旅馆 · '+(pad?'iPad':'iPhone')+' 游玩'
+  let landscape=true
+  document.body.append(flip)
+  const fit15=()=>{
+   const w=landscape?W:H,h=landscape?H:W
+   screen.style.width=w+'px';screen.style.height=h+'px'
+   screen.style.transform='translate(-50%,-50%) scale('+Math.min(1,(window.innerWidth-16)/w,(window.innerHeight-86)/h)+')'
+   flip.textContent=landscape?'转为竖屏':'转为横屏'
+  }
+  flip.onclick=()=>{landscape=!landscape;fit15()}
+  window.addEventListener('resize',fit15);fit15();return
+ }
  const frameSize=()=>screen.style.transform='translate(-50%,-50%) scale('+Math.min(1,(window.innerWidth-12)/390,(window.innerHeight-26)/844)+')'
  window.addEventListener('resize',frameSize);frameSize()
 }
@@ -11929,7 +12366,7 @@ function controlsFilm(a,b){
  switch(a){
  case 'openYard':case 'resumeInn':{
   const url=new URL(location.href)
-  for(const key of ['demo','chapter','air','size','fps','portrait','expand','near','hz','outing','stop','home','local','install'])url.searchParams.delete(key)
+  for(const key of ['demo','chapter','air','size','fps','portrait','expand','near','hz','outing','stop','home','local','install','device'])url.searchParams.delete(key)
   if(a==='openYard')url.searchParams.set('expand','1')
   location.assign(url.href)
   return
@@ -12165,6 +12602,7 @@ let rescale=false
 function resize(){
  endCadence()
  if(typeof phoneHost!=='undefined'&&phoneHost)return
+ viewport15()
  if(zoom&&zoom!==1)rescale=true
  if(autoview)firstFraming=true; suspendSailing()
  W=view.clientWidth;H=view.clientHeight;craftD=Math.min(devicePixelRatio||1,2.5,Math.sqrt(3450000/(W*H)))
@@ -12174,7 +12612,9 @@ function resize(){
  ctx.imageSmoothingEnabled=true
  pointer.clear();if(touring)snapTo=true
 }
-window.addEventListener('resize',resize);resize()
+window.addEventListener('resize',resize)
+window.addEventListener('orientationchange',()=>{requestAnimationFrame(resize);setTimeout(resize,310)})
+window.visualViewport?.addEventListener?.('resize',()=>{if(tilt15&&(window.innerWidth!==rotW15||window.innerHeight!==rotH15))resize()});resize()
 function fit(){suspendSailing();dx=dy=0;zoom=1;rescale=false}
 function adjust(f,x=W/2,y=H/2){
  if(touring&&follow>=0&&!isFilm)manualWatch=true
@@ -12348,13 +12788,13 @@ view.onpointerdown=e=>{
  if(blocked||!$('#overlay').hidden)return
  if(e.pointerType==='mouse'&&e.button!==0)return
  view.setPointerCapture(e.pointerId)
- pointer.set(e.pointerId,{x:e.clientX,y:e.clientY})
- gesture={...track(),startTime:e.timeStamp,startX:e.clientX,startY:e.clientY,moved:pointer.size>1,multiple:pointer.size>1}
+ pointer.set(e.pointerId,{x:sceneX15(e),y:sceneY15(e)})
+ gesture={...track(),startTime:e.timeStamp,startX:sceneX15(e),startY:sceneY15(e),moved:pointer.size>1,multiple:pointer.size>1}
 }
 view.onpointermove=e=>{
  if(!pointer.has(e.pointerId))return
- pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});let p=track()
- if(Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>(e.pointerType==='touch'?9:5))gesture.moved=true
+ pointer.set(e.pointerId,{x:sceneX15(e),y:sceneY15(e)});let p=track()
+ if(Math.hypot(sceneX15(e)-gesture.startX,sceneY15(e)-gesture.startY)>(e.pointerType==='touch'?9:5))gesture.moved=true
  if(gesture.moved){
   suspendSailing()
   if(isFilm&&!sightseeing)return
@@ -12369,15 +12809,16 @@ view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
  if(!pointer.delete(e.pointerId))return
  if(pointer.size){gesture={...track(),moved:true,multiple:true};return}
  if(sightseeing){
-  if(!gesture.moved&&!gesture.multiple&&e.type==='pointerup'&&Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)<=9)trialTap(e.clientX,e.clientY)
+  if(!gesture.moved&&!gesture.multiple&&e.type==='pointerup'&&Math.hypot(sceneX15(e)-gesture.startX,sceneY15(e)-gesture.startY)<=9)trialTap(sceneX15(e),sceneY15(e))
   return
  }
- if(isFilm){if(!gesture.multiple&&e.type==='pointerup'&&Math.abs(e.clientX-gesture.startX)>70&&Math.abs(e.clientY-gesture.startY)<45)controlsFilm(e.clientX<gesture.startX?'nextScene':'prevScene');return}
- if(gesture.moved||e.type!=='pointerup'||Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>9)return
- let x=(e.clientX-ox)/scale,y=(e.clientY-oy)/scale
+ if(isFilm){if(!gesture.multiple&&e.type==='pointerup'&&Math.abs(sceneX15(e)-gesture.startX)>70&&Math.abs(sceneY15(e)-gesture.startY)<45)controlsFilm(sceneX15(e)<gesture.startX?'nextScene':'prevScene');return}
+ if(gesture.moved||e.type!=='pointerup'||Math.hypot(sceneX15(e)-gesture.startX,sceneY15(e)-gesture.startY)>9)return
+ let x=(sceneX15(e)-ox)/scale,y=(sceneY15(e)-oy)/scale
  tapWorld(x,y,e.timeStamp-gesture.startTime)
 }
-view.onwheel=e=>{e.preventDefault();if(sightseeing)takeLens();adjust(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)}
+view.onwheel=e=>{e.preventDefault();if(sightseeing)takeLens();adjust(Math.exp(-e.deltaY*.0015),sceneX15(e),sceneY15(e))}
+
 function button(a,title,b='',cls='',off=false){
  return `<button class="btn ${cls}" data-a="${a}" data-b="${b}" ${off?'disabled':''}>${title}</button>`
 }
@@ -12666,16 +13107,16 @@ const sortedRooms=()=>Object.keys(s.rooms).sort((a,b)=>floorOf(a)-floorOf(b)||le
 const layoutTabs=['选图建造','布局换位','扩建飞艇']
 const groups=[['已有',''],['住宿',[0,35,36,37,11,23,27,28,29,30]],['餐饮',[1,3,12,17,22,31,32,33,34]],['休闲',[4,7,9,10,13,14,15,16,18,19,20,24,25]],['运动',[5,6,8,21,26]],['动力',[2]],['新馆',[17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37]]]
 const fullRoom=(id,lv=1)=>({...cabin(id,0),lv,...(sizes[id][0]*sizes[id][1]>1?{full:1}:{})})
-const blueprint=(r,k='',extra='')=>`<canvas aria-hidden="true" class="detailArt ${extra}" data-sketch="${r.id}|${r.lv||1}|${r.full||0}|${k}|${r.salon||0}|${r.hue||0}|${r.variant??-1}"></canvas>`
+const blueprint=(r,k='',extra='')=>`<canvas aria-hidden="true" class="detailArt ${extra}" data-sketch="${r.id}|${r.lv||1}|${r.full||0}|${k}|${r.salon||0}|${r.hue||0}|${r.variant??-1}|${angle15(r,k)}"></canvas>`
 const smallArt=new Map()
 function drawPlans(){
  const last=g,cache=smallArt
  if(cache.size>85)cache.clear()
  for(const c of document.querySelectorAll('[data-sketch]')){
-  const mark=c.dataset.sketch,[n,v,f,k,ac,hue,variant]=mark.split('|'),r={id:+n,lv:+v,full:+f,salon:+ac,hue:+hue,variant:+variant===-1?undefined:+variant}
+  const mark=c.dataset.sketch,[n,v,f,k,ac,hue,variant,bed]=mark.split('|'),r={id:+n,lv:+v,full:+f,salon:+ac,hue:+hue,variant:+variant===-1?undefined:+variant,bearing:+bed||undefined}
   const [w,h]=span(r)
   const z=c.classList.contains('tiny')?(c.closest?.('.compactPlot .manyBays') ? .9:c.closest?.('.manyBays')?1.42:1.85):3.25
-  const key=[n,v,f,ac,hue,variant,k&&[0,1,11,12].includes(+n)?styleAt(k):0,z].join()
+  const key=[n,v,f,ac,hue,variant,bed,k&&[0,1,11,12].includes(+n)?styleAt(k):0,z].join()
   c.width=Math.ceil(w*84*z);c.height=Math.ceil(h*60*z)
   g=c.getContext('2d');g.lineJoin='round';g.lineCap='round'
   if(cache.has(key))g.drawImage(cache.get(key),0,0)
@@ -12710,11 +13151,11 @@ function showStudio(preserve=false){
  el.scrollLeft=scroll||0
  const pin=d.tab===1&&preserve?null:el.querySelector('.landHere,.futurePlot,.atPin,.pinned')||el.querySelector('.extraBay,.homeRange,.newBay')
  if(pin){
-  const a=pin.getBoundingClientRect(),b=el.getBoundingClientRect()
+  const a=area15(pin),b=area15(el)
   if(a.left<b.left||a.right>b.right)el.scrollLeft+=a.left-b.left+(a.width-b.width)*.5
  }
  if(pin&&d.tab===2&&d.magnify){
-  const a=pin.getBoundingClientRect(),b=el.getBoundingClientRect()
+  const a=area15(pin),b=area15(el)
   if(a.top<b.top||a.bottom>b.bottom)el.scrollTop+=a.top-b.top+(a.height-b.height)*.5
  }
  if(!d.tidy&&(d.tab===1||d.tab===0&&d.id>=0))handlePlot(el)
@@ -13023,13 +13464,13 @@ function handlePlot(el){
  function draw(){
   raf=0
   if(!drag||!el.isConnected)return
-  const a=el.getBoundingClientRect(),[x,y]=drag.xy
+  const a=area15(el),pt={clientX:drag.xy[0],clientY:drag.xy[1]},x=sceneX15(pt),y=sceneY15(pt)
   const vx=x<a.left+23?-7:x>a.right-23?7:0
   if(vx&&x>a.left-9&&x<a.right+9&&y>=a.top&&y<=a.bottom){
    const pos=el.scrollLeft;el.scrollLeft+=vx
    if(el.scrollLeft!==pos)raf=requestAnimationFrame(draw)
   }
-  const site=point(x,y)
+  const site=point(...drag.xy)
   if(site===drag.pos)return
   drag.pos=site;clear()
   if(!site)return
@@ -13101,7 +13542,7 @@ function roomSheet(k,viewSpecial=false){
 const earn=r.stock?button('one','收取 '+yieldFor(s,k)*r.stock+' '+unit,k,'wide'):'<small class="incomeNext">下一轮还需 '+sec(nextPayment(r,now()))+'</small>'
  const addon=isOldMini(r)?button('refit','展开为 '+dims(sizes[id])+' · 保留当前等级',k,'wide flat'):''
  const canEdit=r.id!==0||Object.values(s.rooms).filter(r=>r.id===0).length>1
- const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${next?'<b>›</b>'+card(next,true):''}</div>${levelup}${earn}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${doorLabel(k,r)}${colorBar(k,r)}<div class="roomDetails">${linksFor(k,r,bonus)}${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
+ const body=`<div class="locationLine"><b>${floorAddress(k,r)} ${areaMark(span(r))}</b><span>每 ${p[3]} 秒 · 已存 <span id="stockValue">${r.stock}</span>/${cap(r)}</span></div><div class="compareArt">${card(r,false)}${next?'<b>›</b>'+card(next,true):''}</div>${levelup}${earn}${chooseBeds15(k,r)}<div class="twins">${button('move','移动 / 换位',k,'flat')}${button('boost',r.until>now()?'加速中 · '+sec(r.until):'双倍 45 秒 · 10 电',k,'flat',r.until>now()||s.power<10)}</div>${addon}${doorLabel(k,r)}${colorBar(k,r)}<div class="roomDetails">${linksFor(k,r,bonus)}${id===1?'<small>今日菜单 · '+place(s.port)+'的'+localDishes[s.port]+'</small>':''}<small id="busy" ${id===2?'hidden':''}>${seatCount(patrons,id,r)}</small>${button('meet',activityButton(patrons),k,'wide flat')}</div><div class="roomControls"><button data-a="tabBuild" data-b="1">查看布局</button><button data-a="remove" data-b="${k}" ${canEdit?'':'disabled'}>拆除设施</button></div>`
  sheet(named(r)+balanceBar(),body,'build');$('#sheet').classList.add('roomInfo');drawPlans()
 }
 function doStudio(a,b,t){
@@ -13133,6 +13574,7 @@ function doStudio(a,b,t){
    if(q.reason||!nearPlan(s,q).length)throw Error('请重新选择位置')
    d.to=q.k;showStudio(true);break
   }
+  case 'orient15':setOrientation15(+b);break
   case 'offlineGuide':installSheet14();break
    case 'tryLocal':if(pocketGood14&&save())location.replace('./?local=1');break
    case 'tryAgain14':if(save())location.replace('./?install=1');break
@@ -13216,7 +13658,7 @@ openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
    if(d?.tab!==2||d.receipt||!d.quote?.keys.includes(b))break
    d.pin=b;showStudio(true)
    const bill=$('#yardBill'),el=$('#inner')
-   if(bill?.getBoundingClientRect&&bill.getBoundingClientRect().top<el.getBoundingClientRect().top+60)el.scrollTop=0
+   if(bill?.getBoundingClientRect&&area15(bill).top<area15(el).top+60)el.scrollTop=0
    break
   }
   case 'yardCollect':{
@@ -13265,6 +13707,7 @@ openStudio(2,'',{resume,side:best.side,n:best.n,overview:d.overview})
   }
   case 'lastYard':revealYard(recentYard());break
 case 'specialPreview':case 'room':active='room';arg=k;roomSheet(k,a==='specialPreview');break
+  case 'orientBed':{const [room,n]=b.split('|');setBed15(room,+n);break}
   case 'hue':{
    const [key,n]=b.split('|'),prior=$('#inner').scrollTop
    colorRoom(s,key,+n);save();roomSheet(key);$('#inner').scrollTop=prior;break
@@ -13583,7 +14026,7 @@ function dock(){
  $('#rename').value=s.name
 }
 let pocketGood14=false,pocketState14='正在检查本机游戏文件…'
-const edition14='956062585dee2df1'
+const edition14='dd719cec34c21304'
 function localShell14(){return document.documentElement?.getAttribute?.('data-inn-local')===edition14}
 function pocketStatus14(){
  const status=localShell14()?'本机启动成功 · 正在用离线文件运行':pocketState14
@@ -13593,10 +14036,10 @@ function pocketStatus14(){
 }
 function installSheet14(){
  active='offlineGuide'
- sheet('存到 iPhone','<div id="pocketBox14">'+pocketStatus14()+'</div><ol id="pocketSteps14">'+
+ sheet('存到 iPhone / iPad','<div id="pocketBox14">'+pocketStatus14()+'</div>'+wideChoice15()+'<ol id="pocketSteps14">'+
  '<li>用 <b>Safari</b> 打开游戏。已有进度，请先点下方「下载存档」。</li>'+
  '<li>轻点「分享」→「添加到主屏幕」。若有「作为网页 App 打开」，请保持开启。</li>'+
- '<li>保持联网，从主屏幕图标启动一次。打开「手册」里的「iPhone 离线游玩」，等到 <b>离线已就绪</b> 后就可以断网玩。</li></ol>'+
+ '<li>保持联网，从主屏幕图标启动一次。打开「手册」里的「iPhone / iPad 离线游玩」，等到 <b>离线已就绪</b> 后就可以断网玩。</li></ol>'+
  '<small id="pocketNote14">如果主屏幕打开后是新旅馆，请从手册导入刚才的存档。进度只存在本机，清理网站数据或移除应用可能清除缓存和存档。</small>'+
  button('pocketPlay','继续经营','','wide')+button('export','下载存档','','wide flat')+button('import','从文件恢复存档','','wide flat')+'<input id="file" type="file" hidden accept=".json,application/json">')
 }
@@ -13655,7 +14098,7 @@ async function startPocket14(){
  }catch{if(!pocketGood14)pocketUpdate14('离线文件未装好，请联网后重试')}
 }
 function book(){
- sheet('航行手册',button('offlineGuide','iPhone 离线游玩 · '+(pocketGood14?'已就绪':'安装与检查'),'','wide blue')+button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
+ sheet('航行手册',wideChoice15()+button('offlineGuide','iPhone / iPad 离线游玩 · '+(pocketGood14?'已就绪':'安装与检查'),'','wide blue')+button('displayOpts','飞行画面 · '+modeNames[screenSetting]+'　帧率显示'+(showCounter?'开':'关'),'','wide flat')+albumLink()+button('photo','保存当前画面 · 旅行明信片','','wide')+button('ledger','旅客名册 · 跟随一位旅客','','wide blue')+button('slots','本机备份 · 保存与恢复','','wide flat')+
  '<p class="intro">点底部「扩建」可向左或右加列、向下加层。第一次送一列或一层，选好方向再点黄色按钮。新舱不用清理，点加号就能安排房间。上限为 12 层、26 列、312 格。增加床位后，最多可住 112 位旅客。<br>点「观景」跟随旅客，金色箭头标出位置。点左右箭头换人。下次点「观景」会继续跟随还在艇上的这位旅客。拖动即可自由观景，点小地图换楼层。拍照可把画面保存为明信片。</p>'+lessons.map(([a,b],i)=>row((i<s.done?'✓ ':'')+a,b,i===s.done?button('quest','当前任务'):'')).join('')+
  `<p>新开局自带一间书房和乒乓球室，买图纸后可增建。拖动飞艇，双指或滚轮缩放。点 ◎ 回到全景。客房增加旅客，餐厅解决饥饿，娱乐设施满足玩心。旅客会排队等待空位。点亲子房、双人房或团建房可给对应旅伴发房卡。房卡随房间移动，退卡后恢复开放。名册可以按亲子、情侣、团建筛选，跟拍时点顶部的相约按钮，同伴就能一起用餐、乘梯和休息。旧船里的小餐厅和书房可以从相约菜单直接展开。占用中的卧室有屏风，跟拍路人时会看到关着的房门。</p><p>相邻指上下左右。点房间可换位、升级，每间可升到十级。点「搭配建议」能直接在相邻空位选址，开工前可查看每轮实际收益。五级起可另选专属改装，增加 20% 收益，继续升级也会保留。工坊的「布局换位」里依次点两间房，或拖动一间到目标位置，立即生效。可连续操作，选「跟随同一间」可带着它一直搬。换位免费，本次游戏内可撤销或重做最近 24 步。空地零散时，用「一键腾位」挪开挡路的房间。原有小型房间可在连续空位展开，保留等级。离线期间航行、施工和营业继续，收益最多积存 6 至 15 轮。旅客回来后继续活动。</p><small>${storageOK?'已在本浏览器自动存档':'无法写入本地存储，请导出备份'}。不同设备的存档独立。</small>`+
   '<p class="guideTour">满船实景 · 选一组旅伴同行</p><div class="inkTour">'+tourTypes.map(([key,f])=>button('tourGroup',groupNames[parties[f].type],key,'flat')).join('')+'</div><small>点观景右下方的旅伴名称，可选鲸鱼喷泉、花车、同住等。观景独立运行，返回后继续原来的经营。</small>'+
