@@ -1,0 +1,26 @@
+{
+  "name": "云上旅馆 · 飞艇经营",
+  "short_name": "云上旅馆",
+  "id": "./",
+  "start_url": "./?home=1",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "zh-Hans",
+  "background_color": "#a3d6da",
+  "theme_color": "#206874",
+  "description": "经营一艘会飞的旅馆，与旅伴一起环游世界。",
+  "icons": [
+    {
+      "src": "./inn-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./inn-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
